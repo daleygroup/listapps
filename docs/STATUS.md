@@ -4,7 +4,7 @@ Every run reads this first and updates it last. Keep it short and current.
 
 **Current milestone:** 1, "Who You Are" (Milestone 0 foundation done 2026-10-21)
 **Real-build target:** eight-step demo loop on real data, about mid-December 2026 (see CLAUDE.md 0a)
-**Last updated:** 2026-12-04 by background build run 356
+**Last updated:** 2026-12-04 by background build run 357
 
 ---
 
@@ -69,7 +69,7 @@ Every run reads this first and updates it last. Keep it short and current.
 ---
 
 ## Run log (newest first)
-- 2026-12-03 Build runs 350 to 356 (latest run 356, 2026-12-04 16:2x UTC): no unblocked work. Same blocker as run 270 (no `DATABASE_URL`, DECISIONS.md unchanged, no reply in Gmail). Run 349's WAITING email (19:2x UTC 2026-12-03) is under 24 hours old, so none sent; the next run after 19:2x UTC 2026-12-04 may send one if still blocked. Main green (lint, typecheck, 126 unit tests, build, audit clean; fresh container needed `pnpm install`). Next: apply 0001 to 0004 and seed once unblocked; then M1-5 verification. Nothing broken.
+- 2026-12-03 Build runs 350 to 357 (latest run 357, 2026-12-04 19:2x UTC): no unblocked work. Same blocker as run 270 (no `DATABASE_URL`, DECISIONS.md unchanged, no reply in Gmail). Run 349's WAITING email (19:20:46 UTC 2026-12-03) was still seconds under 24 hours old at run 357 and today's 7 AM digest repeats it, so none sent; the next run may send one if still blocked. Main green (lint, typecheck, 126 unit tests, build, audit clean; fresh container needed `pnpm install`). Next: apply 0001 to 0004 and seed once unblocked; then M1-5 verification. Nothing broken.
 - 2026-12-03 Build run 349 (19:2x UTC): no unblocked work. Same blocker as run 270 (no `DATABASE_URL`, DECISIONS.md unchanged, no reply in Gmail). No WAITING email in the last 24 hours (run 340's was about 27 hours old), so sent one WAITING email (apply migrations in a live session, or add `DATABASE_URL` and the service role key). Main green (lint, typecheck, 126 unit tests, build, audit clean; fresh container needed `pnpm install`). Next: apply 0001 to 0004 and seed once unblocked; then M1-5 verification. Nothing broken.
 - 2026-12-02 Build runs 341 to 348 (latest run 348, 2026-12-03 16:2x UTC): no unblocked work. Same blocker as run 270 (no `DATABASE_URL`, DECISIONS.md unchanged, no reply in Gmail). Run 340's WAITING email (16:2x UTC 2026-12-02) still showed as under 24 hours old in Gmail at run 348 and today's 7 AM digest repeats it, so none sent; the next run may send one if still blocked. Main green (lint, typecheck, 126 unit tests, build, audit clean; fresh container needed `pnpm install`). Next: apply 0001 to 0004 and seed once unblocked; then M1-5 verification. Nothing broken.
 - 2026-12-02 Build run 340 (16:2x UTC): no unblocked work. Same blocker as run 270 (no `DATABASE_URL`, DECISIONS.md unchanged, no reply in Gmail). Run 331's WAITING email (13:21 UTC 2026-12-01) was about 27 hours old and none sent since, so sent one WAITING email (apply migrations in a live session, or add `DATABASE_URL` and the service role key). Main green (lint, typecheck, 126 unit tests, build, audit clean; fresh container needed `pnpm install`). Next: apply 0001 to 0004 and seed once unblocked; then M1-5 verification. Nothing broken.
