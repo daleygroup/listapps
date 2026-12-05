@@ -4,7 +4,7 @@ Every run reads this first and updates it last. Keep it short and current.
 
 **Current milestone:** 1, "Who You Are" (Milestone 0 foundation done 2026-10-21)
 **Real-build target:** eight-step demo loop on real data, about mid-December 2026 (see CLAUDE.md 0a)
-**Last updated:** 2026-12-05 by background build run 362
+**Last updated:** 2026-12-05 by background build run 363
 
 ---
 
@@ -39,6 +39,7 @@ Every run reads this first and updates it last. Keep it short and current.
 ## Waiting on Joseph
 - **D-004 APPROVED 2026-11-23, option (c): runs use the Supabase connector on `listapps-development` only. Project unpaused 2026-11-23.** Still needed from Joseph to run the app itself against it (the connector cannot read these): the database connection string (`DATABASE_URL`) and the `SUPABASE_SERVICE_ROLE_KEY`, added to the scheduled build task's environment. Until then runs can apply approved migrations, seed, and check RLS through the connector.
 - **New blocker (run 270, 2026-11-23):** a background run tried to apply migration 0001 to `listapps-development` through the Supabase connector and this unattended session's safety guard refused it (database changes need a person present to approve). Read-only checks still work: the project is healthy and empty. Fix, either one: (1) Joseph opens a live session and approves applying migrations 0001 to 0004 plus the seed, or (2) Joseph adds `DATABASE_URL` for `listapps-development` to the scheduled build task's environment so runs use `pnpm db:migrate` (also unblocks app-level login testing).
+- **New (run 363, 2026-12-05):** an app named "Bolt" was given access to the ListApps Supabase organization at 11:13 UTC today, and since then the development database rejects the connector's password. Joseph, please confirm you connected Bolt; if not, revoke it (Supabase dashboard > Organization > Apps) and reset the database password. Details in D-004.
 - **D-005: the email service** (Resend recommended). Joseph creates the account; runs never do.
 - D-005 Email sending service for invitations (Resend recommended)
 - D-006 OHDibs non-renewal notice date
@@ -69,6 +70,7 @@ Every run reads this first and updates it last. Keep it short and current.
 ---
 
 ## Run log (newest first)
+- 2026-12-05 Build run 363 (13:2x UTC): no unblocked work. Same blocker as run 270 (no `DATABASE_URL`, DECISIONS.md unchanged, no reply in Gmail). New: Supabase reports a "Bolt" app authorized on the org at 11:13 UTC, and the connector's read-only checks on `listapps-development` now fail with a password error (project healthy); logged under D-004, not treated as urgent (empty dev database, Bolt likely Joseph's). Run 358's WAITING email is about 15 hours old, so none sent. Main green (lint, typecheck, 126 unit tests, build, audit clean). Next: apply 0001 to 0004 and seed once unblocked; then M1-5 verification. Nothing broken.
 - 2026-12-05 Build runs 359 to 362 (latest run 362, 10:1x UTC): no unblocked work. Same blocker as run 270 (no `DATABASE_URL`, DECISIONS.md unchanged, no reply in Gmail). Run 358's WAITING email is about 12 hours old, so none sent; the next run after 22:2x UTC 2026-12-05 may send one if still blocked. Main green (lint, typecheck, 126 unit tests, build, audit clean; fresh container needed `pnpm install`). Next: apply 0001 to 0004 and seed once unblocked; then M1-5 verification. Nothing broken.
 - 2026-12-04 Build run 358 (22:2x UTC): no unblocked work. Same blocker as run 270 (no `DATABASE_URL`, DECISIONS.md unchanged, no reply in Gmail). Run 349's WAITING email was about 27 hours old and none sent since, so sent one WAITING email (apply migrations in a live session, or add `DATABASE_URL` and the service role key). Main green (lint, typecheck, 126 unit tests, build, audit clean; fresh container needed `pnpm install`). Next: apply 0001 to 0004 and seed once unblocked; then M1-5 verification. Nothing broken.
 - 2026-12-03 Build runs 350 to 357 (latest run 357, 2026-12-04 19:2x UTC): no unblocked work. Same blocker as run 270 (no `DATABASE_URL`, DECISIONS.md unchanged, no reply in Gmail). Run 349's WAITING email (19:20:46 UTC 2026-12-03) was still seconds under 24 hours old at run 357 and today's 7 AM digest repeats it, so none sent; the next run may send one if still blocked. Main green (lint, typecheck, 126 unit tests, build, audit clean; fresh container needed `pnpm install`). Next: apply 0001 to 0004 and seed once unblocked; then M1-5 verification. Nothing broken.
