@@ -4,7 +4,7 @@ Every run reads this first and updates it last. Keep it short and current.
 
 **Current milestone:** 1, "Who You Are" (Milestone 0 foundation done 2026-10-21)
 **Real-build target:** eight-step demo loop on real data, about mid-December 2026 (see CLAUDE.md 0a)
-**Last updated:** 2026-12-06 by background build run 369 (re-fire)
+**Last updated:** 2026-12-06 by live session with Joseph (after run 369) (re-fire)
 
 ---
 
@@ -37,6 +37,8 @@ Every run reads this first and updates it last. Keep it short and current.
 ---
 
 ## Waiting on Joseph
+- **DONE 2026-12-06 (verified live with Joseph, 04:0x UTC):** `listapps-development` has migrations 0001 to 0004 (applied 02:45 UTC by `pnpm db:migrate`) and the seed (KW Metro South with The Daley Group beneath it, Test Brokerage Two, the ListApps platform account, 8 applications, 65 permission rows, platform theme). All 17 tables exist with RLS on (46 policies); an anonymous visitor is refused outright and a signed-in stranger sees 0 rows. Supabase security advisor: no findings. Access is through a second connector, `Supabase_ListApps_Dev`, locked to this one project (`project_ref=tywrremkivggoigafsoq`); the old `Supabase` connector points at On Air Alabama and is off limits. Scheduled runs may use `Supabase_ListApps_Dev` for read-only checks; schema changes still need Joseph present.
+- **D-012 (new): where to run the app for sign-in testing.** Cloud runs cannot reach the database directly, so M1-5 to M1-8 hand verification needs the app running somewhere that can, such as a Vercel preview deployment Joseph creates. Recommended: Vercel, Hobby (free) plan, connected to the GitHub repo, with the development variables only.
 - **D-004 APPROVED 2026-11-23, option (c): runs use the Supabase connector on `listapps-development` only. Project unpaused 2026-11-23.** Still needed from Joseph to run the app itself against it (the connector cannot read these): the database connection string (`DATABASE_URL`) and the `SUPABASE_SERVICE_ROLE_KEY`, added to the scheduled build task's environment. Until then runs can apply approved migrations, seed, and check RLS through the connector.
 - **New blocker (run 270, 2026-11-23):** a background run tried to apply migration 0001 to `listapps-development` through the Supabase connector and this unattended session's safety guard refused it (database changes need a person present to approve). Read-only checks still work: the project is healthy and empty. Fix, either one: (1) Joseph opens a live session and approves applying migrations 0001 to 0004 plus the seed, or (2) Joseph adds `DATABASE_URL` for `listapps-development` to the scheduled build task's environment so runs use `pnpm db:migrate` (also unblocks app-level login testing).
 - **New (run 363, 2026-12-05):** an app named "Bolt" was given access to the ListApps Supabase organization at 11:13 UTC today, and since then the development database rejects the connector's password. Joseph, please confirm you connected Bolt; if not, revoke it (Supabase dashboard > Organization > Apps) and reset the database password. Details in D-004.

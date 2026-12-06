@@ -112,3 +112,12 @@ Format: ID, status, date, the question in plain language, options, recommendatio
   - Q2: Greet by name? We usually do not know the invited person's name yet, so "Hi," is the honest default. Recommendation: keep "Hi,".
 - **Recommendation:** approve as drafted. Reply "D-011 approved" or send changes.
 - **Joseph's answer:** (waiting)
+
+## D-012 Where to run the app so sign-in can be tested
+- **Status:** PENDING
+- **Why:** the database is set up (2026-12-06), but the cloud machines that run background builds cannot connect to it directly, so they cannot run the app with real logins. Milestone 1 hand checks (sign in, invite, impersonate, remove a member) need the app running on the internet against the development database.
+- **Options:**
+  - (a) Joseph creates a free Vercel account (Hobby plan), connects it to the `daleygroup/listapps` GitHub repo, and pastes the development variables into Vercel. Every push then gets a private preview link. Vercel is already the chosen host in docs/02.
+  - (b) Run it on Joseph's own computer through the desktop app. Works, but only while his computer is on.
+- **Recommendation:** (a). Development variables only; production stays untouched.
+- **Joseph's answer:** (waiting)
