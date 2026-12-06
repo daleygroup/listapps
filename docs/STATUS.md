@@ -4,7 +4,7 @@ Every run reads this first and updates it last. Keep it short and current.
 
 **Current milestone:** 1, "Who You Are" (Milestone 0 foundation done 2026-10-21)
 **Real-build target:** eight-step demo loop on real data, about mid-December 2026 (see CLAUDE.md 0a)
-**Last updated:** 2026-12-06 by background build run 369
+**Last updated:** 2026-12-06 by background build run 369 (re-fire)
 
 ---
 
@@ -71,6 +71,7 @@ Every run reads this first and updates it last. Keep it short and current.
 ---
 
 ## Run log (newest first)
+- 2026-12-06 Build run 369 re-fire (04:0x UTC), fired by Joseph after he saved `DATABASE_URL`, `LISTAPPS_DB_TARGET`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` to the task: all five still ABSENT here, because a re-fire resumes the existing container whose environment was fixed before the save. Nothing connected or migrated. No email (run 366's is under 24 hours old, same blocker). Next: the next fresh scheduled run checks the five variables, confirms `DATABASE_URL` contains `tywrremkivggoigafsoq`, then runs `pnpm db:migrate`, `pnpm db:seed`, the RLS check, and M1-5 verification. Nothing broken.
 - 2026-12-06 Build run 369 (03:5x UTC, fresh container): `DATABASE_URL` and the other Supabase variables are still absent, so this confirms they were not saved to the scheduled task's environment (not just a stale container). Nothing connected or migrated. No email: run 366's WAITING email is about 5.5 hours old, same blocker, no reply in Gmail. Main green (lint, typecheck, 126 unit tests, build; fresh container needed `pnpm install`). Next: same as run 368. Nothing broken.
 - 2026-12-06 Build run 368, plus a manual re-fire at 03:44 UTC that Joseph asked for: `DATABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` and the public Supabase URL and key are all missing from this run's environment (checked without printing values), so nothing was connected or migrated. The re-fire resumed run 368's container, which may not pick up variables added to the task afterwards; the next fresh scheduled run is the real test. Supabase connector not used (it now sees only an unrelated org). No email: run 366's WAITING email is about 5 hours old, same blocker. Main green (lint, typecheck, 126 unit tests, build). Next: if `DATABASE_URL` is present and contains `tywrremkivggoigafsoq`, run `pnpm db:migrate`, `pnpm db:seed`, check the 17 tables have RLS on, then M1-5 verification. Nothing broken.
 - 2026-12-06 Build run 367 (01:2x UTC): no unblocked work. Same blocker as run 270 (no `DATABASE_URL`, DECISIONS.md unchanged, no reply in Gmail; Bolt question still open). Run 366's WAITING email is about 3 hours old, so none sent. Main green (lint, typecheck, 126 unit tests, build, audit clean; fresh container needed `pnpm install`). Next: apply 0001 to 0004 and seed once unblocked; then M1-5 verification. Nothing broken.
