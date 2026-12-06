@@ -121,3 +121,12 @@ Format: ID, status, date, the question in plain language, options, recommendatio
   - (b) Run it on Joseph's own computer through the desktop app. Works, but only while his computer is on.
 - **Recommendation:** (a). Development variables only; production stays untouched.
 - **Joseph's answer:** (waiting)
+
+## D-013 May runs write the Milestone 2 proposal while Milestone 1 checks wait?
+- **Status:** PENDING
+- **Why:** every Milestone 1 task is built and waits only on hand checks, which wait on D-012 (somewhere to run the app). STATUS.md says not to start Milestone 2 until Milestone 1 is verified, so background runs sit idle. The mid-December target needs lightweight listings (Milestone 2) and Openly claims (Milestone 3) after this.
+- **Options:**
+  - (a) Yes: runs write `docs/proposals/002-milestone-2-listings.md` now (the five tables from CLAUDE.md section 12: properties, listings, listing assignments, listing status history, basic listing photos), in plain language with the privacy rules, and add it here as PENDING. No migrations and no screens until Joseph approves it and Milestone 1 is verified.
+  - (b) No: wait until Milestone 1 is verified by hand, as STATUS.md says today.
+- **Recommendation:** (a). It is paperwork only, nothing gets built ahead, and it turns idle runs into a proposal ready for Joseph to read, which saves days against the December target.
+- **Joseph's answer:** (waiting)

@@ -4,7 +4,7 @@ Every run reads this first and updates it last. Keep it short and current.
 
 **Current milestone:** 1, "Who You Are" (Milestone 0 foundation done 2026-10-21)
 **Real-build target:** eight-step demo loop on real data, about mid-December 2026 (see CLAUDE.md 0a)
-**Last updated:** 2026-12-06 by live session with Joseph (after run 369) (re-fire)
+**Last updated:** 2026-12-06 by build run 370
 
 ---
 
@@ -45,6 +45,7 @@ Every run reads this first and updates it last. Keep it short and current.
 - **New (run 367, 2026-12-06, Joseph live):** the Supabase connector now sees only the "On Air Alabama" organization and gets "permission denied" on `listapps-development`, so runs can no longer use the connector at all. Off limits: never touch the On Air Alabama project. Joseph says he has added `DATABASE_URL` to the build task's environment; the next run should confirm it points at `listapps-development` (ref `tywrremkivggoigafsoq`), then run `pnpm db:migrate` and the seed. **Runs 368 and 369 (03:4x and 03:5x UTC, the second a fresh container) checked: `DATABASE_URL` is NOT in the build task's environment yet** (nor `SUPABASE_SERVICE_ROLE_KEY`). Joseph, it may have been saved somewhere other than this scheduled task's environment settings, or not saved; please re-check the task's environment variables.
 - **D-005: the email service** (Resend recommended). Joseph creates the account; runs never do.
 - D-005 Email sending service for invitations (Resend recommended)
+- D-013 (new) May runs write the Milestone 2 listings proposal now, paperwork only, while Milestone 1 hand checks wait on D-012? (recommended yes)
 - D-006 OHDibs non-renewal notice date
 - D-007 Default data policies when agents or teams leave (not blocking yet)
 - D-009 Until email is set up, may an inviter copy the join link and send it themselves? (recommended yes; takes email off the demo's critical path)
@@ -74,6 +75,7 @@ Every run reads this first and updates it last. Keep it short and current.
 ---
 
 ## Run log (newest first)
+- 2026-12-06 Build run 370 (04:2x UTC): no unblocked work; M1-5 to M1-8 wait on D-012 (app hosting for hand checks) and D-005 (email). Dev database security advisor: no findings. Main green (lint, typecheck, 126 unit tests, build; fresh container needed `pnpm install`). Added D-013 (write the Milestone 2 proposal now, paperwork only) so idle runs can do useful work if Joseph agrees. No email: D-012 was raised with Joseph live minutes earlier and the digest repeats it. Next: D-012 or D-013 answer. Nothing broken.
 - 2026-12-06 Build run 369 re-fire (04:0x UTC), fired by Joseph after he saved `DATABASE_URL`, `LISTAPPS_DB_TARGET`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` to the task: all five still ABSENT here, because a re-fire resumes the existing container whose environment was fixed before the save. Nothing connected or migrated. No email (run 366's is under 24 hours old, same blocker). Next: the next fresh scheduled run checks the five variables, confirms `DATABASE_URL` contains `tywrremkivggoigafsoq`, then runs `pnpm db:migrate`, `pnpm db:seed`, the RLS check, and M1-5 verification. Nothing broken.
 - 2026-12-06 Build run 369 (03:5x UTC, fresh container): `DATABASE_URL` and the other Supabase variables are still absent, so this confirms they were not saved to the scheduled task's environment (not just a stale container). Nothing connected or migrated. No email: run 366's WAITING email is about 5.5 hours old, same blocker, no reply in Gmail. Main green (lint, typecheck, 126 unit tests, build; fresh container needed `pnpm install`). Next: same as run 368. Nothing broken.
 - 2026-12-06 Build run 368, plus a manual re-fire at 03:44 UTC that Joseph asked for: `DATABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` and the public Supabase URL and key are all missing from this run's environment (checked without printing values), so nothing was connected or migrated. The re-fire resumed run 368's container, which may not pick up variables added to the task afterwards; the next fresh scheduled run is the real test. Supabase connector not used (it now sees only an unrelated org). No email: run 366's WAITING email is about 5 hours old, same blocker. Main green (lint, typecheck, 126 unit tests, build). Next: if `DATABASE_URL` is present and contains `tywrremkivggoigafsoq`, run `pnpm db:migrate`, `pnpm db:seed`, check the 17 tables have RLS on, then M1-5 verification. Nothing broken.
