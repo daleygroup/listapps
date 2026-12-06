@@ -53,6 +53,7 @@ Every run reads this first and updates it last. Keep it short and current.
 ---
 
 ## Notes
+- **Cloud runs cannot connect to the database directly (found 2026-12-06 03:5x UTC, live with Joseph).** The cloud machine's network proxy does not carry raw database (Postgres TCP) connections at all, and `*.supabase.co` is not on the Default environment's allowlist (CONNECT 403). So `DATABASE_URL` plus `pnpm db:migrate` can never work from a scheduled cloud run, whatever the environment settings. Paths that can work: the Supabase connector (goes through Anthropic's servers) reconnected to the ListApps organization, with migrations approved by Joseph in a live session; or later, HTTPS-only access with `*.supabase.co` allowed.
 - Stack is fixed by docs/02: Next.js 16, TypeScript, Supabase (Postgres, Auth, Storage), Drizzle, Vercel, Satori + resvg-js, pdf-lib. Rendering workers on a container host later (docs/04).
 - Migrations are hand-written numbered up/down SQL pairs run by `lib/db/migrator.ts` (`pnpm db:migrate`), not drizzle-kit generated, so RLS and reversibility stay readable. Drizzle ORM is still the query layer. Bookkeeping lives in the `listapps_meta` schema so Supabase's API never exposes it.
 - DB tests (`pnpm test:db`) spin up a throwaway local Postgres per file; when run as root they drop to the `postgres` user. CI runs them on GitHub's runner. See docs/TESTING.md.
