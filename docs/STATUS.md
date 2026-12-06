@@ -4,7 +4,7 @@ Every run reads this first and updates it last. Keep it short and current.
 
 **Current milestone:** 1, "Who You Are" (Milestone 0 foundation done 2026-10-21)
 **Real-build target:** eight-step demo loop on real data, about mid-December 2026 (see CLAUDE.md 0a)
-**Last updated:** 2026-12-05 by background build run 366
+**Last updated:** 2026-12-06 by background build run 367
 
 ---
 
@@ -70,6 +70,7 @@ Every run reads this first and updates it last. Keep it short and current.
 ---
 
 ## Run log (newest first)
+- 2026-12-06 Build run 367 (01:2x UTC): no unblocked work. Same blocker as run 270 (no `DATABASE_URL`, DECISIONS.md unchanged, no reply in Gmail; Bolt question still open). Run 366's WAITING email is about 3 hours old, so none sent. Main green (lint, typecheck, 126 unit tests, build, audit clean; fresh container needed `pnpm install`). Next: apply 0001 to 0004 and seed once unblocked; then M1-5 verification. Nothing broken.
 - 2026-12-05 Build run 366 (22:2x UTC): no unblocked work. Same blocker as run 270 (no `DATABASE_URL`, DECISIONS.md unchanged, no reply in Gmail). Run 358's WAITING email (22:20 UTC 2026-12-04) was just over 24 hours old, so sent one WAITING email (apply migrations live, or add `DATABASE_URL` and the service role key, plus confirm the Bolt app). Main green (lint, typecheck, 126 unit tests, build; fresh container needed `pnpm install`). Rolled runs 271 to 358 into a summary. Next: apply 0001 to 0004 and seed once unblocked; then M1-5 verification. Nothing broken.
 - 2026-12-05 Build runs 363 to 365 (latest run 365, 19:2x UTC): no unblocked work. Same blocker as run 270 (no `DATABASE_URL`, DECISIONS.md unchanged, no reply in Gmail). Run 363 found a "Bolt" app authorized on the Supabase org at 11:13 UTC and the connector's read-only checks on `listapps-development` failing with a password error (project healthy); logged under D-004, not urgent (empty dev database, Bolt likely Joseph's), still unanswered. Run 358's WAITING email was about 21 hours old at run 365, so none sent; the next run after 22:2x UTC may send one if still blocked. Main green (lint, typecheck, 126 unit tests, build, audit clean). Next: apply 0001 to 0004 and seed once unblocked; then M1-5 verification. Nothing broken.
 - 2026-12-05 Build runs 359 to 362 (latest run 362, 10:1x UTC): no unblocked work. Same blocker as run 270 (no `DATABASE_URL`, DECISIONS.md unchanged, no reply in Gmail). Run 358's WAITING email is about 12 hours old, so none sent; the next run after 22:2x UTC 2026-12-05 may send one if still blocked. Main green (lint, typecheck, 126 unit tests, build, audit clean; fresh container needed `pnpm install`). Next: apply 0001 to 0004 and seed once unblocked; then M1-5 verification. Nothing broken.
