@@ -4,7 +4,7 @@ Every run reads this first and updates it last. Keep it short and current.
 
 **Current milestone:** 1, "Who You Are" (Milestone 0 foundation done 2026-10-21)
 **Real-build target:** eight-step demo loop on real data, about mid-December 2026 (see CLAUDE.md 0a)
-**Last updated:** 2026-12-07 by build run 383
+**Last updated:** 2026-12-07 by build run 384
 
 ---
 
@@ -75,6 +75,7 @@ Every run reads this first and updates it last. Keep it short and current.
 ---
 
 ## Run log (newest first)
+- 2026-12-07 Build run 384 (22:2x UTC): no unblocked work; M1-5 to M1-8 wait on D-012 (app hosting) and D-005 (email), D-013 unanswered, DECISIONS.md unchanged, no reply in Gmail (only the daily digests). Run 376's WAITING email had passed 24 hours, so sent one WAITING reminder for D-012 or D-013. Main green (lint, typecheck, 126 unit tests; fresh container needed `pnpm install`). Next: D-012 or D-013 answer. Nothing broken.
 - 2026-12-07 Build runs 377 to 383 (latest run 383, 19:2x UTC): no unblocked work; M1-5 to M1-8 wait on D-012 (app hosting) and D-005 (email), D-013 unanswered, DECISIONS.md unchanged, no reply in Gmail. No email: run 376's WAITING email about D-012 and D-013 is about 21 hours old; the next run after 22:2x UTC may send one if still blocked. Main green (lint, typecheck, 126 unit tests; fresh container needed `pnpm install`). Next: D-012 or D-013 answer. Nothing broken.
 - 2026-12-06 Build run 376 (22:2x UTC): no unblocked work; M1-5 to M1-8 wait on D-012 (app hosting) and D-005 (email), D-013 unanswered, DECISIONS.md unchanged, no reply in Gmail. Sent one WAITING email asking for D-012 or D-013 (first WAITING email about these two; the last one, run 366, was about the database and is now resolved). Main green (lint, typecheck, 126 unit tests; fresh container needed `pnpm install`). Next: D-012 or D-013 answer. Nothing broken.
 - 2026-12-06 Build runs 371 to 375 (latest run 375): no unblocked work; M1-5 to M1-8 still wait on D-012 (app hosting) and D-005 (email), and D-013 (Milestone 2 proposal) is unanswered. Supabase variables still absent from the environment (expected; cloud runs cannot reach the database anyway). No reply in Gmail at any of them (the 7 AM digest went out). No email: D-012 and D-013 were raised live and the 7 AM digest carries them. Main green (lint, typecheck, 126 unit tests, build). Next: D-012 or D-013 answer. Nothing broken.
