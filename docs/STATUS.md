@@ -4,7 +4,7 @@ Every run reads this first and updates it last. Keep it short and current.
 
 **Current milestone:** 1, "Who You Are" (Milestone 0 foundation done 2026-10-21)
 **Real-build target:** eight-step demo loop on real data, about mid-December 2026 (see CLAUDE.md 0a)
-**Last updated:** 2026-12-08 by build run 392
+**Last updated:** 2026-12-09 by build run 393
 
 ---
 
@@ -75,6 +75,7 @@ Every run reads this first and updates it last. Keep it short and current.
 ---
 
 ## Run log (newest first)
+- 2026-12-09 Build run 393 (01:2x UTC): no unblocked work; M1-5 to M1-8 wait on D-012 (app hosting) and D-005 (email), D-013 unanswered, DECISIONS.md unchanged, no reply in Gmail. Run 384's WAITING email had passed 24 hours, so sent one WAITING reminder for D-012 or D-013. Main green (lint, typecheck, 126 unit tests). Next: D-012 or D-013 answer. Nothing broken.
 - 2026-12-08 Build runs 385 to 392 (latest run 392, 22:1x UTC): no unblocked work; M1-5 to M1-8 wait on D-012 (app hosting) and D-005 (email), D-013 unanswered, DECISIONS.md unchanged, no reply in Gmail. No email: run 384's WAITING email was just under 24 hours old at run 392; the next run (after 22:3x UTC 2026-12-08) may send one if still blocked. Main green (lint, typecheck, 126 unit tests; fresh container needed `pnpm install`). Next: D-012 or D-013 answer. Nothing broken.
 - 2026-12-07 Build run 384 (22:2x UTC): no unblocked work; M1-5 to M1-8 wait on D-012 (app hosting) and D-005 (email), D-013 unanswered, DECISIONS.md unchanged, no reply in Gmail (only the daily digests). Run 376's WAITING email had passed 24 hours, so sent one WAITING reminder for D-012 or D-013. Main green (lint, typecheck, 126 unit tests; fresh container needed `pnpm install`). Next: D-012 or D-013 answer. Nothing broken.
 - 2026-12-07 Build runs 377 to 383 (latest run 383, 19:2x UTC): no unblocked work; M1-5 to M1-8 wait on D-012 (app hosting) and D-005 (email), D-013 unanswered, DECISIONS.md unchanged, no reply in Gmail. No email: run 376's WAITING email about D-012 and D-013 is about 21 hours old; the next run after 22:2x UTC may send one if still blocked. Main green (lint, typecheck, 126 unit tests; fresh container needed `pnpm install`). Next: D-012 or D-013 answer. Nothing broken.
