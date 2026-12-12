@@ -4,7 +4,7 @@ Every run reads this first and updates it last. Keep it short and current.
 
 **Current milestone:** 1, "Who You Are" (Milestone 0 foundation done 2026-10-21)
 **Real-build target:** eight-step demo loop on real data, about mid-December 2026 (see CLAUDE.md 0a)
-**Last updated:** 2026-12-12 by build run 419
+**Last updated:** 2026-12-12 by build run 420
 
 ---
 
@@ -75,7 +75,7 @@ Every run reads this first and updates it last. Keep it short and current.
 ---
 
 ## Run log (newest first)
-- 2026-12-12 Build run 419 (07:2x UTC): no unblocked work; M1-5 to M1-8 wait on D-012 (app hosting) and D-005 (email), D-013 unanswered, DECISIONS.md unchanged, no reply in Gmail. No email: run 418's WAITING email is about 3 hours old; the next one is due after 04:2x UTC 2026-12-13 if still blocked. Main green (lint, typecheck, 126 unit tests; fresh container needed `pnpm install`). Next: D-012 or D-013 answer. Nothing broken.
+- 2026-12-12 Build runs 419 to 420 (latest run 420, 10:1x UTC): no unblocked work; M1-5 to M1-8 wait on D-012 (app hosting) and D-005 (email), D-013 unanswered, DECISIONS.md unchanged, no reply in Gmail. No email: run 418's WAITING email (04:20 UTC) is about 6 hours old; the next one is due after 04:2x UTC 2026-12-13 if still blocked. Main green (lint, typecheck, 126 unit tests; fresh container needed `pnpm install`). Next: D-012 or D-013 answer. Nothing broken.
 - 2026-12-12 Build run 418 (04:2x UTC): no unblocked work; M1-5 to M1-8 wait on D-012 (app hosting) and D-005 (email), D-013 unanswered, DECISIONS.md unchanged, no reply in Gmail. Run 409's WAITING email had passed 24 hours, so sent one WAITING reminder for D-012 or D-013. Main green (lint, typecheck, 126 unit tests; fresh container needed `pnpm install`). Next: D-012 or D-013 answer. Nothing broken.
 - 2026-12-12 Build run 417 (01:1x UTC): no unblocked work; M1-5 to M1-8 wait on D-012 (app hosting) and D-005 (email), D-013 unanswered, DECISIONS.md unchanged, no reply in Gmail. No email: run 409's WAITING email is still inside 24 hours; the next run may send one if still blocked. Main green (lint, typecheck, 126 unit tests; fresh container needed `pnpm install`). Next: D-012 or D-013 answer. Nothing broken.
 - 2026-12-11 Build runs 410 to 416 (latest run 416, 22:2x UTC): no unblocked work; M1-5 to M1-8 wait on D-012 (app hosting) and D-005 (email), D-013 unanswered, DECISIONS.md unchanged, no reply in Gmail (only the daily digest). No email: run 409's WAITING email is about 21 hours old; the next one is due after 01:2x UTC 2026-12-12 if still blocked. Main green (lint, typecheck, 126 unit tests; fresh container needed `pnpm install`). Next: D-012 or D-013 answer. Nothing broken.
