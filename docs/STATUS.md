@@ -4,7 +4,7 @@ Every run reads this first and updates it last. Keep it short and current.
 
 **Current milestone:** 1, "Who You Are" (Milestone 0 foundation done 2026-10-21)
 **Real-build target:** eight-step demo loop on real data, about mid-December 2026 (see CLAUDE.md 0a)
-**Last updated:** 2026-12-15 by build run 441
+**Last updated:** 2026-12-15 by build run 442
 
 ---
 
@@ -75,6 +75,7 @@ Every run reads this first and updates it last. Keep it short and current.
 ---
 
 ## Run log (newest first)
+- 2026-12-15 Build run 442 (04:2x UTC): no unblocked work; M1-5 to M1-8 wait on D-012 (app hosting) and D-005 (email), D-013 unanswered, DECISIONS.md unchanged, no ListApps reply in Gmail (Joseph has opened run 434's WAITING email). No email: run 434's reminder (04:20:44 UTC 2026-12-14) was still just inside 24 hours at check time; the next run may send one if still blocked. Main green (lint, typecheck, 126 unit tests; fresh container needed `pnpm install`). Next: D-012 or D-013 answer. Nothing broken.
 - 2026-12-14 to 12-15 Build runs 435 to 441 (latest run 441, 01:1x UTC 2026-12-15): no unblocked work; still waiting on D-012 or D-013 (and D-005 for email). DECISIONS.md unchanged, no reply in Gmail (only today's 7 AM digest). No email: run 434's WAITING reminder (04:20 UTC 2026-12-14) is about 21 hours old; the next one is due after 04:2x UTC 2026-12-15 if still blocked. Main green at run 441 (lint, typecheck, 126 unit tests). Next: D-012 or D-013 answer. Nothing broken.
 - 2026-12-14 Build run 434 (04:2x UTC): no unblocked work; M1-5 to M1-8 wait on D-012 (app hosting) and D-005 (email), D-013 unanswered, DECISIONS.md unchanged, no reply in Gmail (the last two WAITING emails are still unread). Run 426's WAITING email had reached 24 hours, so sent one WAITING reminder for D-012 or D-013. Main green (lint, typecheck, 126 unit tests; fresh container needed `pnpm install`). Next: D-012 or D-013 answer. Nothing broken.
 - 2026-12-13 Build runs 427 to 433 (latest run 433, 01:1x UTC 2026-12-14): no unblocked work; still waiting on D-012 or D-013 (and D-005 for email). DECISIONS.md unchanged, no reply in Gmail. No email: run 426's WAITING reminder (04:20 UTC) is about 21 hours old; the next one is due after 04:2x UTC 2026-12-14 if still blocked. Main green at run 433 (lint, typecheck, 126 unit tests; fresh container needed `pnpm install`). Next: D-012 or D-013 answer. Nothing broken.
