@@ -70,9 +70,10 @@ export async function setTaskStatus(formData: FormData) {
       completed_by_user_id: done ? auth.user?.id : null,
     })
     .eq("id", id)
-    .select("transaction_id")
+    .select("transaction_id, contact_id")
     .single();
   if (error) throw new Error(error.message);
   if (data?.transaction_id) revalidatePath(`/trakkt/${data.transaction_id}`);
+  if (data?.contact_id) revalidatePath(`/pulse/${data.contact_id}`);
   revalidatePath("/trakkt/tasks");
 }

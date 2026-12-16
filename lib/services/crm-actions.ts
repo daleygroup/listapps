@@ -299,6 +299,14 @@ export async function addTask(form: FormData) {
   const supabase = await requireSupabase();
   const { accountId, userId } = await homeAccount(supabase);
   let account = accountId;
+  if (contactId && !transactionId) {
+    const { data } = await supabase
+      .from("contacts")
+      .select("account_id")
+      .eq("id", contactId)
+      .single();
+    if (data) account = data.account_id;
+  }
   if (transactionId) {
     const { data } = await supabase
       .from("transactions")
@@ -314,7 +322,7 @@ export async function addTask(form: FormData) {
     contact_id: contactId,
     name,
     due_on: text(form, "due_on"),
-    assignee_user_id: userId,
+    assignee_user_id: text(form, "assignee_user_id") ?? userId,
   });
   if (error) throw new Error(error.message);
   revalidatePath("/trakkt/tasks");

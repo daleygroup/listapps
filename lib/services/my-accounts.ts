@@ -36,3 +36,36 @@ export async function myAccountIds(supabase: Supabase): Promise<string[]> {
     )
     .map((a) => a.id);
 }
+
+export interface TeamMember {
+  id: string;
+  name: string;
+}
+
+/** People on this person's teams, for "assign to". Always includes themself. */
+export async function myTeamMembers(
+  supabase: Supabase,
+  accountIds: string[],
+): Promise<TeamMember[]> {
+  const { data: auth } = await supabase.auth.getUser();
+  const me = auth.user;
+  const { data } = await supabase
+    .from("account_memberships")
+    .select("user_id, user:users(full_name, email)")
+    .in("account_id", accountIds)
+    .eq("status", "active")
+    .returns<
+      {
+        user_id: string;
+        user: { full_name: string | null; email: string } | null;
+      }[]
+    >();
+  const byId = new Map<string, string>();
+  for (const m of data ?? []) {
+    byId.set(m.user_id, m.user?.full_name || m.user?.email || "Team member");
+  }
+  if (me && !byId.has(me.id)) byId.set(me.id, me.email ?? "Me");
+  return [...byId.entries()]
+    .map(([id, name]) => ({ id, name: id === me?.id ? `${name} (me)` : name }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}

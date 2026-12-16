@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireSupabase } from "@/lib/auth/supabase-server";
-import { myAccountIds } from "@/lib/services/my-accounts";
+import { myAccountIds, myTeamMembers } from "@/lib/services/my-accounts";
+import { TaskForm } from "@/components/apps/task-form";
 import {
   STATUS_LABELS,
   STATUS_STYLES,
@@ -12,11 +13,7 @@ import {
   shortDate,
 } from "@/lib/format";
 import { addContactNote } from "@/lib/services/pulse-actions";
-import {
-  addTask,
-  setContactStatus,
-  updateContact,
-} from "@/lib/services/crm-actions";
+import { setContactStatus, updateContact } from "@/lib/services/crm-actions";
 import { setTaskStatus } from "@/lib/services/trakkt-actions";
 import { Btn, CONTACT_STAGES, In, Pick } from "@/components/apps/ui";
 
@@ -60,6 +57,12 @@ export default async function ContactPage({
     .eq("id", id)
     .maybeSingle<Contact>();
   if (!c) notFound();
+  const deals = c.transaction_contacts
+    .map((x) => x.transaction)
+    .filter((t): t is NonNullable<typeof t> => !!t);
+  const dealIds = deals.map((d) => d.id);
+  const members = await myTeamMembers(supabase, accountIds);
+  const meId = (await supabase.auth.getUser()).data.user?.id;
 
   const [{ data: notes }, { data: tasks }, { data: sources }] =
     await Promise.all([
@@ -70,10 +73,30 @@ export default async function ContactPage({
         .order("occurred_at", { ascending: false }),
       supabase
         .from("tasks")
-        .select("id, name, due_on")
-        .eq("contact_id", id)
+        .select(
+          "id, name, due_on, transaction:transactions(id, address_line1, city), assignee:users!tasks_assignee_user_id_fkey(full_name, email)",
+        )
+        .or(
+          [
+            `contact_id.eq.${id}`,
+            ...dealIds.map((d) => `transaction_id.eq.${d}`),
+          ].join(","),
+        )
         .in("status", ["to_do", "waiting"])
-        .order("due_on", { nullsFirst: false }),
+        .order("due_on", { nullsFirst: false })
+        .returns<
+          {
+            id: string;
+            name: string;
+            due_on: string | null;
+            transaction: {
+              id: string;
+              address_line1: string | null;
+              city: string | null;
+            } | null;
+            assignee: { full_name: string | null; email: string } | null;
+          }[]
+        >(),
       supabase
         .from("lead_sources")
         .select("id, name")
@@ -202,21 +225,13 @@ export default async function ContactPage({
 
         <section className="rounded-card border border-border bg-surface p-4">
           <h2 className="mb-3 font-semibold">Tasks</h2>
-          <form action={addTask} className="mb-4 flex flex-wrap gap-2">
-            <input type="hidden" name="contact_id" value={c.id} />
-            <input
-              name="name"
-              required
-              placeholder="New task, e.g. Call back Friday"
-              className="min-w-0 flex-1 rounded-control border border-border bg-surface px-3 py-2 text-sm outline-none focus:border-primary"
-            />
-            <input
-              name="due_on"
-              type="date"
-              className="rounded-control border border-border bg-surface px-3 py-2 text-sm"
-            />
-            <Btn>Add</Btn>
-          </form>
+          <TaskForm
+            contactId={c.id}
+            deals={deals.map((d) => ({ value: d.id, label: address(d) }))}
+            members={members}
+            meId={meId}
+            placeholder="New task, e.g. Call back Friday"
+          />
           {(tasks ?? []).length === 0 ? (
             <p className="text-sm text-ink-muted">No open tasks.</p>
           ) : null}
@@ -233,11 +248,17 @@ export default async function ContactPage({
                 </form>
                 <div className="text-sm">
                   <div>{t.name}</div>
-                  {t.due_on ? (
-                    <div className="text-xs text-ink-muted">
-                      Due {shortDate(t.due_on)}
-                    </div>
-                  ) : null}
+                  <div className="text-xs text-ink-muted">
+                    {[
+                      t.due_on ? `Due ${shortDate(t.due_on)}` : null,
+                      t.transaction ? address(t.transaction) : null,
+                      t.assignee
+                        ? `Assigned to ${t.assignee.full_name || t.assignee.email}`
+                        : null,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </div>
                 </div>
               </li>
             ))}

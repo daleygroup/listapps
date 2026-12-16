@@ -1,7 +1,6 @@
 import Link from "next/link";
 import {
   addCommissionLine,
-  addTask,
   deleteCommissionLine,
   deleteDocument,
   markCommissionPaid,
@@ -14,7 +13,8 @@ import { Btn, In } from "@/components/apps/ui";
 import { DocUpload } from "@/components/apps/doc-upload";
 import { notFound } from "next/navigation";
 import { requireSupabase } from "@/lib/auth/supabase-server";
-import { myAccountIds } from "@/lib/services/my-accounts";
+import { myAccountIds, myTeamMembers } from "@/lib/services/my-accounts";
+import { TaskForm } from "@/components/apps/task-form";
 import {
   STATUS_LABELS,
   STATUS_STYLES,
@@ -147,9 +147,26 @@ export default async function DealPage({
       .order("sort_order"),
     supabase
       .from("tasks")
-      .select("id, name, description, status, due_on")
+      .select(
+        "id, name, description, status, due_on, contact:contacts(id, first_name, last_name), assignee:users!tasks_assignee_user_id_fkey(full_name, email)",
+      )
       .eq("transaction_id", id)
-      .order("due_on", { nullsFirst: false }),
+      .order("due_on", { nullsFirst: false })
+      .returns<
+        {
+          id: string;
+          name: string;
+          description: string | null;
+          status: string;
+          due_on: string | null;
+          contact: {
+            id: string;
+            first_name: string | null;
+            last_name: string | null;
+          } | null;
+          assignee: { full_name: string | null; email: string } | null;
+        }[]
+      >(),
     supabase
       .from("activities")
       .select("id, kind, body, occurred_at")
@@ -248,6 +265,8 @@ export default async function DealPage({
     );
 
   const clients = deal.transaction_contacts.filter((c) => c.contact);
+  const members = await myTeamMembers(supabase, accountIds);
+  const meId = (await supabase.auth.getUser()).data.user?.id;
   const tags = deal.transaction_tag_links
     .map((l) => l.tag?.name)
     .filter(Boolean) as string[];
@@ -377,21 +396,15 @@ export default async function DealPage({
               </select>
               <Btn kind="ghost">Apply</Btn>
             </form>
-            <form action={addTask} className="mb-4 flex flex-wrap gap-2">
-              <input type="hidden" name="transaction_id" value={deal.id} />
-              <input
-                name="name"
-                required
-                placeholder="New task"
-                className="min-w-0 flex-1 rounded-control border border-border bg-surface px-3 py-2 text-sm outline-none focus:border-primary"
-              />
-              <input
-                name="due_on"
-                type="date"
-                className="rounded-control border border-border bg-surface px-3 py-2 text-sm"
-              />
-              <Btn>Add</Btn>
-            </form>
+            <TaskForm
+              transactionId={deal.id}
+              contacts={clients.map((c) => ({
+                value: c.contact!.id,
+                label: fullName(c.contact!) || "Unnamed",
+              }))}
+              members={members}
+              meId={meId}
+            />
             {openTasks.length === 0 ? (
               <p className="text-sm text-ink-muted">No open tasks.</p>
             ) : null}
@@ -408,11 +421,17 @@ export default async function DealPage({
                   </form>
                   <div className="text-sm">
                     <div>{t.name}</div>
-                    {t.due_on ? (
-                      <div className="text-xs text-ink-muted">
-                        Due {shortDate(t.due_on)}
-                      </div>
-                    ) : null}
+                    <div className="text-xs text-ink-muted">
+                      {[
+                        t.due_on ? `Due ${shortDate(t.due_on)}` : null,
+                        t.contact ? fullName(t.contact) : null,
+                        t.assignee
+                          ? `Assigned to ${t.assignee.full_name || t.assignee.email}`
+                          : null,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </div>
                   </div>
                 </li>
               ))}
