@@ -3,6 +3,7 @@ import { Suspense, type ReactNode } from "react";
 import type { ShellView } from "@/lib/services/app-shell";
 import { AppSwitcher } from "./app-switcher";
 import { Logo } from "@/components/brand/logo";
+import { StaffMenu } from "./staff-menu";
 
 export function AppShell({
   header,
@@ -26,7 +27,13 @@ export function AppShell({
   );
 }
 
-export function ShellHeader({ view }: { view: ShellView }) {
+export function ShellHeader({
+  view,
+  isStaff = false,
+}: {
+  view: ShellView;
+  isStaff?: boolean;
+}) {
   return (
     <header className="flex h-14 items-center justify-between gap-3 border-b border-border bg-surface px-gutter">
       <div className="min-w-0">
@@ -38,6 +45,7 @@ export function ShellHeader({ view }: { view: ShellView }) {
         ) : null}
       </div>
       <div className="flex items-center gap-2">
+        {isStaff ? <StaffMenu /> : null}
         <Suspense fallback={null}>
           <AppSwitcher apps={view.apps} />
         </Suspense>

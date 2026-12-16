@@ -1,4 +1,4 @@
-import { connection } from "next/server";
+﻿import { connection } from "next/server";
 import { getAuthUser } from "@/lib/auth/supabase-server";
 import { getServerSql } from "@/lib/db/server";
 import { getActiveSession } from "@/lib/services/impersonation";
@@ -17,7 +17,8 @@ export async function StaffSection() {
   if (!sql || !user) {
     return (
       <p className="text-ink-muted">
-        Staff tools will appear here once sign-in is set up.
+        Staff tools need DATABASE_URL and SUPABASE_SERVICE_ROLE_KEY set in
+        Vercel.
       </p>
     );
   }
@@ -41,7 +42,7 @@ export async function StaffSection() {
   return (
     <>
       {panel}
-      <section className="flex flex-col gap-3">
+      <section id="view-as" className="flex flex-col gap-3 scroll-mt-20">
         <h2 className="text-lg font-semibold">View as a customer</h2>
         <p className="text-sm text-ink-muted">
           Sessions start view-only, show a banner the whole time, are logged

@@ -1,0 +1,32 @@
+import Link from "next/link";
+
+/**
+ * The staff-only menu in the header. Shown only to active ListApps staff;
+ * every page behind it checks staff status again on its own.
+ */
+const ITEMS = [
+  { href: "/staff#people", label: "People" },
+  { href: "/staff#teams", label: "Brokerages and teams" },
+  { href: "/staff#view-as", label: "View as a customer" },
+];
+
+export function StaffMenu() {
+  return (
+    <details className="relative">
+      <summary className="flex h-tap cursor-pointer list-none items-center rounded-pill bg-primary px-3 text-sm font-semibold text-primary-ink">
+        Staff
+      </summary>
+      <nav className="absolute right-0 z-20 mt-2 flex w-56 flex-col rounded-card border border-border bg-surface p-1 shadow-lg">
+        {ITEMS.map((i) => (
+          <Link
+            key={i.href}
+            href={i.href}
+            className="rounded-control px-3 py-2 text-sm hover:bg-surface-muted"
+          >
+            {i.label}
+          </Link>
+        ))}
+      </nav>
+    </details>
+  );
+}

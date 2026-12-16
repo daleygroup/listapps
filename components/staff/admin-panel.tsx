@@ -24,7 +24,7 @@ export async function AdminPanel({ sql, meId }: { sql: Sql; meId: string }) {
         </p>
       )}
 
-      <section className="flex flex-col gap-3">
+      <section id="teams" className="flex flex-col gap-3 scroll-mt-20">
         <h2 className="text-lg font-semibold">Brokerages and teams</h2>
         <div className="overflow-x-auto rounded-card border border-border">
           <table className="w-full text-sm">
@@ -60,7 +60,7 @@ export async function AdminPanel({ sql, meId }: { sql: Sql; meId: string }) {
         </details>
       </section>
 
-      <section className="flex flex-col gap-3">
+      <section id="people" className="flex flex-col gap-3 scroll-mt-20">
         <h2 className="text-lg font-semibold">People</h2>
         <div className="overflow-x-auto rounded-card border border-border">
           <table className="w-full text-sm">
