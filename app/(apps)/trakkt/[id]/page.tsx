@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {
   addTask,
+  applyTaskList,
   linkContactToDeal,
   updateDealDetails,
 } from "@/lib/services/crm-actions";
@@ -118,6 +119,7 @@ export default async function DealPage({
     { data: tasks },
     { data: notes },
     { data: allContacts },
+    { data: taskLists },
   ] = await Promise.all([
     supabase.from("pipeline_stages").select("id, name").order("sort_order"),
     supabase
@@ -143,6 +145,11 @@ export default async function DealPage({
       .eq("status", "active")
       .order("last_name", { nullsFirst: false })
       .limit(2000),
+    supabase
+      .from("task_lists")
+      .select("id, name")
+      .eq("archived", false)
+      .order("sort_order"),
   ]);
 
   const formList = (forms ?? []) as unknown as {
@@ -303,6 +310,25 @@ export default async function DealPage({
 
           <section className="rounded-card border border-border bg-surface p-4">
             <h2 className="mb-3 font-semibold">Tasks</h2>
+            <form action={applyTaskList} className="mb-3 flex flex-wrap gap-2">
+              <input type="hidden" name="transaction_id" value={deal.id} />
+              <select
+                name="task_list_id"
+                required
+                defaultValue=""
+                className="min-w-0 flex-1 rounded-control border border-border bg-surface px-2 py-2 text-sm"
+              >
+                <option value="" disabled>
+                  Apply a checklist...
+                </option>
+                {(taskLists ?? []).map((l) => (
+                  <option key={l.id} value={l.id}>
+                    {l.name}
+                  </option>
+                ))}
+              </select>
+              <Btn kind="ghost">Apply</Btn>
+            </form>
             <form action={addTask} className="mb-4 flex flex-wrap gap-2">
               <input type="hidden" name="transaction_id" value={deal.id} />
               <input

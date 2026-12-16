@@ -21,6 +21,7 @@ type Task = {
 
 export default async function TasksPage() {
   const supabase = await requireSupabase();
+  const today = new Date().toISOString().slice(0, 10);
   const { data, error } = await supabase
     .from("tasks")
     .select(
@@ -106,7 +107,10 @@ export default async function TasksPage() {
                   </button>
                 </form>
                 {t.due_on ? (
-                  <span className="text-xs text-ink-muted">
+                  <span
+                    className={`text-xs ${t.due_on < today ? "font-medium text-danger" : "text-ink-muted"}`}
+                  >
+                    {t.due_on < today ? "Overdue " : ""}
                     {shortDate(t.due_on)}
                   </span>
                 ) : null}

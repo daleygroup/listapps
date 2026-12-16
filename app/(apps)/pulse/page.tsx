@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireSupabase } from "@/lib/auth/supabase-server";
 import { fullName, phone } from "@/lib/format";
+import { CONTACT_STAGES } from "@/components/apps/ui";
 
 export const metadata = { title: "Pulse" };
 
@@ -17,6 +18,8 @@ type Row = {
 export default async function PulsePage({ searchParams }: PageProps<"/pulse">) {
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q.trim() : "";
+  const stage = typeof sp.stage === "string" ? sp.stage : "";
+  const archived = sp.show === "archived";
   const supabase = await requireSupabase();
 
   let query = supabase
@@ -24,10 +27,11 @@ export default async function PulsePage({ searchParams }: PageProps<"/pulse">) {
     .select(
       "id, first_name, last_name, email, stage, lead_source:lead_sources(name), contact_phones(phone_e164, is_primary)",
     )
-    .eq("status", "active")
+    .eq("status", archived ? "archived" : "active")
     .order("last_name", { nullsFirst: false })
     .order("first_name")
     .limit(500);
+  if (stage) query = query.eq("stage", stage);
   if (q) {
     const like = `%${q.replace(/[%_,()]/g, " ")}%`;
     query = query.or(
@@ -45,6 +49,7 @@ export default async function PulsePage({ searchParams }: PageProps<"/pulse">) {
         </div>
         <div className="flex w-full items-center gap-2 sm:w-auto">
           <form className="flex-1 sm:w-72">
+            {stage ? <input type="hidden" name="stage" value={stage} /> : null}
             <input
               name="q"
               defaultValue={q}
@@ -59,6 +64,23 @@ export default async function PulsePage({ searchParams }: PageProps<"/pulse">) {
             + New contact
           </Link>
         </div>
+      </div>
+      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+        {[{ value: "", label: "All" }, ...CONTACT_STAGES].map((o) => (
+          <Link
+            key={o.value}
+            href={`/pulse?${new URLSearchParams({ ...(o.value ? { stage: o.value } : {}), ...(q ? { q } : {}) })}`}
+            className={`whitespace-nowrap rounded-full border px-3 py-1 text-sm ${!archived && stage === o.value ? "border-primary bg-primary text-primary-ink" : "border-border bg-surface text-ink-muted hover:text-ink"}`}
+          >
+            {o.label}
+          </Link>
+        ))}
+        <Link
+          href="/pulse?show=archived"
+          className={`whitespace-nowrap rounded-full border px-3 py-1 text-sm ${archived ? "border-primary bg-primary text-primary-ink" : "border-border bg-surface text-ink-muted hover:text-ink"}`}
+        >
+          Archived
+        </Link>
       </div>
       {error ? <p className="text-sm text-danger">{error.message}</p> : null}
       <ul className="divide-y divide-border overflow-hidden rounded-card border border-border bg-surface">

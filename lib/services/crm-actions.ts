@@ -321,3 +321,81 @@ export async function addTask(form: FormData) {
   if (transactionId) revalidatePath(`/trakkt/${transactionId}`);
   if (contactId) revalidatePath(`/pulse/${contactId}`);
 }
+
+// ---------- Task lists (checklists imported from Sisu) ----------
+
+const ANCHOR_COLUMNS: Record<string, string> = {
+  under_contract_date: "under_contract_date",
+  finalized_date: "under_contract_date",
+  signed_date: "signed_date",
+  forecasted_closed_date: "forecast_close_date",
+  closed_settlement_date: "closed_date",
+  mls_live_date: "live_date",
+  f_1st_time_appt_met: "appointment_date",
+};
+
+function addDays(isoDate: string, days: number): string {
+  const d = new Date(`${isoDate.slice(0, 10)}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+/** Adds every task in a checklist to a deal, with due dates from the deal's dates. */
+export async function applyTaskList(form: FormData) {
+  const transactionId = String(form.get("transaction_id"));
+  const listId = text(form, "task_list_id");
+  if (!listId) return;
+  const supabase = await requireSupabase();
+  const { data: deal } = await supabase
+    .from("transactions")
+    .select("*")
+    .eq("id", transactionId)
+    .single();
+  if (!deal) throw new Error("Deal not found");
+  const { data: templates, error: tErr } = await supabase
+    .from("task_templates")
+    .select("id, name, description, due_offset_days, due_anchor, applies_to")
+    .eq("task_list_id", listId)
+    .eq("archived", false)
+    .order("sort_order");
+  if (tErr) throw new Error(tErr.message);
+  const today = new Date().toISOString().slice(0, 10);
+  const row = deal as Record<string, unknown>;
+  const custom = (row.custom ?? {}) as Record<string, unknown>;
+  const rows = (templates ?? [])
+    .filter(
+      (t) =>
+        !t.applies_to ||
+        t.applies_to === "all" ||
+        t.applies_to === deal.side ||
+        deal.side === "dual",
+    )
+    .map((t) => {
+      let anchor: string | null = null;
+      if (t.due_anchor === "created") anchor = today;
+      else if (t.due_anchor) {
+        const col = ANCHOR_COLUMNS[t.due_anchor];
+        const v = col ? row[col] : custom[t.due_anchor];
+        anchor =
+          typeof v === "string" && /^\d{4}-\d{2}-\d{2}/.test(v) ? v : null;
+      }
+      return {
+        account_id: deal.account_id,
+        account_path: "",
+        transaction_id: transactionId,
+        task_template_id: t.id,
+        name: t.name,
+        description: t.description,
+        due_on:
+          anchor && t.due_offset_days != null
+            ? addDays(anchor, t.due_offset_days)
+            : null,
+      };
+    });
+  if (rows.length) {
+    const { error } = await supabase.from("tasks").insert(rows);
+    if (error) throw new Error(error.message);
+  }
+  revalidatePath(`/trakkt/${transactionId}`);
+  revalidatePath("/trakkt/tasks");
+}
