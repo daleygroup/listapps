@@ -4,7 +4,7 @@ Every run reads this first and updates it last. Keep it short and current.
 
 **Current milestone:** 1, "Who You Are" (Milestone 0 foundation done 2026-10-21)
 **Real-build target:** eight-step demo loop on real data, about mid-December 2026 (see CLAUDE.md 0a)
-**Last updated:** 2026-12-15 by build run 448
+**Last updated:** 2026-12-16 by build run 449
 
 ---
 
@@ -75,8 +75,7 @@ Every run reads this first and updates it last. Keep it short and current.
 ---
 
 ## Run log (newest first)
-- 2026-12-15 Build run 448 (22:2x UTC): no unblocked work; D-012 and D-013 still PENDING, DECISIONS.md unchanged, no reply in Gmail (today's WAITING email and digest still unread). No email: run 443's WAITING reminder (07:20 UTC today) is about 15 hours old; the next one is due after 07:2x UTC 2026-12-16 if still blocked. Main green (lint, typecheck, 126 unit tests; fresh container needed `pnpm install`). Next: D-012 or D-013 answer. Nothing broken.
-- 2026-12-15 Build runs 444 to 447 (latest run 447, 19:1x UTC): no unblocked work; D-012 and D-013 still PENDING, no reply in Gmail, no email (run 443's reminder inside 24 hours). Main green at each run (lint, typecheck, 126 unit tests). Nothing broken.
+- 2026-12-15 to 12-16 Build runs 444 to 449 (latest run 449, 01:1x UTC 2026-12-16): no unblocked work; D-012 and D-013 still PENDING, DECISIONS.md unchanged, no reply in Gmail (run 443's WAITING email and the 12-15 digest still unread). No email: run 443's reminder (07:20 UTC 2026-12-15) is about 18 hours old; the next one is due after 07:2x UTC 2026-12-16 if still blocked. Main green at each run (lint, typecheck, 126 unit tests; fresh container needed `pnpm install`). Next: D-012 or D-013 answer. Nothing broken.
 - 2026-12-15 Build run 443 (07:1x UTC): no unblocked work; M1-5 to M1-8 wait on D-012 (app hosting) and D-005 (email), D-013 unanswered, DECISIONS.md unchanged, no reply in Gmail (only the 7 AM digest). Run 434's WAITING email had passed 24 hours (about 27), so sent one WAITING reminder for D-012 or D-013 (again suggested pausing the schedule if he is not ready). Main green (lint, typecheck, 126 unit tests; fresh container needed `pnpm install`). Next: D-012 or D-013 answer. Nothing broken.
 - 2026-12-15 Build run 442 (04:2x UTC): no unblocked work; M1-5 to M1-8 wait on D-012 (app hosting) and D-005 (email), D-013 unanswered, DECISIONS.md unchanged, no ListApps reply in Gmail (Joseph has opened run 434's WAITING email). No email: run 434's reminder (04:20:44 UTC 2026-12-14) was still just inside 24 hours at check time; the next run may send one if still blocked. Main green (lint, typecheck, 126 unit tests; fresh container needed `pnpm install`). Next: D-012 or D-013 answer. Nothing broken.
 - 2026-12-14 to 12-15 Build runs 435 to 441 (latest run 441, 01:1x UTC 2026-12-15): no unblocked work; still waiting on D-012 or D-013 (and D-005 for email). DECISIONS.md unchanged, no reply in Gmail (only today's 7 AM digest). No email: run 434's WAITING reminder (04:20 UTC 2026-12-14) is about 21 hours old; the next one is due after 04:2x UTC 2026-12-15 if still blocked. Main green at run 441 (lint, typecheck, 126 unit tests). Next: D-012 or D-013 answer. Nothing broken.
