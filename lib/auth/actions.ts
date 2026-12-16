@@ -103,3 +103,25 @@ export async function setNewPassword(
   if (error) return { error: "That password could not be saved. Try another." };
   redirect(safeNextPath(null));
 }
+
+export async function requestSignInLink(
+  _prev: FormResult,
+  form: FormData,
+): Promise<FormResult> {
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) return NOT_CONFIGURED;
+  const email = parseEmail(form);
+  if (!email) return { error: "Enter your email." };
+  const next = safeNextPath(form.get("next")?.toString() || "/trakkt");
+  const origin = await siteOrigin();
+  // Same answer whether or not the address is known, so the form cannot be
+  // used to find accounts. A new address gets a sign-in but sees nothing
+  // until an admin adds a membership (RLS).
+  await supabase.auth.signInWithOtp({
+    email,
+    options: {
+      emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}`,
+    },
+  });
+  return { notice: "Check your email for a sign-in link." };
+}

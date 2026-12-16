@@ -3,7 +3,11 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useActionState } from "react";
-import { signInWithGoogle, signInWithPassword } from "@/lib/auth/actions";
+import {
+  requestSignInLink,
+  signInWithGoogle,
+  signInWithPassword,
+} from "@/lib/auth/actions";
 import { callbackErrorMessage, type FormResult } from "@/lib/auth/forms";
 import { Field, FormMessage, SubmitButton } from "./form-bits";
 
@@ -15,9 +19,22 @@ export function SignInForm() {
     signInWithPassword,
     linkError ? { error: linkError } : {},
   );
+  const [linkResult, linkAction, linkPending] = useActionState<
+    FormResult,
+    FormData
+  >(requestSignInLink, {});
 
   return (
     <div className="flex flex-col gap-section">
+      <form action={linkAction} className="flex flex-col gap-3">
+        <input type="hidden" name="next" value={next} />
+        <Field label="Email" name="email" type="email" autoComplete="email" />
+        <FormMessage result={linkResult} />
+        <SubmitButton pending={linkPending}>
+          Email me a sign-in link
+        </SubmitButton>
+      </form>
+      <p className="text-center text-xs text-ink-muted">or</p>
       <form action={signInWithGoogle}>
         <input type="hidden" name="next" value={next} />
         <button
