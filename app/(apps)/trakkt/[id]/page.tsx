@@ -1,11 +1,17 @@
 import Link from "next/link";
 import {
+  addCommissionLine,
   addTask,
+  deleteCommissionLine,
+  deleteDocument,
+  markCommissionPaid,
+  setDocumentReview,
   applyTaskList,
   linkContactToDeal,
   updateDealDetails,
 } from "@/lib/services/crm-actions";
 import { Btn, In } from "@/components/apps/ui";
+import { DocUpload } from "@/components/apps/doc-upload";
 import { notFound } from "next/navigation";
 import { requireSupabase } from "@/lib/auth/supabase-server";
 import {
@@ -120,6 +126,9 @@ export default async function DealPage({
     { data: notes },
     { data: allContacts },
     { data: taskLists },
+    { data: docs },
+    { data: docTypes },
+    { data: commission },
   ] = await Promise.all([
     supabase.from("pipeline_stages").select("id, name").order("sort_order"),
     supabase
@@ -150,7 +159,33 @@ export default async function DealPage({
       .select("id, name")
       .eq("archived", false)
       .order("sort_order"),
+    supabase
+      .from("transaction_documents")
+      .select(
+        "id, file_name, review_status, created_at, document_type:document_types(name)",
+      )
+      .eq("transaction_id", id)
+      .order("created_at", { ascending: false })
+      .returns<
+        {
+          id: string;
+          file_name: string;
+          review_status: string;
+          created_at: string;
+          document_type: { name: string } | null;
+        }[]
+      >(),
+    supabase.from("document_types").select("id, name").order("name"),
+    supabase
+      .from("commission_lines")
+      .select("id, payee_kind, payee_name, percent, amount, paid_on")
+      .eq("transaction_id", id)
+      .order("created_at"),
   ]);
+  const commissionTotal = (commission ?? []).reduce(
+    (s, l) => s + Number(l.amount ?? 0),
+    0,
+  );
 
   const formList = (forms ?? []) as unknown as {
     id: string;
@@ -374,6 +409,132 @@ export default async function DealPage({
                 {doneTasks.length} completed
               </p>
             ) : null}
+          </section>
+
+          <section className="rounded-card border border-border bg-surface p-4">
+            <h2 className="mb-3 font-semibold">Documents</h2>
+            <DocUpload transactionId={deal.id} types={docTypes ?? []} />
+            {(docs ?? []).length === 0 ? (
+              <p className="mt-3 text-sm text-ink-muted">No documents yet.</p>
+            ) : null}
+            <ul className="mt-3 divide-y divide-border">
+              {(docs ?? []).map((d) => (
+                <li
+                  key={d.id}
+                  className="flex flex-wrap items-center gap-2 py-2 text-sm"
+                >
+                  <a
+                    href={`/trakkt/documents/${d.id}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="min-w-0 flex-1 truncate font-medium text-primary hover:underline"
+                  >
+                    {d.file_name}
+                  </a>
+                  <span className="text-xs text-ink-muted">
+                    {d.document_type?.name ?? ""}
+                  </span>
+                  <form action={setDocumentReview} className="flex gap-1">
+                    <input type="hidden" name="id" value={d.id} />
+                    <select
+                      name="review_status"
+                      defaultValue={d.review_status}
+                      className="rounded-control border border-border bg-surface px-1 py-1 text-xs"
+                    >
+                      <option value="pending">Needs review</option>
+                      <option value="approved">Approved</option>
+                      <option value="rejected">Rejected</option>
+                    </select>
+                    <button className="text-xs text-primary">Save</button>
+                  </form>
+                  <form action={deleteDocument}>
+                    <input type="hidden" name="id" value={d.id} />
+                    <button className="text-xs text-danger">Delete</button>
+                  </form>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className="rounded-card border border-border bg-surface p-4">
+            <h2 className="mb-1 font-semibold">Commission</h2>
+            <p className="mb-3 text-sm text-ink-muted">
+              GCI {money(deal.gci)} · split out {money(commissionTotal)}
+              {deal.gci != null
+                ? ` · left ${money(Number(deal.gci) - commissionTotal)}`
+                : ""}
+            </p>
+            <ul className="mb-3 divide-y divide-border">
+              {(commission ?? []).map((l) => (
+                <li
+                  key={l.id}
+                  className="flex flex-wrap items-center gap-2 py-2 text-sm"
+                >
+                  <span className="capitalize text-ink-muted">
+                    {l.payee_kind}
+                  </span>
+                  <span className="min-w-0 flex-1 truncate">
+                    {l.payee_name ?? ""}
+                  </span>
+                  <span>
+                    {l.percent != null ? `${l.percent}% · ` : ""}
+                    {money(l.amount)}
+                  </span>
+                  <form action={markCommissionPaid}>
+                    <input type="hidden" name="id" value={l.id} />
+                    <input
+                      type="hidden"
+                      name="paid"
+                      value={l.paid_on ? "0" : "1"}
+                    />
+                    <button
+                      className={`text-xs ${l.paid_on ? "text-success" : "text-primary"}`}
+                    >
+                      {l.paid_on ? `Paid ${shortDate(l.paid_on)}` : "Mark paid"}
+                    </button>
+                  </form>
+                  <form action={deleteCommissionLine}>
+                    <input type="hidden" name="id" value={l.id} />
+                    <button className="text-xs text-danger">Remove</button>
+                  </form>
+                </li>
+              ))}
+            </ul>
+            <form
+              action={addCommissionLine}
+              className="grid gap-2 sm:grid-cols-[8rem_1fr_6rem_7rem_auto]"
+            >
+              <input type="hidden" name="transaction_id" value={deal.id} />
+              <select
+                name="payee_kind"
+                defaultValue="agent"
+                className="rounded-control border border-border bg-surface px-2 py-2 text-sm"
+              >
+                <option value="agent">Agent</option>
+                <option value="team">Team</option>
+                <option value="brokerage">Brokerage</option>
+                <option value="royalty">Royalty</option>
+                <option value="referral">Referral</option>
+                <option value="tc">TC</option>
+                <option value="other">Other</option>
+              </select>
+              <input
+                name="payee_name"
+                placeholder="Paid to"
+                className="rounded-control border border-border bg-surface px-3 py-2 text-sm"
+              />
+              <input
+                name="percent"
+                placeholder="% of GCI"
+                className="rounded-control border border-border bg-surface px-3 py-2 text-sm"
+              />
+              <input
+                name="amount"
+                placeholder="or $ amount"
+                className="rounded-control border border-border bg-surface px-3 py-2 text-sm"
+              />
+              <Btn kind="ghost">Add</Btn>
+            </form>
           </section>
 
           <section className="rounded-card border border-border bg-surface p-4">

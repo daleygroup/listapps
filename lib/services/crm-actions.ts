@@ -399,3 +399,136 @@ export async function applyTaskList(form: FormData) {
   revalidatePath(`/trakkt/${transactionId}`);
   revalidatePath("/trakkt/tasks");
 }
+
+// ---------- Documents ----------
+
+export async function recordDocument(form: FormData) {
+  const transactionId = String(form.get("transaction_id"));
+  const storagePath = String(form.get("storage_path"));
+  // The file must sit in this deal's folder; never trust a path elsewhere.
+  if (!storagePath.startsWith(`${transactionId}/`))
+    throw new Error("Bad file path.");
+  const supabase = await requireSupabase();
+  const { data: auth } = await supabase.auth.getUser();
+  const { data: deal } = await supabase
+    .from("transactions")
+    .select("account_id")
+    .eq("id", transactionId)
+    .single();
+  if (!deal) throw new Error("Deal not found");
+  const { error } = await supabase.from("transaction_documents").insert({
+    account_id: deal.account_id,
+    account_path: "",
+    transaction_id: transactionId,
+    document_type_id: text(form, "document_type_id"),
+    file_name: text(form, "file_name") ?? "Document",
+    storage_path: storagePath,
+    review_status: "pending",
+    uploaded_by_user_id: auth.user?.id,
+  });
+  if (error) throw new Error(error.message);
+  revalidatePath(`/trakkt/${transactionId}`);
+}
+
+export async function setDocumentReview(form: FormData) {
+  const id = String(form.get("id"));
+  const status = String(form.get("review_status"));
+  if (!["pending", "approved", "rejected"].includes(status)) return;
+  const supabase = await requireSupabase();
+  const { data, error } = await supabase
+    .from("transaction_documents")
+    .update({ review_status: status })
+    .eq("id", id)
+    .select("transaction_id")
+    .single();
+  if (error) throw new Error(error.message);
+  revalidatePath(`/trakkt/${data.transaction_id}`);
+}
+
+export async function deleteDocument(form: FormData) {
+  const id = String(form.get("id"));
+  const supabase = await requireSupabase();
+  const { data: doc } = await supabase
+    .from("transaction_documents")
+    .select("transaction_id, storage_path")
+    .eq("id", id)
+    .single();
+  if (!doc) return;
+  const { error } = await supabase
+    .from("transaction_documents")
+    .delete()
+    .eq("id", id);
+  if (error) throw new Error(error.message);
+  if (doc.storage_path)
+    await supabase.storage
+      .from("transaction-documents")
+      .remove([doc.storage_path]);
+  revalidatePath(`/trakkt/${doc.transaction_id}`);
+}
+
+// ---------- Commissions ----------
+
+const PAYEE_KINDS = [
+  "agent",
+  "team",
+  "brokerage",
+  "royalty",
+  "referral",
+  "tc",
+  "other",
+];
+
+export async function addCommissionLine(form: FormData) {
+  const transactionId = String(form.get("transaction_id"));
+  const kind = String(form.get("payee_kind"));
+  if (!PAYEE_KINDS.includes(kind)) throw new Error("Pick who is paid.");
+  const percent = num(form, "percent");
+  let amount = num(form, "amount");
+  const supabase = await requireSupabase();
+  const { data: deal } = await supabase
+    .from("transactions")
+    .select("account_id, gci")
+    .eq("id", transactionId)
+    .single();
+  if (!deal) throw new Error("Deal not found");
+  if (amount == null && percent != null && deal.gci != null)
+    amount = Math.round(Number(deal.gci) * percent) / 100;
+  const { error } = await supabase.from("commission_lines").insert({
+    account_id: deal.account_id,
+    account_path: "",
+    transaction_id: transactionId,
+    payee_kind: kind,
+    payee_name: text(form, "payee_name"),
+    percent,
+    amount,
+  });
+  if (error) throw new Error(error.message);
+  revalidatePath(`/trakkt/${transactionId}`);
+}
+
+export async function deleteCommissionLine(form: FormData) {
+  const id = String(form.get("id"));
+  const supabase = await requireSupabase();
+  const { data, error } = await supabase
+    .from("commission_lines")
+    .delete()
+    .eq("id", id)
+    .select("transaction_id")
+    .single();
+  if (error) throw new Error(error.message);
+  revalidatePath(`/trakkt/${data.transaction_id}`);
+}
+
+export async function markCommissionPaid(form: FormData) {
+  const id = String(form.get("id"));
+  const paid = form.get("paid") === "1";
+  const supabase = await requireSupabase();
+  const { data, error } = await supabase
+    .from("commission_lines")
+    .update({ paid_on: paid ? new Date().toISOString().slice(0, 10) : null })
+    .eq("id", id)
+    .select("transaction_id")
+    .single();
+  if (error) throw new Error(error.message);
+  revalidatePath(`/trakkt/${data.transaction_id}`);
+}

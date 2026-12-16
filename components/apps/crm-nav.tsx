@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const LINKS = [
+  { href: "/trakkt/dashboard", label: "Dashboard" },
   { href: "/trakkt", label: "Deals" },
   { href: "/trakkt/tasks", label: "Tasks" },
   { href: "/pulse", label: "Contacts" },
@@ -14,7 +15,7 @@ export function CrmNav() {
   const path = usePathname();
   const active = (href: string) =>
     href === "/trakkt"
-      ? path === "/trakkt" || /^\/trakkt\/(?!tasks)/.test(path)
+      ? path === "/trakkt" || /^\/trakkt\/(?!tasks|dashboard)/.test(path)
       : path.startsWith(href);
   return (
     <nav className="flex gap-1 border-b border-border px-gutter py-2">
