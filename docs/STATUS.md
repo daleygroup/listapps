@@ -4,7 +4,7 @@ Every run reads this first and updates it last. Keep it short and current.
 
 **Current milestone:** 1, "Who You Are" (Milestone 0 foundation done 2026-10-21)
 **Real-build target:** eight-step demo loop on real data, about mid-December 2026 (see CLAUDE.md 0a)
-**Last updated:** 2026-12-16 build run 455
+**Last updated:** 2026-12-16 build run 456
 
 ---
 
@@ -34,6 +34,10 @@ Every run reads this first and updates it last. Keep it short and current.
 - [x] PT-1 Automated security tests for the 0005 tables (`lib/db/pulse-trakkt.db.test.ts`): second brokerage invisible, down-not-up-or-sideways, cross-account writes refused, anonymous reads nothing, members cannot change setup or commissions, calls service-only, contacts and deals never deleted, closed deals lock. Found three gaps, written up as proposal 003 / D-015.
 - [ ] PT-2 *(blocked by D-015)* Migration 0007: sales staff cannot read Pulse and Trakkt data, contact owner and acquisition class required, deal document deletes limited and logged. Then flip the `it.fails` sales test to `it`.
 
+### Staff admin panel (D-016, approved live 2026-12-16)
+- [x] SA-1 Automated tests for `lib/services/platform-admin.ts` (`platform-admin.db.test.ts`, 13 tests). Fixed: "test user" marker moved from person-editable `user_metadata` to server-only `app_metadata`; the password reset action now checks staff role like every other admin action; "Delete test user" fails with a plain message instead of crashing (the database never deletes memberships).
+- [ ] SA-2 *(blocked by D-017)* Make "Delete test user" work: retire (recommended, no schema change) or a narrow migration.
+
 ### Next (do not start until Milestone 1 is verified)
 - Milestone 2 proposal: lightweight listings (`properties`, `listings`, `listing_assignments`, `listing_status_history`, basic `listing_media`).
 - Milestone 3: Openly core with atomic claims.
@@ -43,6 +47,7 @@ Every run reads this first and updates it last. Keep it short and current.
 
 ## Waiting on Joseph
 - **DONE 2026-12-06 (verified live with Joseph, 04:0x UTC):** `listapps-development` has migrations 0001 to 0004 (applied 02:45 UTC by `pnpm db:migrate`) and the seed (KW Metro South with The Daley Group beneath it, Test Brokerage Two, the ListApps platform account, 8 applications, 65 permission rows, platform theme). All 17 tables exist with RLS on (46 policies); an anonymous visitor is refused outright and a signed-in stranger sees 0 rows. Supabase security advisor: no findings. Access is through a second connector, `Supabase_ListApps_Dev`, locked to this one project (`project_ref=tywrremkivggoigafsoq`); the old `Supabase` connector points at On Air Alabama and is off limits. Scheduled runs may use `Supabase_ListApps_Dev` for read-only checks; schema changes still need Joseph present.
+- **D-017 (new, run 456): what "Delete test user" should do.** It cannot work today. Recommended: "Retire" (cannot sign in, drops off lists, records kept). Also: the one test user in development was marked the old, person-editable way and now shows as a real person; create a fresh test user or re-mark it in a live session.
 - **D-015 (new, run 455): three security gaps in the Pulse and Trakkt tables** (sales staff can read customer contacts and deals; imported contacts have no owner; any member can delete deal documents). Nothing exposed today. Proposal 003 has the fixes and two business questions.
 - **D-012 answered by D-014:** the app runs on Vercel (https://listapps-rose.vercel.app). M1-5 to M1-8 now need only Joseph's hand checks from `docs/M1-VERIFY.md` there.
 - **D-004 APPROVED 2026-11-23, option (c): runs use the Supabase connector on `listapps-development` only. Project unpaused 2026-11-23.** Still needed from Joseph to run the app itself against it (the connector cannot read these): the database connection string (`DATABASE_URL`) and the `SUPABASE_SERVICE_ROLE_KEY`, added to the scheduled build task's environment. Until then runs can apply approved migrations, seed, and check RLS through the connector.
@@ -81,6 +86,7 @@ Every run reads this first and updates it last. Keep it short and current.
 ---
 
 ## Run log (newest first)
+- 2026-12-16 Build run 456 (22:2x UTC): all other backlog waits on Joseph (M1 hand checks, D-013, D-015), so tested today's live-session staff admin panel (D-016). Found and fixed two security gaps: the "test user" marker was person-editable (moved to server-only app_metadata) and the password reset action skipped the staff check. Found "Delete test user" can never succeed (database keeps memberships); it now fails cleanly, D-017 PENDING. Read-only check of development: 2 users, 1 test user marked the old way (now treated as real, safe). Main green (lint, typecheck, 136 unit and 126 db tests, build). No email: run 455 already sent today's WAITING email and nothing is urgent. Next: D-015, D-017, D-013 answers.
 - 2026-12-16 Build run 455 (19:2x UTC): Joseph's live session today approved D-014 (Pulse and Trakkt) and answered D-012 (Vercel). Added `lib/db/pulse-trakkt.db.test.ts` (12 tests, all green) and `lib/format.test.ts` (deal status labels match the database) for the 0005 security rules; it confirmed sales staff can read every customer's contacts, deals and commissions, plus two smaller gaps. Read-only check of development: no staff accounts, 2 active members, 162 contacts all with no owner, so nothing exposed today. Wrote proposal 003 and D-015 (PENDING); no migration written. Main green (lint, format, typecheck, 131 unit and 113 db tests, build). Sent one WAITING email for D-015 (new blocker; run 452's email was about D-012 and D-013). Next: D-015 answer, D-013 answer, Joseph's M1 hand checks on Vercel. Nothing broken.
 - 2026-12-05 to 2026-12-16 summary (runs 359 to 454): no unblocked work while D-012 and D-013 waited; the database was migrated and seeded live with Joseph on 2026-12-06, and runs found cloud machines cannot reach it directly (see Notes). One WAITING email roughly every 24 to 27 hours: 2026-12-05, 12-06, 12-07, 12-09, 12-10, 12-11, 12-12, 12-13, 12-14, 12-15, 12-16. Main green throughout (lint, typecheck, 126 unit tests).
 - 2026-11-24 to 2026-12-04 summary (runs 271 to 358): no unblocked work; same blocker as run 270 (no `DATABASE_URL`, connector migrations refused without a person present). One WAITING email roughly every 24 to 27 hours: 2026-11-25, 11-26, 11-27, 11-28, 11-29, 11-30, 12-01, 12-02, 12-03, 12-04. No reply from Joseph. Main green throughout (lint, typecheck, 126 unit tests, build, audit clean).

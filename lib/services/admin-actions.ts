@@ -17,6 +17,7 @@ import {
   deleteTestUser,
   makeReturnToken,
   readReturnToken,
+  requireAdminStaff,
   RETURN_COOKIE,
   returnToStaff,
   setSuspended,
@@ -140,6 +141,7 @@ export async function userAction(
     const { sql, admin, user } = await context();
     switch (op) {
       case "reset": {
+        await requireAdminStaff(sql, user.id);
         const email = field(form, "email");
         const supabase = await createSupabaseServerClient();
         if (!supabase) throw new AdminError(NEEDS_SETUP);

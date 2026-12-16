@@ -10,7 +10,9 @@ grant usage on schema extensions to public;
 create table if not exists auth.users (
   id uuid primary key,
   email text unique,
-  raw_user_meta_data jsonb not null default '{}'::jsonb
+  raw_user_meta_data jsonb not null default '{}'::jsonb,
+  raw_app_meta_data jsonb not null default '{}'::jsonb,
+  last_sign_in_at timestamptz
 );
 
 create or replace function auth.uid() returns uuid

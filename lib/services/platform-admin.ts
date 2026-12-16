@@ -15,6 +15,8 @@ import type { createSupabaseAdminClient } from "@/lib/auth/supabase-admin";
  *  - Staff never sign in as a real person. Real people are viewed through
  *    the logged, view-only "view as" session. Signing in as someone is for
  *    test users only, and every time is written to the audit log.
+ *  - "Test user" is read only from `app_metadata`, which only the server
+ *    can write. `user_metadata` is editable by the person themselves.
  */
 
 type Admin = NonNullable<ReturnType<typeof createSupabaseAdminClient>>;
@@ -102,7 +104,7 @@ export interface AdminUser {
 export async function listUsers(sql: Sql): Promise<AdminUser[]> {
   return sql<AdminUser[]>`
     select u.id, u.email::text as email, u.full_name as "fullName", u.status,
-           coalesce((au.raw_user_meta_data ->> 'listapps_test')::boolean, false) as "isTest",
+           coalesce((au.raw_app_meta_data ->> 'listapps_test')::boolean, false) as "isTest",
            s.staff_role as "staffRole",
            au.last_sign_in_at as "lastSignInAt",
            (select string_agg(a.name || ' (' || m.role || ')', ', ' order by a.name)
@@ -200,7 +202,11 @@ export async function createUser(
     email,
     email_confirm: true,
     password: input.password ?? undefined,
-    user_metadata: { full_name: fullName, listapps_test: input.isTest },
+    user_metadata: { full_name: fullName },
+    // app_metadata, never user_metadata: people can edit their own
+    // user_metadata from the browser, so a real person could otherwise mark
+    // themselves as a test user (deletable, sign-in-as-able).
+    app_metadata: { listapps_test: input.isTest },
   });
   if (error || !data.user) {
     if (/already/i.test(error?.message ?? ""))
@@ -243,7 +249,7 @@ async function getTarget(sql: Sql, userId: string) {
     }[]
   >`
     select u.id, u.email::text as email,
-           coalesce((au.raw_user_meta_data ->> 'listapps_test')::boolean, false) as "isTest",
+           coalesce((au.raw_app_meta_data ->> 'listapps_test')::boolean, false) as "isTest",
            exists (select 1 from public.platform_staff s where s.user_id = u.id) as "isStaff",
            (select m.account_id from public.account_memberships m
               join public.accounts a on a.id = m.account_id
@@ -340,6 +346,14 @@ export async function deleteTestUser(
     });
   } catch (err) {
     const code = (err as { code?: string }).code;
+    const message = err instanceof Error ? err.message : "";
+    // The database never lets membership rows be deleted (Milestone 1 rule),
+    // so a test user who ever joined a team or had a personal account cannot
+    // be removed this way. See D-017.
+    if (/never deleted/.test(message))
+      throw new AdminError(
+        "Test users cannot be fully deleted yet (the database keeps every membership). Suspend them instead; they can no longer sign in.",
+      );
     if (code === "23503")
       throw new AdminError(
         "This test user still has records (contacts, deals or notes). Suspend them instead, or delete those first.",

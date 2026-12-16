@@ -161,3 +161,13 @@ Format: ID, status, date, the question in plain language, options, recommendatio
 - **This replaces** the earlier rule in `lib/services/staff-tools.ts` that staff type an exact email with no browsable list.
 - **What exists:** `/staff` (owner and superadmin): brokerages and teams, people, create, password reset email, suspend and reactivate, test users (password set by staff, "Sign in as", "Back to my account", delete). Real people are never deleted, only suspended. Signing in as someone is for test users only and is written to `audit_logs`; real people are still viewed only through the logged, view-only impersonation session. The lookup lists active customers only: staff accounts never appear and the database refuses them as a target. Joseph's user is `platform_staff` owner in development.
 - **Also:** Pulse and Trakkt lists show only the signed-in person's own accounts, so staff (who can read every account under RLS) do not see other customers' or test teams' records mixed into their own.
+
+## D-017 What "Delete test user" should do
+- **Status:** PENDING (not blocking other work)
+- **Why:** run 456 found that the "Delete" button for test users on `/staff` can never succeed. Since Milestone 1 the database refuses to delete any membership row ("nothing is ever deleted"), and every user has at least their personal account membership. Today the button now shows a plain message ("Test users cannot be fully deleted yet... Suspend them instead") and changes nothing; before this run it failed with an unhandled error.
+- **Options:**
+  - (a) "Delete" becomes "Retire": the test user can no longer sign in, their memberships are marked removed, and they drop off the people list. Records stay. No database change needed, so a background run can build it.
+  - (b) A small migration that lets test users (and only test users) have their memberships truly deleted. Needs Joseph's approval and a live session to apply.
+- **Recommendation:** (a). It keeps the "nothing is ever deleted" rule with no exceptions, and it gives you the same result in practice: the test account is gone from your lists and cannot sign in.
+- **Also, from the same run (no decision needed, just so you know):** "test user" was stored in a place every person can edit about themselves, so a real person could have marked themselves as a test user, which the panel would then let staff delete or sign in as. Fixed: the marker now lives where only the server can write it. The one test user already in development was marked the old way, so it now shows as a real person (safe: it cannot be deleted or signed into from the panel). To fix it, create a fresh test user, or in your next live session run one line to re-mark it.
+- **Joseph's answer:** (waiting)
