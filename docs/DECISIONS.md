@@ -114,7 +114,7 @@ Format: ID, status, date, the question in plain language, options, recommendatio
 - **Joseph's answer:** (waiting)
 
 ## D-012 Where to run the app so sign-in can be tested
-- **Status:** PENDING
+- **Status:** ANSWERED by D-014 on 2026-12-16 (option a: Vercel, development variables only, https://listapps-rose.vercel.app)
 - **Why:** the database is set up (2026-12-06), but the cloud machines that run background builds cannot connect to it directly, so they cannot run the app with real logins. Milestone 1 hand checks (sign in, invite, impersonate, remove a member) need the app running on the internet against the development database.
 - **Options:**
   - (a) Joseph creates a free Vercel account (Hobby plan), connects it to the `daleygroup/listapps` GitHub repo, and pastes the development variables into Vercel. Every push then gets a private preview link. Vercel is already the chosen host in docs/02.
@@ -140,3 +140,17 @@ Format: ID, status, date, the question in plain language, options, recommendatio
 - **Hosting (answers D-012):** the app runs on Vercel (project `listapps`, https://listapps-rose.vercel.app), development variables only. The home page is a private "coming soon" page with a Team login button and is not indexed.
 - **Brand:** blue `#2563eb`, Inter, the stacked-layers mark, matching the earlier ListApps site. Real logo files come from the ListApps folder in the AI Brain when Joseph's export lands.
 - **For background runs:** treat Pulse and Trakkt as in scope. Do not rewrite or drop these tables; propose changes the normal way.
+
+## D-015 Close three security gaps in the Pulse and Trakkt tables
+- **Status:** PENDING
+- **Why:** new automated tests (`lib/db/pulse-trakkt.db.test.ts`) found three places where the D-014 tables break rules in CLAUDE.md. Nothing is exposed today (no ListApps staff accounts exist in development, two active members), but each should be fixed before a second agent or any staff account is added. Details in `docs/proposals/003-pulse-trakkt-security-fixes.md`.
+- **The three gaps:**
+  - Gap 1: ListApps **sales** staff can read every customer's contacts, deals, commission splits and deal documents. CLAUDE.md forbids this. Fix: only owner, superadmin and support staff may read, the same rule Milestone 1 uses.
+  - Gap 2: all 162 imported contacts have **no owner**, and there is no "how was this contact acquired" field, so the "your contacts stay yours when you leave" guarantee cannot be enforced. Fix: add the field and give every contact an owner.
+  - Gap 3: anyone who can see a deal can **permanently delete its documents**. Fix: only the uploader or an owner or admin may delete, and every deletion is logged.
+- **Questions for Joseph:**
+  - Q1: Approve the Gap 1 fix? Recommendation: yes.
+  - Q2: Who owns the 162 imported contacts? Recommendation: Joseph, marked "agent imported", unless the Sisu file's assigned agent should be used.
+  - Q3: Deal documents: uploader or admin may delete with a log entry (recommended), or never deletable at all?
+- **Recommendation:** approve all three as proposed. Reply "D-015 approved" (with an answer to Q2 if not Joseph) or send changes. The contact backfill touches real data, so it would be applied with Joseph present, like migration 0005.
+- **Joseph's answer:** (waiting)
