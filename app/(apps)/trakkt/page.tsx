@@ -101,15 +101,23 @@ export default async function TrakktPage({
             {money(volume)} volume
           </p>
         </div>
-        <form className="w-full sm:w-72">
-          <input type="hidden" name="view" value={viewKey} />
-          <input
-            name="q"
-            defaultValue={q}
-            placeholder="Search client or address"
-            className="w-full rounded-control border border-border bg-surface px-3 py-2 text-sm outline-none focus:border-primary"
-          />
-        </form>
+        <div className="flex w-full items-center gap-2 sm:w-auto">
+          <form className="flex-1 sm:w-72">
+            <input type="hidden" name="view" value={viewKey} />
+            <input
+              name="q"
+              defaultValue={q}
+              placeholder="Search client or address"
+              className="w-full rounded-control border border-border bg-surface px-3 py-2 text-sm outline-none focus:border-primary"
+            />
+          </form>
+          <Link
+            href="/trakkt/new"
+            className="whitespace-nowrap rounded-control bg-primary px-4 py-2 text-sm font-semibold text-primary-ink hover:opacity-90"
+          >
+            + New deal
+          </Link>
+        </div>
       </div>
 
       <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
@@ -120,7 +128,7 @@ export default async function TrakktPage({
             className={`whitespace-nowrap rounded-full border px-3 py-1 text-sm ${
               key === viewKey
                 ? "border-primary bg-primary text-primary-ink"
-                : "border-border bg-surface text-ink-muted hover:text-foreground"
+                : "border-border bg-surface text-ink-muted hover:text-ink"
             }`}
           >
             {v.label}

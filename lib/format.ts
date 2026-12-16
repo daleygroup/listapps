@@ -30,13 +30,13 @@ export const STATUS_LABELS: Record<string, string> = {
 
 export const STATUS_STYLES: Record<string, string> = {
   pipeline: "bg-surface-muted text-ink-muted",
-  appointment_met: "bg-surface-muted text-foreground",
-  signed: "bg-honey/25 text-primary",
-  live_listing: "bg-honey/40 text-primary",
+  appointment_met: "bg-surface-muted text-ink",
+  signed: "bg-primary/10 text-primary",
+  live_listing: "bg-primary/20 text-primary",
   pending: "bg-primary text-primary-ink",
-  closed: "bg-ok/15 text-ok",
-  expired: "bg-warn/15 text-warn",
-  lost: "bg-bad/10 text-danger",
+  closed: "bg-success/15 text-success",
+  expired: "bg-warning/15 text-warning",
+  lost: "bg-danger/10 text-danger",
 };
 
 export const fullName = (

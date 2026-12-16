@@ -11,12 +11,22 @@ import {
   shortDate,
 } from "@/lib/format";
 import { addContactNote } from "@/lib/services/pulse-actions";
+import {
+  addTask,
+  setContactStatus,
+  updateContact,
+} from "@/lib/services/crm-actions";
+import { setTaskStatus } from "@/lib/services/trakkt-actions";
+import { Btn, CONTACT_STAGES, In, Pick } from "@/components/apps/ui";
 
 type Contact = {
   id: string;
   first_name: string | null;
   last_name: string | null;
   email: string | null;
+  company: string | null;
+  status: string;
+  lead_source_id: string | null;
   stage: string;
   tags: string[];
   lead_source: { name: string } | null;
@@ -43,25 +53,37 @@ export default async function ContactPage({
   const { data: c } = await supabase
     .from("contacts")
     .select(
-      "id, first_name, last_name, email, stage, tags, lead_source:lead_sources(name), contact_phones(phone_e164, label), transaction_contacts(role, transaction:transactions(id, side, status, address_line1, city, sale_price, list_price))",
+      "id, first_name, last_name, email, company, status, lead_source_id, stage, tags, lead_source:lead_sources(name), contact_phones(phone_e164, label), transaction_contacts(role, transaction:transactions(id, side, status, address_line1, city, sale_price, list_price))",
     )
     .eq("id", id)
     .maybeSingle<Contact>();
   if (!c) notFound();
 
-  const { data: notes } = await supabase
-    .from("activities")
-    .select("id, kind, body, occurred_at")
-    .eq("contact_id", id)
-    .order("occurred_at", { ascending: false });
+  const [{ data: notes }, { data: tasks }, { data: sources }] =
+    await Promise.all([
+      supabase
+        .from("activities")
+        .select("id, kind, body, occurred_at")
+        .eq("contact_id", id)
+        .order("occurred_at", { ascending: false }),
+      supabase
+        .from("tasks")
+        .select("id, name, due_on")
+        .eq("contact_id", id)
+        .in("status", ["to_do", "waiting"])
+        .order("due_on", { nullsFirst: false }),
+      supabase
+        .from("lead_sources")
+        .select("id, name")
+        .eq("archived", false)
+        .order("name"),
+    ]);
+  const primaryPhone = c.contact_phones[0]?.phone_e164 ?? "";
 
   return (
     <div className="space-y-6">
       <div>
-        <Link
-          href="/pulse"
-          className="text-sm text-ink-muted hover:text-foreground"
-        >
+        <Link href="/pulse" className="text-sm text-ink-muted hover:text-ink">
           ← Contacts
         </Link>
         <h1 className="mt-2 text-2xl font-semibold">
@@ -101,7 +123,124 @@ export default async function ContactPage({
         </div>
       </div>
 
+      <div className="flex flex-wrap gap-2">
+        <Link
+          href={`/trakkt/new?contact=${c.id}`}
+          className="rounded-control bg-primary px-4 py-2 text-sm font-semibold text-primary-ink hover:opacity-90"
+        >
+          + New deal for this contact
+        </Link>
+        <form action={setContactStatus}>
+          <input type="hidden" name="id" value={c.id} />
+          <input
+            type="hidden"
+            name="status"
+            value={c.status === "archived" ? "active" : "archived"}
+          />
+          <Btn kind="ghost">
+            {c.status === "archived" ? "Restore contact" : "Archive contact"}
+          </Btn>
+        </form>
+      </div>
+
       <div className="grid gap-6 lg:grid-cols-2">
+        <section className="rounded-card border border-border bg-surface p-4">
+          <h2 className="mb-3 font-semibold">Details</h2>
+          <form action={updateContact} className="space-y-4">
+            <input type="hidden" name="id" value={c.id} />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <In
+                label="First name"
+                name="first_name"
+                defaultValue={c.first_name}
+              />
+              <In
+                label="Last name"
+                name="last_name"
+                defaultValue={c.last_name}
+              />
+              <In
+                label="Mobile phone"
+                name="phone"
+                type="tel"
+                defaultValue={primaryPhone ? phone(primaryPhone) : ""}
+              />
+              <In
+                label="Email"
+                name="email"
+                type="email"
+                defaultValue={c.email}
+              />
+              <In label="Company" name="company" defaultValue={c.company} />
+              <Pick
+                label="Stage"
+                name="stage"
+                defaultValue={c.stage}
+                options={
+                  CONTACT_STAGES.some((o) => o.value === c.stage)
+                    ? CONTACT_STAGES
+                    : [...CONTACT_STAGES, { value: c.stage, label: c.stage }]
+                }
+              />
+              <Pick
+                label="Lead source"
+                name="lead_source_id"
+                defaultValue={c.lead_source_id}
+                empty="None"
+                options={(sources ?? []).map((s) => ({
+                  value: s.id,
+                  label: s.name,
+                }))}
+              />
+            </div>
+            <Btn>Save changes</Btn>
+          </form>
+        </section>
+
+        <section className="rounded-card border border-border bg-surface p-4">
+          <h2 className="mb-3 font-semibold">Tasks</h2>
+          <form action={addTask} className="mb-4 flex flex-wrap gap-2">
+            <input type="hidden" name="contact_id" value={c.id} />
+            <input
+              name="name"
+              required
+              placeholder="New task, e.g. Call back Friday"
+              className="min-w-0 flex-1 rounded-control border border-border bg-surface px-3 py-2 text-sm outline-none focus:border-primary"
+            />
+            <input
+              name="due_on"
+              type="date"
+              className="rounded-control border border-border bg-surface px-3 py-2 text-sm"
+            />
+            <Btn>Add</Btn>
+          </form>
+          {(tasks ?? []).length === 0 ? (
+            <p className="text-sm text-ink-muted">No open tasks.</p>
+          ) : null}
+          <ul className="space-y-2">
+            {(tasks ?? []).map((t) => (
+              <li key={t.id} className="flex items-start gap-3">
+                <form action={setTaskStatus}>
+                  <input type="hidden" name="id" value={t.id} />
+                  <input type="hidden" name="status" value="done" />
+                  <button
+                    title="Mark done"
+                    className="mt-0.5 h-5 w-5 rounded border border-primary hover:bg-surface-muted"
+                  />
+                </form>
+                <div className="text-sm">
+                  <div>{t.name}</div>
+                  {t.due_on ? (
+                    <div className="text-xs text-ink-muted">
+                      Due {shortDate(t.due_on)}
+                    </div>
+                  ) : null}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+
         <section className="rounded-card border border-border bg-surface p-4">
           <h2 className="mb-3 font-semibold">Deals</h2>
           {c.transaction_contacts.length === 0 ? (
@@ -144,7 +283,7 @@ export default async function ContactPage({
               placeholder="Add a note"
               className="w-full rounded-control border border-border bg-surface-muted p-3 text-sm outline-none focus:border-primary"
             />
-            <button className="rounded-control bg-brand px-4 py-2 text-sm font-medium text-white hover:opacity-90">
+            <button className="rounded-control bg-primary px-4 py-2 text-sm font-medium text-primary-ink hover:opacity-90">
               Save note
             </button>
           </form>

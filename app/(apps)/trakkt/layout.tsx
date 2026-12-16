@@ -14,7 +14,9 @@ export default function Layout({ children }: LayoutProps<"/trakkt">) {
           </p>
         }
       >
-        {children}
+        <main className="mx-auto w-full max-w-6xl px-gutter py-section">
+          {children}
+        </main>
       </Suspense>
     </>
   );

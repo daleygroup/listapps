@@ -1,0 +1,323 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { requireSupabase } from "@/lib/auth/supabase-server";
+
+type Supabase = Awaited<ReturnType<typeof requireSupabase>>;
+
+/**
+ * The account new records belong to: the signed-in person's first active
+ * team or brokerage membership, read under RLS. Never taken from the form.
+ */
+async function homeAccount(supabase: Supabase) {
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) throw new Error("Please sign in again.");
+  const { data } = await supabase
+    .from("account_memberships")
+    .select("account_id, account:accounts(account_type)")
+    .eq("user_id", auth.user.id)
+    .eq("status", "active")
+    .returns<
+      { account_id: string; account: { account_type: string } | null }[]
+    >();
+  const pick =
+    (data ?? []).find((m) => m.account?.account_type === "team") ??
+    (data ?? []).find((m) => m.account?.account_type !== "individual") ??
+    (data ?? [])[0];
+  if (!pick) throw new Error("You are not on a team yet.");
+  return { accountId: pick.account_id, userId: auth.user.id };
+}
+
+const text = (f: FormData, k: string) => {
+  const v = String(f.get(k) ?? "").trim();
+  return v === "" ? null : v;
+};
+const num = (f: FormData, k: string) => {
+  const v = text(f, k);
+  if (!v) return null;
+  const n = Number(v.replace(/[$,\s]/g, ""));
+  return Number.isFinite(n) ? n : null;
+};
+
+/** US-first phone cleanup to E.164; returns null if it is not a phone. */
+function toE164(raw: string | null): string | null {
+  if (!raw) return null;
+  const digits = raw.replace(/\D/g, "");
+  if (digits.length === 10) return `+1${digits}`;
+  if (digits.length === 11 && digits.startsWith("1")) return `+${digits}`;
+  if (raw.trim().startsWith("+") && digits.length >= 7 && digits.length <= 15)
+    return `+${digits}`;
+  return null;
+}
+
+// ---------- Contacts (Pulse) ----------
+
+export async function createContact(form: FormData) {
+  const supabase = await requireSupabase();
+  const { accountId, userId } = await homeAccount(supabase);
+  const first = text(form, "first_name");
+  const last = text(form, "last_name");
+  if (!first && !last) throw new Error("Enter a name.");
+  const { data, error } = await supabase
+    .from("contacts")
+    .insert({
+      account_id: accountId,
+      account_path: "", // set by the database
+      owner_user_id: userId,
+      first_name: first,
+      last_name: last,
+      email: text(form, "email"),
+      company: text(form, "company"),
+      stage: text(form, "stage") ?? "lead",
+      lead_source_id: text(form, "lead_source_id"),
+      notes: text(form, "notes"),
+    })
+    .select("id")
+    .single();
+  if (error) throw new Error(error.message);
+  const p = toE164(text(form, "phone"));
+  if (p) {
+    await supabase.from("contact_phones").insert({
+      account_id: accountId,
+      account_path: "",
+      contact_id: data.id,
+      phone_e164: p,
+      label: "mobile",
+      is_primary: true,
+    });
+  }
+  revalidatePath("/pulse");
+  redirect(`/pulse/${data.id}`);
+}
+
+export async function updateContact(form: FormData) {
+  const id = String(form.get("id"));
+  const supabase = await requireSupabase();
+  const { data: c, error } = await supabase
+    .from("contacts")
+    .update({
+      first_name: text(form, "first_name"),
+      last_name: text(form, "last_name"),
+      email: text(form, "email"),
+      company: text(form, "company"),
+      stage: text(form, "stage") ?? "lead",
+      lead_source_id: text(form, "lead_source_id"),
+    })
+    .eq("id", id)
+    .select("account_id")
+    .single();
+  if (error) throw new Error(error.message);
+  const p = toE164(text(form, "phone"));
+  if (p) {
+    const { data: existing } = await supabase
+      .from("contact_phones")
+      .select("id")
+      .eq("contact_id", id)
+      .eq("phone_e164", p)
+      .maybeSingle();
+    if (!existing) {
+      await supabase
+        .from("contact_phones")
+        .update({ is_primary: false })
+        .eq("contact_id", id);
+      await supabase.from("contact_phones").insert({
+        account_id: c.account_id,
+        account_path: "",
+        contact_id: id,
+        phone_e164: p,
+        label: "mobile",
+        is_primary: true,
+      });
+    }
+  }
+  revalidatePath(`/pulse/${id}`);
+  revalidatePath("/pulse");
+}
+
+export async function setContactStatus(form: FormData) {
+  const id = String(form.get("id"));
+  const status = String(form.get("status"));
+  if (!["active", "archived"].includes(status)) return;
+  const supabase = await requireSupabase();
+  const { error } = await supabase
+    .from("contacts")
+    .update({ status })
+    .eq("id", id);
+  if (error) throw new Error(error.message);
+  revalidatePath("/pulse");
+  revalidatePath(`/pulse/${id}`);
+}
+
+// ---------- Deals (Trakkt) ----------
+
+const SIDES = ["buyer", "seller", "dual", "referral", "rental"];
+const STATUSES = [
+  "pipeline",
+  "appointment_met",
+  "signed",
+  "live_listing",
+  "pending",
+  "closed",
+  "expired",
+  "lost",
+];
+
+export async function createDeal(form: FormData) {
+  const supabase = await requireSupabase();
+  const { accountId, userId } = await homeAccount(supabase);
+  const side = String(form.get("side"));
+  const status = String(form.get("status") || "pipeline");
+  if (!SIDES.includes(side) || !STATUSES.includes(status))
+    throw new Error("Pick a side and status.");
+
+  // Client: an existing contact, or a new one from the name typed.
+  let contactId = text(form, "contact_id");
+  if (!contactId) {
+    const first = text(form, "client_first");
+    const last = text(form, "client_last");
+    if (first || last) {
+      const { data: c, error } = await supabase
+        .from("contacts")
+        .insert({
+          account_id: accountId,
+          account_path: "",
+          owner_user_id: userId,
+          first_name: first,
+          last_name: last,
+          email: text(form, "client_email"),
+          stage: "client",
+        })
+        .select("id")
+        .single();
+      if (error) throw new Error(error.message);
+      contactId = c.id;
+      const p = toE164(text(form, "client_phone"));
+      if (p)
+        await supabase.from("contact_phones").insert({
+          account_id: accountId,
+          account_path: "",
+          contact_id: c.id,
+          phone_e164: p,
+          label: "mobile",
+          is_primary: true,
+        });
+    }
+  }
+
+  const { data: deal, error } = await supabase
+    .from("transactions")
+    .insert({
+      account_id: accountId,
+      account_path: "",
+      agent_user_id: userId,
+      side,
+      status,
+      address_line1: text(form, "address_line1"),
+      city: text(form, "city"),
+      state: text(form, "state"),
+      postal_code: text(form, "postal_code"),
+      list_price: num(form, "list_price"),
+      sale_price: num(form, "sale_price"),
+      forecast_close_date: text(form, "forecast_close_date"),
+      lead_source_id: text(form, "lead_source_id"),
+    })
+    .select("id")
+    .single();
+  if (error) throw new Error(error.message);
+  if (contactId) {
+    const { error: linkError } = await supabase
+      .from("transaction_contacts")
+      .insert({
+        account_id: accountId,
+        account_path: "",
+        transaction_id: deal.id,
+        contact_id: contactId,
+        role: "client",
+        is_primary: true,
+      });
+    if (linkError) throw new Error(linkError.message);
+  }
+  revalidatePath("/trakkt");
+  redirect(`/trakkt/${deal.id}`);
+}
+
+export async function updateDealDetails(form: FormData) {
+  const id = String(form.get("id"));
+  const supabase = await requireSupabase();
+  const { error } = await supabase
+    .from("transactions")
+    .update({
+      address_line1: text(form, "address_line1"),
+      city: text(form, "city"),
+      state: text(form, "state"),
+      postal_code: text(form, "postal_code"),
+      list_price: num(form, "list_price"),
+      sale_price: num(form, "sale_price"),
+      gci: num(form, "gci"),
+      under_contract_date: text(form, "under_contract_date"),
+      forecast_close_date: text(form, "forecast_close_date"),
+      closed_date: text(form, "closed_date"),
+    })
+    .eq("id", id);
+  if (error) throw new Error(error.message);
+  revalidatePath(`/trakkt/${id}`);
+  revalidatePath("/trakkt");
+}
+
+export async function linkContactToDeal(form: FormData) {
+  const transactionId = String(form.get("transaction_id"));
+  const contactId = text(form, "contact_id");
+  const role = text(form, "role") ?? "client";
+  if (!contactId) return;
+  const supabase = await requireSupabase();
+  const { data: deal } = await supabase
+    .from("transactions")
+    .select("account_id")
+    .eq("id", transactionId)
+    .single();
+  if (!deal) throw new Error("Deal not found");
+  const { error } = await supabase.from("transaction_contacts").insert({
+    account_id: deal.account_id,
+    account_path: "",
+    transaction_id: transactionId,
+    contact_id: contactId,
+    role,
+    is_primary: false,
+  });
+  if (error) throw new Error(error.message);
+  revalidatePath(`/trakkt/${transactionId}`);
+}
+
+// ---------- Tasks ----------
+
+export async function addTask(form: FormData) {
+  const name = text(form, "name");
+  if (!name) return;
+  const transactionId = text(form, "transaction_id");
+  const contactId = text(form, "contact_id");
+  const supabase = await requireSupabase();
+  const { accountId, userId } = await homeAccount(supabase);
+  let account = accountId;
+  if (transactionId) {
+    const { data } = await supabase
+      .from("transactions")
+      .select("account_id")
+      .eq("id", transactionId)
+      .single();
+    if (data) account = data.account_id;
+  }
+  const { error } = await supabase.from("tasks").insert({
+    account_id: account,
+    account_path: "",
+    transaction_id: transactionId,
+    contact_id: contactId,
+    name,
+    due_on: text(form, "due_on"),
+    assignee_user_id: userId,
+  });
+  if (error) throw new Error(error.message);
+  revalidatePath("/trakkt/tasks");
+  if (transactionId) revalidatePath(`/trakkt/${transactionId}`);
+  if (contactId) revalidatePath(`/pulse/${contactId}`);
+}

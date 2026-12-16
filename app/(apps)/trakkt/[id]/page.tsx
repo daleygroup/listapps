@@ -1,4 +1,10 @@
 import Link from "next/link";
+import {
+  addTask,
+  linkContactToDeal,
+  updateDealDetails,
+} from "@/lib/services/crm-actions";
+import { Btn, In } from "@/components/apps/ui";
 import { notFound } from "next/navigation";
 import { requireSupabase } from "@/lib/auth/supabase-server";
 import {
@@ -106,27 +112,38 @@ export default async function DealPage({
     .maybeSingle<Deal>();
   if (!deal) notFound();
 
-  const [{ data: stages }, { data: forms }, { data: tasks }, { data: notes }] =
-    await Promise.all([
-      supabase.from("pipeline_stages").select("id, name").order("sort_order"),
-      supabase
-        .from("forms")
-        .select(
-          "id, name, form_fields(sort_order, standard_field, custom_field:custom_fields(field_key, label, field_type))",
-        )
-        .eq("archived", false)
-        .order("sort_order"),
-      supabase
-        .from("tasks")
-        .select("id, name, description, status, due_on")
-        .eq("transaction_id", id)
-        .order("due_on", { nullsFirst: false }),
-      supabase
-        .from("activities")
-        .select("id, kind, body, occurred_at")
-        .eq("transaction_id", id)
-        .order("occurred_at", { ascending: false }),
-    ]);
+  const [
+    { data: stages },
+    { data: forms },
+    { data: tasks },
+    { data: notes },
+    { data: allContacts },
+  ] = await Promise.all([
+    supabase.from("pipeline_stages").select("id, name").order("sort_order"),
+    supabase
+      .from("forms")
+      .select(
+        "id, name, form_fields(sort_order, standard_field, custom_field:custom_fields(field_key, label, field_type))",
+      )
+      .eq("archived", false)
+      .order("sort_order"),
+    supabase
+      .from("tasks")
+      .select("id, name, description, status, due_on")
+      .eq("transaction_id", id)
+      .order("due_on", { nullsFirst: false }),
+    supabase
+      .from("activities")
+      .select("id, kind, body, occurred_at")
+      .eq("transaction_id", id)
+      .order("occurred_at", { ascending: false }),
+    supabase
+      .from("contacts")
+      .select("id, first_name, last_name")
+      .eq("status", "active")
+      .order("last_name", { nullsFirst: false })
+      .limit(2000),
+  ]);
 
   const formList = (forms ?? []) as unknown as {
     id: string;
@@ -199,10 +216,7 @@ export default async function DealPage({
   return (
     <div className="space-y-6">
       <div>
-        <Link
-          href="/trakkt"
-          className="text-sm text-ink-muted hover:text-foreground"
-        >
+        <Link href="/trakkt" className="text-sm text-ink-muted hover:text-ink">
           ← Deals
         </Link>
         <div className="mt-2 flex flex-wrap items-start justify-between gap-3">
@@ -264,7 +278,7 @@ export default async function DealPage({
                   className={`whitespace-nowrap rounded-t-lg border-b-2 px-3 py-2 text-sm ${
                     f.id === activeForm?.id
                       ? "border-primary font-medium text-primary"
-                      : "border-transparent text-ink-muted hover:text-foreground"
+                      : "border-transparent text-ink-muted hover:text-ink"
                   }`}
                 >
                   {f.name}
@@ -289,6 +303,21 @@ export default async function DealPage({
 
           <section className="rounded-card border border-border bg-surface p-4">
             <h2 className="mb-3 font-semibold">Tasks</h2>
+            <form action={addTask} className="mb-4 flex flex-wrap gap-2">
+              <input type="hidden" name="transaction_id" value={deal.id} />
+              <input
+                name="name"
+                required
+                placeholder="New task"
+                className="min-w-0 flex-1 rounded-control border border-border bg-surface px-3 py-2 text-sm outline-none focus:border-primary"
+              />
+              <input
+                name="due_on"
+                type="date"
+                className="rounded-control border border-border bg-surface px-3 py-2 text-sm"
+              />
+              <Btn>Add</Btn>
+            </form>
             {openTasks.length === 0 ? (
               <p className="text-sm text-ink-muted">No open tasks.</p>
             ) : null}
@@ -331,7 +360,7 @@ export default async function DealPage({
                 placeholder="Add a note"
                 className="w-full rounded-control border border-border bg-surface-muted p-3 text-sm outline-none focus:border-primary"
               />
-              <button className="rounded-control bg-brand px-4 py-2 text-sm font-medium text-white hover:opacity-90">
+              <button className="rounded-control bg-primary px-4 py-2 text-sm font-medium text-primary-ink hover:opacity-90">
                 Save note
               </button>
             </form>
@@ -386,7 +415,88 @@ export default async function DealPage({
           </section>
 
           <section className="rounded-card border border-border bg-surface p-4">
+            <h2 className="mb-3 font-semibold">Details</h2>
+            <form action={updateDealDetails} className="space-y-3">
+              <input type="hidden" name="id" value={deal.id} />
+              <In
+                label="Address"
+                name="address_line1"
+                defaultValue={deal.address_line1}
+              />
+              <div className="grid grid-cols-3 gap-2">
+                <In label="City" name="city" defaultValue={deal.city} />
+                <In label="State" name="state" defaultValue={deal.state} />
+                <In
+                  label="Zip"
+                  name="postal_code"
+                  defaultValue={deal.postal_code}
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <In
+                  label="List price"
+                  name="list_price"
+                  defaultValue={deal.list_price}
+                />
+                <In
+                  label="Sale price"
+                  name="sale_price"
+                  defaultValue={deal.sale_price}
+                />
+                <In label="GCI" name="gci" defaultValue={deal.gci} />
+                <In
+                  label="Under contract"
+                  name="under_contract_date"
+                  type="date"
+                  defaultValue={deal.under_contract_date}
+                />
+                <In
+                  label="Expected close"
+                  name="forecast_close_date"
+                  type="date"
+                  defaultValue={deal.forecast_close_date}
+                />
+                <In
+                  label="Closed"
+                  name="closed_date"
+                  type="date"
+                  defaultValue={deal.closed_date}
+                />
+              </div>
+              <Btn kind="ghost">Save details</Btn>
+            </form>
+          </section>
+
+          <section className="rounded-card border border-border bg-surface p-4">
             <h2 className="mb-3 font-semibold">People</h2>
+            <form action={linkContactToDeal} className="mb-3 flex gap-2">
+              <input type="hidden" name="transaction_id" value={deal.id} />
+              <select
+                name="contact_id"
+                required
+                defaultValue=""
+                className="min-w-0 flex-1 rounded-control border border-border bg-surface px-2 py-2 text-sm"
+              >
+                <option value="" disabled>
+                  Add a contact...
+                </option>
+                {(allContacts ?? []).map((x) => (
+                  <option key={x.id} value={x.id}>
+                    {fullName(x) || "Unnamed"}
+                  </option>
+                ))}
+              </select>
+              <select
+                name="role"
+                defaultValue="client"
+                className="rounded-control border border-border bg-surface px-2 py-2 text-sm"
+              >
+                <option value="client">Client</option>
+                <option value="co_client">Co-client</option>
+                <option value="other">Other</option>
+              </select>
+              <Btn kind="ghost">Add</Btn>
+            </form>
             <ul className="space-y-3">
               {clients.map(({ contact, role }) => (
                 <li key={`${contact!.id}-${role}`} className="text-sm">
@@ -403,7 +513,7 @@ export default async function DealPage({
                     <div key={p.phone_e164}>
                       <a
                         href={`tel:${p.phone_e164}`}
-                        className="text-ink-muted hover:text-foreground"
+                        className="text-ink-muted hover:text-ink"
                       >
                         {phone(p.phone_e164)}
                       </a>
@@ -413,7 +523,7 @@ export default async function DealPage({
                     <div>
                       <a
                         href={`mailto:${contact!.email}`}
-                        className="text-ink-muted hover:text-foreground"
+                        className="text-ink-muted hover:text-ink"
                       >
                         {contact!.email}
                       </a>

@@ -43,14 +43,22 @@ export default async function PulsePage({ searchParams }: PageProps<"/pulse">) {
           <h1 className="text-2xl font-semibold">Contacts</h1>
           <p className="text-sm text-ink-muted">{data?.length ?? 0} contacts</p>
         </div>
-        <form className="w-full sm:w-72">
-          <input
-            name="q"
-            defaultValue={q}
-            placeholder="Search name or email"
-            className="w-full rounded-control border border-border bg-surface px-3 py-2 text-sm outline-none focus:border-primary"
-          />
-        </form>
+        <div className="flex w-full items-center gap-2 sm:w-auto">
+          <form className="flex-1 sm:w-72">
+            <input
+              name="q"
+              defaultValue={q}
+              placeholder="Search name or email"
+              className="w-full rounded-control border border-border bg-surface px-3 py-2 text-sm outline-none focus:border-primary"
+            />
+          </form>
+          <Link
+            href="/pulse/new"
+            className="whitespace-nowrap rounded-control bg-primary px-4 py-2 text-sm font-semibold text-primary-ink hover:opacity-90"
+          >
+            + New contact
+          </Link>
+        </div>
       </div>
       {error ? <p className="text-sm text-danger">{error.message}</p> : null}
       <ul className="divide-y divide-border overflow-hidden rounded-card border border-border bg-surface">

@@ -2,6 +2,8 @@ import Link from "next/link";
 import { requireSupabase } from "@/lib/auth/supabase-server";
 import { address, shortDate } from "@/lib/format";
 import { setTaskStatus } from "@/lib/services/trakkt-actions";
+import { addTask } from "@/lib/services/crm-actions";
+import { Btn } from "@/components/apps/ui";
 
 export const metadata = { title: "Tasks" };
 
@@ -52,6 +54,23 @@ export default async function TasksPage() {
           {data?.length ?? 0} open across {groups.size} deals
         </p>
       </div>
+      <form
+        action={addTask}
+        className="flex flex-wrap gap-2 rounded-card border border-border bg-surface p-3"
+      >
+        <input
+          name="name"
+          required
+          placeholder="New task"
+          className="min-w-0 flex-1 rounded-control border border-border bg-surface px-3 py-2 text-sm outline-none focus:border-primary"
+        />
+        <input
+          name="due_on"
+          type="date"
+          className="rounded-control border border-border bg-surface px-3 py-2 text-sm"
+        />
+        <Btn>Add task</Btn>
+      </form>
       {error ? <p className="text-sm text-danger">{error.message}</p> : null}
       {[...groups.values()].map((g) => (
         <section
@@ -82,7 +101,7 @@ export default async function TasksPage() {
                 <form action={setTaskStatus}>
                   <input type="hidden" name="id" value={t.id} />
                   <input type="hidden" name="status" value="not_needed" />
-                  <button className="text-xs text-ink-muted hover:text-foreground">
+                  <button className="text-xs text-ink-muted hover:text-ink">
                     Not needed
                   </button>
                 </form>
