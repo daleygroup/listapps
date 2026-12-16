@@ -1,7 +1,12 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import type { AuthConfig } from "./config";
-import { isPublicPath, signInRedirectPath } from "./routes";
+import {
+  DEFAULT_AFTER_SIGN_IN,
+  isPublicPath,
+  safeNextPath,
+  signInRedirectPath,
+} from "./routes";
 
 /**
  * Runs in `proxy.ts` on every page request: refreshes the Supabase session
@@ -45,6 +50,18 @@ export async function updateSession(
     const target = new URL(signInRedirectPath(pathname, search), request.url);
     const redirect = NextResponse.redirect(target);
     // Carry over any cookie changes (for example a cleared expired session).
+    for (const cookie of response.cookies.getAll()) {
+      redirect.cookies.set(cookie);
+    }
+    return redirect;
+  }
+  // Already signed in: the landing page and the sign-in page go straight in.
+  if (data.user && (pathname === "/" || pathname === "/sign-in")) {
+    const next =
+      pathname === "/sign-in"
+        ? safeNextPath(request.nextUrl.searchParams.get("next"))
+        : DEFAULT_AFTER_SIGN_IN;
+    const redirect = NextResponse.redirect(new URL(next, request.url));
     for (const cookie of response.cookies.getAll()) {
       redirect.cookies.set(cookie);
     }

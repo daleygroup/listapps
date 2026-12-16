@@ -4,7 +4,7 @@
  */
 
 export const SIGN_IN_PATH = "/sign-in";
-export const DEFAULT_AFTER_SIGN_IN = "/settings";
+export const DEFAULT_AFTER_SIGN_IN = "/trakkt";
 
 /** Paths anyone may open without signing in. Everything else is protected. */
 const PUBLIC_PREFIXES = [

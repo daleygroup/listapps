@@ -30,7 +30,7 @@ export function ShellHeader({ view }: { view: ShellView }) {
   return (
     <header className="flex h-14 items-center justify-between gap-3 border-b border-border bg-surface px-gutter">
       <div className="min-w-0">
-        <Link href="/" className="block leading-tight">
+        <Link href="/trakkt" className="block leading-tight">
           <Logo className="!text-base" />
         </Link>
         {view.accountName ? (

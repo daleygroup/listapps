@@ -3,6 +3,13 @@
 -- upload or delete a file only if they can see that deal under its own RLS.
 -- The bucket is private: files are only reachable through short-lived signed URLs.
 
+-- Local test databases have no Supabase storage schema; skip there.
+do $migration$
+begin
+  if not exists (select 1 from pg_namespace where nspname = 'storage') then
+    return;
+  end if;
+  execute $sql$
 insert into storage.buckets (id, name, public, file_size_limit)
 values ('transaction-documents', 'transaction-documents', false, 52428800)
 on conflict (id) do nothing;
@@ -36,3 +43,6 @@ create policy "deal docs: delete if deal visible" on storage.objects
       where t.id::text = (storage.foldername(name))[1]
     )
   );
+  $sql$;
+end
+$migration$;

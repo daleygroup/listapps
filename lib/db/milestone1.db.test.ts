@@ -126,8 +126,17 @@ describe("migrations", () => {
     const s = postgres(other.url, { max: 1, onnotice: () => {} });
     try {
       await installAuthStub(s);
-      expect(await migrateUp(s, DIR)).toEqual(["0001", "0002", "0003", "0004"]);
-      expect(await migrateDown(s, DIR, 4)).toEqual([
+      expect(await migrateUp(s, DIR)).toEqual([
+        "0001",
+        "0002",
+        "0003",
+        "0004",
+        "0005",
+        "0006",
+      ]);
+      expect(await migrateDown(s, DIR, 6)).toEqual([
+        "0006",
+        "0005",
         "0004",
         "0003",
         "0002",
@@ -136,7 +145,7 @@ describe("migrations", () => {
       const [{ n }] =
         await s`select count(*)::int as n from pg_tables where schemaname = 'public'`;
       expect(n).toBe(0);
-      expect(await migrateUp(s, DIR)).toHaveLength(4);
+      expect(await migrateUp(s, DIR)).toHaveLength(6);
     } finally {
       await s.end();
       other.stop();
@@ -150,7 +159,7 @@ describe("migrations", () => {
     expect(rows).toEqual([]);
     const [{ n }] =
       await sql`select count(*)::int as n from pg_tables where schemaname = 'public'`;
-    expect(n).toBe(17);
+    expect(n).toBe(46);
   });
 });
 

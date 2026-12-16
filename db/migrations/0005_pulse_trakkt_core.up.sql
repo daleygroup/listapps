@@ -2,6 +2,8 @@
 -- Every tenant table follows the existing pattern: account_id + account_path
 -- (set by app_private.set_account_path), updated_at trigger, RLS by account path.
 
+set local search_path = public, extensions;
+
 -- ---------- Permissions ----------
 insert into public.role_permissions (account_type, role, permission)
 select t, r, p
