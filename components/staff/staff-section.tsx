@@ -11,6 +11,8 @@ import { AdminPanel } from "./admin-panel";
  * "not available" line and nothing else. Shows nothing until D-004.
  */
 export async function StaffSection() {
+  // Outside the try: during the build this signal must reach Next.js.
+  await connection();
   try {
     return await StaffSectionInner();
   } catch (err) {
