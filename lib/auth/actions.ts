@@ -13,6 +13,13 @@ import {
 } from "./forms";
 import { safeNextPath, SIGN_IN_PATH } from "./routes";
 
+const EMAIL_LIMIT =
+  "Too many emails were sent in the last hour. Wait an hour and try once, or sign in with your password.";
+
+function isRateLimited(error: { status?: number; code?: string } | null) {
+  return !!error && (error.status === 429 || /rate/i.test(error.code ?? ""));
+}
+
 const NOT_CONFIGURED: FormResult = {
   error: "Sign-in is not set up yet on this copy of ListApps.",
 };
@@ -75,11 +82,12 @@ export async function requestPasswordReset(
   const email = parseEmail(form);
   if (!email) return { error: "Enter the email you sign in with." };
   const origin = await siteOrigin();
-  // The result is ignored on purpose: the same answer whether or not the
-  // address has an account, so the form cannot be used to find accounts.
-  await supabase.auth.resetPasswordForEmail(email, {
+  // Same answer whether or not the address has an account, so the form
+  // cannot be used to find accounts. A rate limit is shown: it reveals nothing.
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
     redirectTo: `${origin}/auth/callback?next=${encodeURIComponent("/reset-password")}`,
   });
+  if (isRateLimited(error)) return { error: EMAIL_LIMIT };
   return { notice: RESET_SENT };
 }
 
@@ -117,11 +125,40 @@ export async function requestSignInLink(
   // Same answer whether or not the address is known, so the form cannot be
   // used to find accounts. A new address gets a sign-in but sees nothing
   // until an admin adds a membership (RLS).
-  await supabase.auth.signInWithOtp({
+  const { error } = await supabase.auth.signInWithOtp({
     email,
     options: {
       emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}`,
     },
   });
-  return { notice: "Check your email for a sign-in link." };
+  // A rate limit says nothing about whether the address exists, so show it.
+  if (isRateLimited(error)) return { error: EMAIL_LIMIT };
+  return {
+    notice:
+      "Check your email for a sign-in link. If it shows a code, enter it below.",
+  };
+}
+
+/** Signs in with the code from the sign-in email. */
+export async function verifySignInCode(
+  _prev: FormResult,
+  form: FormData,
+): Promise<FormResult> {
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) return NOT_CONFIGURED;
+  const email = parseEmail(form);
+  const token = (form.get("code")?.toString() ?? "").replace(/\s+/g, "");
+  if (!email) return { error: "Enter your email." };
+  if (!/^\d{6,10}$/.test(token)) {
+    return { error: "Enter the code from the email." };
+  }
+  const { error } = await supabase.auth.verifyOtp({
+    email,
+    token,
+    type: "email",
+  });
+  if (error) {
+    return { error: "That code is wrong or expired. Request a new one." };
+  }
+  redirect(safeNextPath(form.get("next")?.toString() || "/trakkt"));
 }

@@ -5,8 +5,8 @@ import { useSearchParams } from "next/navigation";
 import { useActionState } from "react";
 import {
   requestSignInLink,
-  signInWithGoogle,
   signInWithPassword,
+  verifySignInCode,
 } from "@/lib/auth/actions";
 import { callbackErrorMessage, type FormResult } from "@/lib/auth/forms";
 import { Field, FormMessage, SubmitButton } from "./form-bits";
@@ -23,6 +23,10 @@ export function SignInForm() {
     FormResult,
     FormData
   >(requestSignInLink, {});
+  const [codeResult, codeAction, codePending] = useActionState<
+    FormResult,
+    FormData
+  >(verifySignInCode, {});
 
   return (
     <div className="flex flex-col gap-section">
@@ -34,17 +38,21 @@ export function SignInForm() {
           Email me a sign-in link
         </SubmitButton>
       </form>
-      <p className="text-center text-xs text-ink-muted">or</p>
-      <form action={signInWithGoogle}>
-        <input type="hidden" name="next" value={next} />
-        <button
-          type="submit"
-          className="h-tap w-full rounded-control border border-border bg-surface px-4 font-semibold"
-        >
-          Sign in with Google
-        </button>
-      </form>
-      <p className="text-center text-xs text-ink-muted">or use your email</p>
+      {linkResult.notice ? (
+        <form action={codeAction} className="flex flex-col gap-3">
+          <input type="hidden" name="next" value={next} />
+          <Field label="Email" name="email" type="email" autoComplete="email" />
+          <Field
+            label="Code from the email"
+            name="code"
+            type="text"
+            autoComplete="one-time-code"
+          />
+          <FormMessage result={codeResult} />
+          <SubmitButton pending={codePending}>Sign in with code</SubmitButton>
+        </form>
+      ) : null}
+      <p className="text-center text-xs text-ink-muted">or use your password</p>
       <form action={action} className="flex flex-col gap-3">
         <input type="hidden" name="next" value={next} />
         <Field label="Email" name="email" type="email" autoComplete="email" />
