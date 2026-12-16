@@ -1,0 +1,149 @@
+/*
+ * ListApps — Applet Color Schema & CSS
+ * =====================================
+ * Each applet has a named color ramp (10 shades) used consistently across
+ * the UI. Below are the exact hex values plus ready-to-use CSS variables
+ * and utility-style classes matching the app's Tailwind classes.
+ *
+ * All icons are Lucide icons (ISC license), stroke-based, 24x24 viewBox,
+ * stroke-width 2, round caps and joins.
+ */
+
+:root {
+  /* ---- Brand (main ListApps logo) ---- */
+  --brand-50:  #eff6ff;
+  --brand-100: #dbeafe;
+  --brand-200: #bfdbfe;
+  --brand-300: #93c5fd;
+  --brand-400: #60a5fa;
+  --brand-500: #3b82f6;
+  --brand-600: #2563eb;  /* logo + brand accent */
+  --brand-700: #1d4ed8;
+  --brand-800: #1e40af;
+  --brand-900: #1e3a8a;
+
+  /* ---- Ops (neutral slate — operations center, admin-only) ---- */
+  --ops-50:  #f8f9fa;
+  --ops-100: #f1f3f5;   /* icon chip background */
+  --ops-200: #e9ecef;   /* borders */
+  --ops-300: #dee2e6;
+  --ops-400: #adb5bd;
+  --ops-500: #868e96;   /* secondary text */
+  --ops-600: #495057;
+  --ops-700: #343a40;   /* icon + headings */
+  --ops-800: #212529;
+  --ops-900: #141517;   /* dark surfaces / preview banner */
+
+  /* ---- Pulse (red — CRM) ---- */
+  --pulse-50:  #fef2f2;
+  --pulse-100: #fee2e2;
+  --pulse-200: #fecaca; /* borders */
+  --pulse-500: #ef4444; /* gradients start */
+  --pulse-600: #dc2626; /* icon */
+  --pulse-700: #b91c1c; /* gradients end, emphasis text */
+
+  /* ---- Curb (green — link pages / front door) ---- */
+  --curb-50:  #f0fdf4;
+  --curb-100: #dcfce7;
+  --curb-200: #bbf7d0;
+  --curb-500: #22c55e;
+  --curb-600: #16a34a;
+  --curb-700: #15803d;
+
+  /* ---- Openly (orange — events / open houses) ---- */
+  --openly-50:  #fff7ed;
+  --openly-100: #ffedd5;
+  --openly-200: #fed7aa;
+  --openly-500: #f97316;
+  --openly-600: #ea580c;
+  --openly-700: #c2410c;
+
+  /* ---- Trakkt (cyan — transactions / projects) ---- */
+  --trakkt-50:  #ecfeff;
+  --trakkt-100: #cffafe;
+  --trakkt-200: #a5f3fc;
+  --trakkt-500: #06b6d4;
+  --trakkt-600: #0891b2;
+  --trakkt-700: #0e7490;
+
+  /* ---- Stash (yellow — inventory) ---- */
+  --stash-50:  #fefce8;
+  --stash-100: #fef9c3;
+  --stash-200: #fef08a;
+  --stash-500: #eab308;
+  --stash-600: #ca8a04;
+  --stash-700: #a16207;
+
+  /* ---- ListVault (pink — design / marketing materials) ---- */
+  --listvault-50:  #fdf2f8;
+  --listvault-100: #fce7f3;
+  --listvault-200: #fbcfe8;
+  --listvault-500: #ec4899;
+  --listvault-600: #db2777;
+  --listvault-700: #be185d;
+
+  /* ---- Reach (sky blue — campaigns / distribution) ---- */
+  --reach-50:  #f0f9ff;
+  --reach-100: #e0f2fe;
+  --reach-200: #bae6fd;
+  --reach-500: #0ea5e9;
+  --reach-600: #0284c7;
+  --reach-700: #0369a1;
+
+  /* ---- Atlas (violet — training / team development) ---- */
+  --atlas-50:  #f5f3ff;
+  --atlas-100: #ede9fe;
+  --atlas-200: #ddd6fe;
+  --atlas-500: #8b5cf6;
+  --atlas-600: #7c3aed;
+  --atlas-700: #6d28d9;
+}
+
+/* ======================================================================
+ * Icon usage pattern (matches the app):
+ *   - Icon color:        var(--<applet>-600)   (Ops uses --ops-700)
+ *   - Chip background:   var(--<applet>-50)    (Ops uses --ops-100)
+ *   - Chip border:       var(--<applet>-200)
+ *   - Emphasis text:     var(--<applet>-700)
+ *   - Card gradient:     -500 -> -700          (Ops: -700 -> -900)
+ * ==================================================================== */
+
+.applet-icon {
+  width: 24px;
+  height: 24px;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+.applet-icon--ops       { stroke: var(--ops-700); }
+.applet-icon--pulse     { stroke: var(--pulse-600); }
+.applet-icon--curb      { stroke: var(--curb-600); }
+.applet-icon--openly    { stroke: var(--openly-600); }
+.applet-icon--trakkt    { stroke: var(--trakkt-600); }
+.applet-icon--stash     { stroke: var(--stash-600); }
+.applet-icon--listvault { stroke: var(--listvault-600); }
+.applet-icon--reach     { stroke: var(--reach-600); }
+.applet-icon--atlas     { stroke: var(--atlas-600); }
+.applet-icon--brand     { stroke: var(--brand-600); }
+
+.applet-chip--ops       { background: var(--ops-100); }
+.applet-chip--pulse     { background: var(--pulse-50); }
+.applet-chip--curb      { background: var(--curb-50); }
+.applet-chip--openly    { background: var(--openly-50); }
+.applet-chip--trakkt    { background: var(--trakkt-50); }
+.applet-chip--stash     { background: var(--stash-50); }
+.applet-chip--listvault { background: var(--listvault-50); }
+.applet-chip--reach     { background: var(--reach-50); }
+.applet-chip--atlas     { background: var(--atlas-50); }
+
+.applet-gradient--ops       { background: linear-gradient(135deg, var(--ops-700), var(--ops-900)); }
+.applet-gradient--pulse     { background: linear-gradient(135deg, var(--pulse-500), var(--pulse-700)); }
+.applet-gradient--curb      { background: linear-gradient(135deg, var(--curb-500), var(--curb-700)); }
+.applet-gradient--openly    { background: linear-gradient(135deg, var(--openly-500), var(--openly-700)); }
+.applet-gradient--trakkt    { background: linear-gradient(135deg, var(--trakkt-500), var(--trakkt-700)); }
+.applet-gradient--stash     { background: linear-gradient(135deg, var(--stash-500), var(--stash-700)); }
+.applet-gradient--listvault { background: linear-gradient(135deg, var(--listvault-500), var(--listvault-700)); }
+.applet-gradient--reach     { background: linear-gradient(135deg, var(--reach-500), var(--reach-700)); }
+.applet-gradient--atlas     { background: linear-gradient(135deg, var(--atlas-500), var(--atlas-700)); }
