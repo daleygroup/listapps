@@ -68,3 +68,33 @@ export async function startImpersonationByEmail(
     minutes: input.minutes,
   });
 }
+
+export interface ViewableUser {
+  email: string;
+  fullName: string | null;
+  teams: string | null;
+}
+
+/**
+ * Everyone a staff member may "view as": every active customer. ListApps
+ * staff are never listed (and the database refuses staff as a target), so no
+ * account below the owner can ever reach the owner's or another staff
+ * member's account. Only called after the caller is confirmed to be staff.
+ */
+export async function listViewableUsers(
+  sql: Sql,
+  staffUserId: string,
+): Promise<ViewableUser[]> {
+  return sql<ViewableUser[]>`
+    select u.email::text as email, u.full_name as "fullName",
+           (select string_agg(a.name, ', ' order by a.name)
+              from public.account_memberships m
+              join public.accounts a on a.id = m.account_id
+             where m.user_id = u.id and m.status = 'active'
+               and a.account_type <> 'individual') as teams
+    from public.users u
+    where u.status = 'active'
+      and u.id <> ${staffUserId}
+      and not exists (select 1 from public.platform_staff s where s.user_id = u.id)
+    order by coalesce(u.full_name, u.email::text)`;
+}

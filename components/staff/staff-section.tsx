@@ -1,8 +1,8 @@
-﻿import { connection } from "next/server";
+import { connection } from "next/server";
 import { getAuthUser } from "@/lib/auth/supabase-server";
 import { getServerSql } from "@/lib/db/server";
 import { getActiveSession } from "@/lib/services/impersonation";
-import { getStaffMember } from "@/lib/services/staff-tools";
+import { getStaffMember, listViewableUsers } from "@/lib/services/staff-tools";
 import { StartImpersonationForm } from "./start-impersonation-form";
 import { AdminPanel } from "./admin-panel";
 
@@ -11,6 +11,20 @@ import { AdminPanel } from "./admin-panel";
  * "not available" line and nothing else. Shows nothing until D-004.
  */
 export async function StaffSection() {
+  try {
+    return await StaffSectionInner();
+  } catch (err) {
+    console.error("Staff page: database unavailable", err);
+    return (
+      <p role="alert" className="text-danger">
+        Staff tools cannot reach the database. Check DATABASE_URL in Vercel
+        (usually a wrong password).
+      </p>
+    );
+  }
+}
+
+async function StaffSectionInner() {
   await connection();
   const sql = getServerSql();
   const user = sql ? await getAuthUser() : null;
@@ -50,7 +64,9 @@ export async function StaffSection() {
           when. Exporting contacts, changing passwords, email or billing, and
           deleting anything are never allowed.
         </p>
-        <StartImpersonationForm />
+        <StartImpersonationForm
+          people={await listViewableUsers(sql, user.id)}
+        />
       </section>
     </>
   );

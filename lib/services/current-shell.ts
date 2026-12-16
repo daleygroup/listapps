@@ -29,13 +29,27 @@ export async function getCurrentShellView(): Promise<ShellView> {
       now: FIXTURE_NOW,
     },
     getUser: getAuthUser,
+    // A database problem falls back to the plain header instead of taking
+    // down every page (2026-12-16).
     loadForUser: async (readerId, viewAsUserId) => {
       const sql = getServerSql();
-      return sql ? loadShellDataSource(sql, readerId, { viewAsUserId }) : null;
+      if (!sql) return null;
+      try {
+        return await loadShellDataSource(sql, readerId, { viewAsUserId });
+      } catch (err) {
+        console.error("Shell: database unavailable", err);
+        return null;
+      }
     },
     getViewAs: async (userId) => {
       const sql = getServerSql();
-      return sql ? getActiveSession(sql, userId) : null;
+      if (!sql) return null;
+      try {
+        return await getActiveSession(sql, userId);
+      } catch (err) {
+        console.error("Shell: database unavailable", err);
+        return null;
+      }
     },
     now: () => new Date(),
   });

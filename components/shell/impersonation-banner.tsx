@@ -18,11 +18,26 @@ export async function ImpersonationBanner() {
   if (!sql) return null;
   const user = await getAuthUser();
   if (!user) return null;
-  const session = await getActiveSession(sql, user.id);
-  if (!session) return null;
-  const [target] = await sql<{ name: string }[]>`
-    select coalesce(full_name, email::text) as name
-    from public.users where id = ${session.targetUserId}`;
+  let session: Awaited<ReturnType<typeof getActiveSession>>;
+  let target: { name: string } | undefined;
+  try {
+    session = await getActiveSession(sql, user.id);
+    if (!session) return null;
+    [target] = await sql<{ name: string }[]>`
+      select coalesce(full_name, email::text) as name
+      from public.users where id = ${session.targetUserId}`;
+  } catch (err) {
+    // A database problem must never take down every page (2026-12-16).
+    console.error("Impersonation banner: database unavailable", err);
+    return (
+      <p
+        role="alert"
+        className="bg-danger px-gutter py-2 text-sm text-primary-ink"
+      >
+        Some features are unavailable right now (database connection problem).
+      </p>
+    );
+  }
   const text = bannerText({
     targetName: target?.name ?? "another person",
     mode: session.mode,

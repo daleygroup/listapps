@@ -8,7 +8,9 @@ import { FormMessage, SubmitButton } from "@/components/auth/form-bits";
 const INPUT =
   "h-tap rounded-control border border-border bg-surface px-3 text-base text-ink";
 
-export function StartImpersonationForm() {
+type Person = { email: string; fullName: string | null; teams: string | null };
+
+export function StartImpersonationForm({ people }: { people: Person[] }) {
   const [result, action, pending] = useActionState<FormResult, FormData>(
     startImpersonationAction,
     {},
@@ -16,14 +18,23 @@ export function StartImpersonationForm() {
   return (
     <form action={action} className="flex flex-col gap-3">
       <label className="flex flex-col gap-1 text-sm font-medium">
-        Their email address
+        Person (type a name or email)
         <input
           name="email"
           type="email"
+          list="viewable-people"
           autoComplete="off"
           required
+          placeholder={`Search ${people.length} people`}
           className={INPUT}
         />
+        <datalist id="viewable-people">
+          {people.map((p) => (
+            <option key={p.email} value={p.email}>
+              {[p.fullName, p.teams].filter(Boolean).join(" · ")}
+            </option>
+          ))}
+        </datalist>
       </label>
       <label className="flex flex-col gap-1 text-sm font-medium">
         Reason (kept in the log)

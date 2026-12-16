@@ -154,3 +154,10 @@ Format: ID, status, date, the question in plain language, options, recommendatio
   - Q3: Deal documents: uploader or admin may delete with a log entry (recommended), or never deletable at all?
 - **Recommendation:** approve all three as proposed. Reply "D-015 approved" (with an answer to Q2 if not Joseph) or send changes. The contact backfill touches real data, so it would be applied with Joseph present, like migration 0005.
 - **Joseph's answer:** (waiting)
+
+## D-016 Owner admin panel, staff menu, and a people lookup for "View as"
+- **Status:** APPROVED by Joseph, 2026-12-16, live in a Claude Code desktop session
+- **What Joseph decided:** as the ListApps owner he needs one place to create brokerages, teams and people, send password resets, suspend people, and make test accounts he can step into, without signing up again ("I wanna be able just to create the account and then assume it"). Staff get a Staff menu in the header on every page instead of typing staff URLs. The "View as" email box becomes a lookup of everyone below the signed-in staff member ("I should be able to see everyone's account, but none of the accounts beneath me should be able to access the highest account... ONLY available to STAFF accounts").
+- **This replaces** the earlier rule in `lib/services/staff-tools.ts` that staff type an exact email with no browsable list.
+- **What exists:** `/staff` (owner and superadmin): brokerages and teams, people, create, password reset email, suspend and reactivate, test users (password set by staff, "Sign in as", "Back to my account", delete). Real people are never deleted, only suspended. Signing in as someone is for test users only and is written to `audit_logs`; real people are still viewed only through the logged, view-only impersonation session. The lookup lists active customers only: staff accounts never appear and the database refuses them as a target. Joseph's user is `platform_staff` owner in development.
+- **Also:** Pulse and Trakkt lists show only the signed-in person's own accounts, so staff (who can read every account under RLS) do not see other customers' or test teams' records mixed into their own.
