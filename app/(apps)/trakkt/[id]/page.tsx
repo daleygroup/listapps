@@ -14,6 +14,7 @@ import { Btn, In } from "@/components/apps/ui";
 import { DocUpload } from "@/components/apps/doc-upload";
 import { notFound } from "next/navigation";
 import { requireSupabase } from "@/lib/auth/supabase-server";
+import { myAccountIds } from "@/lib/services/my-accounts";
 import {
   STATUS_LABELS,
   STATUS_STYLES,
@@ -107,6 +108,7 @@ export default async function DealPage({
   const { id } = await params;
   const sp = await searchParams;
   const supabase = await requireSupabase();
+  const accountIds = await myAccountIds(supabase);
 
   const { data: deal } = await supabase
     .from("transactions")
@@ -130,12 +132,17 @@ export default async function DealPage({
     { data: docTypes },
     { data: commission },
   ] = await Promise.all([
-    supabase.from("pipeline_stages").select("id, name").order("sort_order"),
+    supabase
+      .from("pipeline_stages")
+      .select("id, name")
+      .in("account_id", accountIds)
+      .order("sort_order"),
     supabase
       .from("forms")
       .select(
         "id, name, form_fields(sort_order, standard_field, custom_field:custom_fields(field_key, label, field_type))",
       )
+      .in("account_id", accountIds)
       .eq("archived", false)
       .order("sort_order"),
     supabase
@@ -151,12 +158,14 @@ export default async function DealPage({
     supabase
       .from("contacts")
       .select("id, first_name, last_name")
+      .in("account_id", accountIds)
       .eq("status", "active")
       .order("last_name", { nullsFirst: false })
       .limit(2000),
     supabase
       .from("task_lists")
       .select("id, name")
+      .in("account_id", accountIds)
       .eq("archived", false)
       .order("sort_order"),
     supabase
@@ -175,7 +184,11 @@ export default async function DealPage({
           document_type: { name: string } | null;
         }[]
       >(),
-    supabase.from("document_types").select("id, name").order("name"),
+    supabase
+      .from("document_types")
+      .select("id, name")
+      .in("account_id", accountIds)
+      .order("name"),
     supabase
       .from("commission_lines")
       .select("id, payee_kind, payee_name, percent, amount, paid_on")

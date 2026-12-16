@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { requireSupabase } from "@/lib/auth/supabase-server";
+import { myAccountIds } from "@/lib/services/my-accounts";
 import { money } from "@/lib/format";
 
 export const metadata = { title: "Production" };
@@ -61,11 +62,13 @@ export default async function DashboardPage({
       ? Number(sp.year)
       : thisYear;
   const supabase = await requireSupabase();
+  const accountIds = await myAccountIds(supabase);
   const { data, error } = await supabase
     .from("transactions")
     .select(
       "id, side, status, sale_price, list_price, gci, closed_date, forecast_close_date, lead_source:lead_sources(name)",
     )
+    .in("account_id", accountIds)
     .limit(5000)
     .returns<Deal[]>();
   const deals = data ?? [];

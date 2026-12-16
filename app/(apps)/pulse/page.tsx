@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { requireSupabase } from "@/lib/auth/supabase-server";
+import { myAccountIds } from "@/lib/services/my-accounts";
 import { fullName, phone } from "@/lib/format";
 import { CONTACT_STAGES } from "@/components/apps/ui";
 
@@ -21,12 +22,14 @@ export default async function PulsePage({ searchParams }: PageProps<"/pulse">) {
   const stage = typeof sp.stage === "string" ? sp.stage : "";
   const archived = sp.show === "archived";
   const supabase = await requireSupabase();
+  const accountIds = await myAccountIds(supabase);
 
   let query = supabase
     .from("contacts")
     .select(
       "id, first_name, last_name, email, stage, lead_source:lead_sources(name), contact_phones(phone_e164, is_primary)",
     )
+    .in("account_id", accountIds)
     .eq("status", archived ? "archived" : "active")
     .order("last_name", { nullsFirst: false })
     .order("first_name")

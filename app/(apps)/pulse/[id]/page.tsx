@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireSupabase } from "@/lib/auth/supabase-server";
+import { myAccountIds } from "@/lib/services/my-accounts";
 import {
   STATUS_LABELS,
   STATUS_STYLES,
@@ -50,6 +51,7 @@ export default async function ContactPage({
 }: PageProps<"/pulse/[id]">) {
   const { id } = await params;
   const supabase = await requireSupabase();
+  const accountIds = await myAccountIds(supabase);
   const { data: c } = await supabase
     .from("contacts")
     .select(
@@ -75,6 +77,7 @@ export default async function ContactPage({
       supabase
         .from("lead_sources")
         .select("id, name")
+        .in("account_id", accountIds)
         .eq("archived", false)
         .order("name"),
     ]);

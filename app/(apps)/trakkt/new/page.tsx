@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { requireSupabase } from "@/lib/auth/supabase-server";
+import { myAccountIds } from "@/lib/services/my-accounts";
 import { fullName, STATUS_LABELS } from "@/lib/format";
 import { createDeal } from "@/lib/services/crm-actions";
 import { Btn, In, Pick, SIDE_OPTIONS } from "@/components/apps/ui";
@@ -12,16 +13,19 @@ export default async function NewDealPage({
   const sp = await searchParams;
   const preset = typeof sp.contact === "string" ? sp.contact : "";
   const supabase = await requireSupabase();
+  const accountIds = await myAccountIds(supabase);
   const [{ data: contacts }, { data: sources }] = await Promise.all([
     supabase
       .from("contacts")
       .select("id, first_name, last_name")
+      .in("account_id", accountIds)
       .eq("status", "active")
       .order("last_name", { nullsFirst: false })
       .limit(2000),
     supabase
       .from("lead_sources")
       .select("id, name")
+      .in("account_id", accountIds)
       .eq("archived", false)
       .order("name"),
   ]);

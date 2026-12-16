@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { requireSupabase } from "@/lib/auth/supabase-server";
+import { myAccountIds } from "@/lib/services/my-accounts";
 import { address, shortDate } from "@/lib/format";
 import { setTaskStatus } from "@/lib/services/trakkt-actions";
 import { addTask } from "@/lib/services/crm-actions";
@@ -21,12 +22,14 @@ type Task = {
 
 export default async function TasksPage() {
   const supabase = await requireSupabase();
+  const accountIds = await myAccountIds(supabase);
   const today = new Date().toISOString().slice(0, 10);
   const { data, error } = await supabase
     .from("tasks")
     .select(
       "id, name, status, due_on, transaction:transactions(id, address_line1, city)",
     )
+    .in("account_id", accountIds)
     .in("status", ["to_do", "waiting"])
     .order("due_on", { nullsFirst: false })
     .limit(500)

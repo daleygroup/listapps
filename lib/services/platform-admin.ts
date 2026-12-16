@@ -1,0 +1,438 @@
+import "server-only";
+import { createHmac, timingSafeEqual } from "node:crypto";
+import type { Sql, TransactionSql } from "postgres";
+import type { createSupabaseAdminClient } from "@/lib/auth/supabase-admin";
+
+/**
+ * The ListApps owner's admin panel: teams, people, password resets, and test
+ * logins. Only active `platform_staff` with the `owner` or `superadmin` role
+ * may use any of it, checked here on every call (never trusted from a form).
+ *
+ * Rules kept from CLAUDE.md:
+ *  - Real people are never deleted. "Remove" suspends the login and keeps
+ *    their records. Only test users (made here, marked as tests) can be
+ *    deleted, and only when nothing else points at them.
+ *  - Staff never sign in as a real person. Real people are viewed through
+ *    the logged, view-only "view as" session. Signing in as someone is for
+ *    test users only, and every time is written to the audit log.
+ */
+
+type Admin = NonNullable<ReturnType<typeof createSupabaseAdminClient>>;
+
+export class AdminError extends Error {}
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const CREATABLE_TYPES = ["brokerage", "team"] as const;
+export const MEMBER_ROLES = ["owner", "admin", "member"] as const;
+
+export async function requireAdminStaff(
+  sql: Sql,
+  userId: string,
+): Promise<void> {
+  const [row] = await sql<{ ok: boolean }[]>`
+    select true as ok from public.platform_staff
+    where user_id = ${userId} and active and staff_role in ('owner', 'superadmin')`;
+  if (!row) throw new AdminError("Only the ListApps owner can do this.");
+}
+
+/** Runs privileged work with the staff member recorded as the actor. */
+async function asStaff<T>(
+  sql: Sql,
+  staffId: string,
+  fn: (tx: TransactionSql) => Promise<T>,
+): Promise<T> {
+  return (await sql.begin(async (tx) => {
+    await tx`select set_config('request.jwt.claim.sub', ${staffId}, true)`;
+    return fn(tx);
+  })) as T;
+}
+
+async function audit(
+  tx: TransactionSql,
+  input: {
+    accountId: string;
+    actorId: string;
+    action: string;
+    targetType: string;
+    targetId: string;
+    after?: Record<string, unknown>;
+  },
+) {
+  await tx`
+    insert into public.audit_logs (account_id, account_path, actor_user_id, action, target_type, target_id, after)
+    select a.id, a.path, ${input.actorId}, ${input.action}, ${input.targetType}, ${input.targetId},
+           ${input.after ? tx.json(input.after as never) : null}
+    from public.accounts a where a.id = ${input.accountId}`;
+}
+
+// ---------------------------------------------------------------- reading
+
+export interface AdminAccount {
+  id: string;
+  name: string;
+  accountType: string;
+  status: string;
+  parentName: string | null;
+  members: number;
+}
+
+export async function listAccounts(sql: Sql): Promise<AdminAccount[]> {
+  return sql<AdminAccount[]>`
+    select a.id, a.name, a.account_type as "accountType", a.status,
+           p.name as "parentName",
+           (select count(*)::int from public.account_memberships m
+             where m.account_id = a.id and m.status = 'active') as members
+    from public.accounts a
+    left join public.accounts p on p.id = a.parent_account_id
+    where a.account_type <> 'individual'
+    order by a.path`;
+}
+
+export interface AdminUser {
+  id: string;
+  email: string;
+  fullName: string | null;
+  status: string;
+  isTest: boolean;
+  staffRole: string | null;
+  lastSignInAt: Date | null;
+  teams: string | null;
+}
+
+export async function listUsers(sql: Sql): Promise<AdminUser[]> {
+  return sql<AdminUser[]>`
+    select u.id, u.email::text as email, u.full_name as "fullName", u.status,
+           coalesce((au.raw_user_meta_data ->> 'listapps_test')::boolean, false) as "isTest",
+           s.staff_role as "staffRole",
+           au.last_sign_in_at as "lastSignInAt",
+           (select string_agg(a.name || ' (' || m.role || ')', ', ' order by a.name)
+              from public.account_memberships m
+              join public.accounts a on a.id = m.account_id
+             where m.user_id = u.id and m.status = 'active'
+               and a.account_type <> 'individual') as teams
+    from public.users u
+    join auth.users au on au.id = u.id
+    left join public.platform_staff s on s.user_id = u.id and s.active
+    order by u.email`;
+}
+
+// ---------------------------------------------------------------- teams
+
+function slugify(name: string): string {
+  const base = name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 40);
+  const suffix = Math.random().toString(36).slice(2, 7);
+  return `${base || "account"}-${suffix}`;
+}
+
+export async function createAccount(
+  sql: Sql,
+  staffId: string,
+  input: { name: string; accountType: string; parentId: string | null },
+): Promise<string> {
+  await requireAdminStaff(sql, staffId);
+  const name = input.name.trim();
+  if (!name || name.length > 120) throw new AdminError("Enter a name.");
+  if (!(CREATABLE_TYPES as readonly string[]).includes(input.accountType))
+    throw new AdminError("Pick brokerage or team.");
+  if (input.accountType === "team" && !input.parentId)
+    throw new AdminError("A team has to sit under a brokerage.");
+  return asStaff(sql, staffId, async (tx) => {
+    try {
+      const [row] = await tx<{ id: string }[]>`
+        insert into public.accounts (account_type, name, slug, parent_account_id, created_by_user_id)
+        values (${input.accountType}, ${name}, ${slugify(name)}, ${input.parentId}, ${staffId})
+        returning id`;
+      await audit(tx, {
+        accountId: row.id,
+        actorId: staffId,
+        action: "admin.account_created",
+        targetType: "account",
+        targetId: row.id,
+        after: { name, accountType: input.accountType },
+      });
+      return row.id;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "";
+      if (/cannot sit under/.test(msg))
+        throw new AdminError(
+          "That combination is not allowed. A team goes under a brokerage; a brokerage goes at the top.",
+        );
+      throw err;
+    }
+  });
+}
+
+// ---------------------------------------------------------------- people
+
+export async function createUser(
+  sql: Sql,
+  admin: Admin,
+  staffId: string,
+  input: {
+    email: string;
+    fullName: string;
+    accountId: string | null;
+    role: string;
+    isTest: boolean;
+    password: string | null;
+  },
+): Promise<string> {
+  await requireAdminStaff(sql, staffId);
+  const email = input.email.trim().toLowerCase();
+  if (!EMAIL_RE.test(email))
+    throw new AdminError("Enter a full email address.");
+  const fullName = input.fullName.trim();
+  if (!fullName) throw new AdminError("Enter their name.");
+  if (!(MEMBER_ROLES as readonly string[]).includes(input.role))
+    throw new AdminError("Pick owner, admin or member.");
+  if (input.password && !input.isTest)
+    throw new AdminError(
+      "Passwords can only be set for test users. Real people set their own.",
+    );
+  if (input.password && input.password.length < 8)
+    throw new AdminError("Use at least 8 characters for the password.");
+
+  const { data, error } = await admin.auth.admin.createUser({
+    email,
+    email_confirm: true,
+    password: input.password ?? undefined,
+    user_metadata: { full_name: fullName, listapps_test: input.isTest },
+  });
+  if (error || !data.user) {
+    if (/already/i.test(error?.message ?? ""))
+      throw new AdminError("Someone already uses that email address.");
+    throw new AdminError(error?.message ?? "Could not create the login.");
+  }
+  const userId = data.user.id;
+
+  await asStaff(sql, staffId, async (tx) => {
+    if (input.accountId) {
+      await tx`
+        insert into public.account_memberships (account_id, account_path, user_id, role, status, joined_at, invited_by_user_id)
+        select a.id, a.path, ${userId}, ${input.role}, 'active', now(), ${staffId}
+        from public.accounts a where a.id = ${input.accountId}`;
+    }
+    const [home] = await tx<{ id: string }[]>`
+      select account_id as id from public.account_memberships
+      where user_id = ${userId} order by created_at limit 1`;
+    if (home)
+      await audit(tx, {
+        accountId: input.accountId ?? home.id,
+        actorId: staffId,
+        action: "admin.user_created",
+        targetType: "user",
+        targetId: userId,
+        after: { email, isTest: input.isTest, role: input.role },
+      });
+  });
+  return userId;
+}
+
+async function getTarget(sql: Sql, userId: string) {
+  const [row] = await sql<
+    {
+      id: string;
+      email: string;
+      isTest: boolean;
+      isStaff: boolean;
+      home: string;
+    }[]
+  >`
+    select u.id, u.email::text as email,
+           coalesce((au.raw_user_meta_data ->> 'listapps_test')::boolean, false) as "isTest",
+           exists (select 1 from public.platform_staff s where s.user_id = u.id) as "isStaff",
+           (select m.account_id from public.account_memberships m
+              join public.accounts a on a.id = m.account_id
+             where m.user_id = u.id
+             order by (a.account_type = 'individual'), m.created_at limit 1) as home
+    from public.users u join auth.users au on au.id = u.id
+    where u.id = ${userId}`;
+  if (!row) throw new AdminError("That person was not found.");
+  return row;
+}
+
+export async function setTestPassword(
+  sql: Sql,
+  admin: Admin,
+  staffId: string,
+  userId: string,
+  password: string,
+): Promise<void> {
+  await requireAdminStaff(sql, staffId);
+  const target = await getTarget(sql, userId);
+  if (!target.isTest)
+    throw new AdminError(
+      "Only test users get a password set here. Send real people a reset email.",
+    );
+  if (password.length < 8)
+    throw new AdminError("Use at least 8 characters for the password.");
+  const { error } = await admin.auth.admin.updateUserById(userId, { password });
+  if (error) throw new AdminError(error.message);
+}
+
+export async function setSuspended(
+  sql: Sql,
+  admin: Admin,
+  staffId: string,
+  userId: string,
+  suspended: boolean,
+): Promise<void> {
+  await requireAdminStaff(sql, staffId);
+  if (userId === staffId) throw new AdminError("You cannot suspend yourself.");
+  const target = await getTarget(sql, userId);
+  if (target.isStaff)
+    throw new AdminError("Remove their staff role before suspending them.");
+  const { error } = await admin.auth.admin.updateUserById(userId, {
+    ban_duration: suspended ? "876000h" : "none",
+  });
+  if (error) throw new AdminError(error.message);
+  await asStaff(sql, staffId, async (tx) => {
+    await tx`update public.users set status = ${suspended ? "suspended" : "active"} where id = ${userId}`;
+    await audit(tx, {
+      accountId: target.home,
+      actorId: staffId,
+      action: suspended ? "admin.user_suspended" : "admin.user_reactivated",
+      targetType: "user",
+      targetId: userId,
+    });
+  });
+}
+
+/**
+ * Deletes a test user and closes their personal account. Anything
+ * that points at them (deals, contacts, notes) blocks the delete; the
+ * message says so and nothing changes.
+ */
+export async function deleteTestUser(
+  sql: Sql,
+  staffId: string,
+  userId: string,
+): Promise<void> {
+  await requireAdminStaff(sql, staffId);
+  const target = await getTarget(sql, userId);
+  if (!target.isTest)
+    throw new AdminError(
+      "Real people are never deleted. Suspend them instead; their records stay.",
+    );
+  try {
+    await asStaff(sql, staffId, async (tx) => {
+      await audit(tx, {
+        accountId: target.home,
+        actorId: staffId,
+        action: "admin.test_user_deleted",
+        targetType: "user",
+        targetId: userId,
+        after: { email: target.email },
+      });
+      await tx`delete from public.account_memberships where user_id = ${userId}`;
+      await tx`delete from public.agent_profiles where user_id = ${userId}`;
+      // Their personal account is closed, not deleted: the audit log is
+      // permanent and may point at it.
+      await tx`
+        update public.accounts set status = 'closed', created_by_user_id = null
+        where created_by_user_id = ${userId}`;
+      await tx`delete from public.users where id = ${userId}`;
+      await tx`delete from auth.users where id = ${userId}`;
+    });
+  } catch (err) {
+    const code = (err as { code?: string }).code;
+    if (code === "23503")
+      throw new AdminError(
+        "This test user still has records (contacts, deals or notes). Suspend them instead, or delete those first.",
+      );
+    throw err;
+  }
+}
+
+// ---------------------------------------------------------------- sign in as a test user
+
+export const RETURN_COOKIE = "la_staff_return";
+const RETURN_HOURS = 8;
+
+function sign(value: string): string {
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
+  if (!key) throw new AdminError("The Supabase secret key is not set.");
+  return createHmac("sha256", key).update(value).digest("base64url");
+}
+
+/** A signed "come back to this staff member" token. */
+export function makeReturnToken(staffId: string, now = Date.now()): string {
+  const body = `${staffId}.${now + RETURN_HOURS * 3600_000}`;
+  return `${body}.${sign(body)}`;
+}
+
+/** The staff id inside a valid, unexpired return token, else null. */
+export function readReturnToken(
+  token: string | undefined,
+  now = Date.now(),
+): string | null {
+  if (!token) return null;
+  const parts = token.split(".");
+  if (parts.length !== 3) return null;
+  const [staffId, expires, sig] = parts;
+  const expected = sign(`${staffId}.${expires}`);
+  const a = Buffer.from(sig);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
+  if (Number(expires) < now) return null;
+  return staffId;
+}
+
+/**
+ * Checks and logs a staff member signing in as a test user, then returns
+ * the one-time token that signs the browser in as them.
+ */
+export async function startTestSignIn(
+  sql: Sql,
+  admin: Admin,
+  staffId: string,
+  userId: string,
+): Promise<{ tokenHash: string; email: string }> {
+  await requireAdminStaff(sql, staffId);
+  const target = await getTarget(sql, userId);
+  if (!target.isTest || target.isStaff)
+    throw new AdminError(
+      "You can only sign in as test users. Use View as for real people; it is logged and view-only.",
+    );
+  const tokenHash = await oneTimeToken(admin, target.email);
+  await asStaff(sql, staffId, (tx) =>
+    audit(tx, {
+      accountId: target.home,
+      actorId: staffId,
+      action: "admin.signed_in_as_test_user",
+      targetType: "user",
+      targetId: userId,
+    }),
+  );
+  return { tokenHash, email: target.email };
+}
+
+/** The one-time token that signs the browser back in as the staff member. */
+export async function returnToStaff(
+  sql: Sql,
+  admin: Admin,
+  currentUserId: string,
+  staffId: string,
+): Promise<string> {
+  const current = await getTarget(sql, currentUserId);
+  if (!current.isTest)
+    throw new AdminError("You are not signed in as a test user.");
+  await requireAdminStaff(sql, staffId);
+  const staff = await getTarget(sql, staffId);
+  return oneTimeToken(admin, staff.email);
+}
+
+async function oneTimeToken(admin: Admin, email: string): Promise<string> {
+  const { data, error } = await admin.auth.admin.generateLink({
+    type: "magiclink",
+    email,
+  });
+  const hash = data?.properties?.hashed_token;
+  if (error || !hash)
+    throw new AdminError(error?.message ?? "Could not create the sign-in.");
+  return hash;
+}

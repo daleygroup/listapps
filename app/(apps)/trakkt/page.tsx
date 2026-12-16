@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { requireSupabase } from "@/lib/auth/supabase-server";
+import { myAccountIds } from "@/lib/services/my-accounts";
 import {
   STATUS_LABELS,
   STATUS_STYLES,
@@ -58,11 +59,13 @@ export default async function TrakktPage({
   const view = VIEWS[viewKey];
 
   const supabase = await requireSupabase();
+  const accountIds = await myAccountIds(supabase);
   let query = supabase
     .from("transactions")
     .select(
       "id, side, status, address_line1, city, sale_price, list_price, forecast_close_date, closed_date, stage:pipeline_stages(name), transaction_contacts(role, is_primary, contact:contacts(first_name, last_name))",
     )
+    .in("account_id", accountIds)
     .order("forecast_close_date", {
       ascending: viewKey === "closed" ? false : true,
       nullsFirst: false,

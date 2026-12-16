@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { requireSupabase } from "@/lib/auth/supabase-server";
+import { myAccountIds } from "@/lib/services/my-accounts";
 import { createContact } from "@/lib/services/crm-actions";
 import { Btn, CONTACT_STAGES, In, Pick } from "@/components/apps/ui";
 
@@ -7,9 +8,11 @@ export const metadata = { title: "New contact" };
 
 export default async function NewContactPage() {
   const supabase = await requireSupabase();
+  const accountIds = await myAccountIds(supabase);
   const { data: sources } = await supabase
     .from("lead_sources")
     .select("id, name")
+    .in("account_id", accountIds)
     .eq("archived", false)
     .order("name");
   return (
