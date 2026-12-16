@@ -1,7 +1,8 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import type { ShellView } from "@/lib/services/app-shell";
 import { AppSwitcher } from "./app-switcher";
+import { Logo } from "@/components/brand/logo";
 
 export function AppShell({
   header,
@@ -29,15 +30,17 @@ export function ShellHeader({ view }: { view: ShellView }) {
   return (
     <header className="flex h-14 items-center justify-between gap-3 border-b border-border bg-surface px-gutter">
       <div className="min-w-0">
-        <Link href="/" className="block text-base font-semibold leading-tight">
-          ListApps
+        <Link href="/" className="block leading-tight">
+          <Logo className="!text-base" />
         </Link>
         {view.accountName ? (
           <p className="truncate text-xs text-ink-muted">{view.accountName}</p>
         ) : null}
       </div>
       <div className="flex items-center gap-2">
-        <AppSwitcher apps={view.apps} />
+        <Suspense fallback={null}>
+          <AppSwitcher apps={view.apps} />
+        </Suspense>
         <Link
           href="/settings"
           aria-label={

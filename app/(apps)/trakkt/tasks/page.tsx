@@ -1,0 +1,101 @@
+import Link from "next/link";
+import { requireSupabase } from "@/lib/auth/supabase-server";
+import { address, shortDate } from "@/lib/format";
+import { setTaskStatus } from "@/lib/services/trakkt-actions";
+
+export const metadata = { title: "Tasks" };
+
+type Task = {
+  id: string;
+  name: string;
+  status: string;
+  due_on: string | null;
+  transaction: {
+    id: string;
+    address_line1: string | null;
+    city: string | null;
+  } | null;
+};
+
+export default async function TasksPage() {
+  const supabase = await requireSupabase();
+  const { data, error } = await supabase
+    .from("tasks")
+    .select(
+      "id, name, status, due_on, transaction:transactions(id, address_line1, city)",
+    )
+    .in("status", ["to_do", "waiting"])
+    .order("due_on", { nullsFirst: false })
+    .limit(500)
+    .returns<Task[]>();
+
+  const groups = new Map<
+    string,
+    { label: string; id?: string; tasks: Task[] }
+  >();
+  for (const t of data ?? []) {
+    const key = t.transaction?.id ?? "none";
+    if (!groups.has(key))
+      groups.set(key, {
+        label: t.transaction ? address(t.transaction) : "Not linked to a deal",
+        id: t.transaction?.id,
+        tasks: [],
+      });
+    groups.get(key)!.tasks.push(t);
+  }
+
+  return (
+    <div className="space-y-5">
+      <div>
+        <h1 className="text-2xl font-semibold">Open tasks</h1>
+        <p className="text-sm text-ink-muted">
+          {data?.length ?? 0} open across {groups.size} deals
+        </p>
+      </div>
+      {error ? <p className="text-sm text-danger">{error.message}</p> : null}
+      {[...groups.values()].map((g) => (
+        <section
+          key={g.label}
+          className="rounded-card border border-border bg-surface p-4"
+        >
+          <h2 className="mb-3 font-semibold">
+            {g.id ? (
+              <Link href={`/trakkt/${g.id}`} className="hover:text-primary">
+                {g.label}
+              </Link>
+            ) : (
+              g.label
+            )}
+          </h2>
+          <ul className="space-y-2">
+            {g.tasks.map((t) => (
+              <li key={t.id} className="flex items-start gap-3 text-sm">
+                <form action={setTaskStatus}>
+                  <input type="hidden" name="id" value={t.id} />
+                  <input type="hidden" name="status" value="done" />
+                  <button
+                    title="Mark done"
+                    className="mt-0.5 h-5 w-5 rounded border border-primary hover:bg-surface-muted"
+                  />
+                </form>
+                <div className="flex-1">{t.name}</div>
+                <form action={setTaskStatus}>
+                  <input type="hidden" name="id" value={t.id} />
+                  <input type="hidden" name="status" value="not_needed" />
+                  <button className="text-xs text-ink-muted hover:text-foreground">
+                    Not needed
+                  </button>
+                </form>
+                {t.due_on ? (
+                  <span className="text-xs text-ink-muted">
+                    {shortDate(t.due_on)}
+                  </span>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  );
+}

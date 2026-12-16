@@ -1,0 +1,83 @@
+import Link from "next/link";
+import { requireSupabase } from "@/lib/auth/supabase-server";
+import { fullName, phone } from "@/lib/format";
+
+export const metadata = { title: "Pulse" };
+
+type Row = {
+  id: string;
+  first_name: string | null;
+  last_name: string | null;
+  email: string | null;
+  stage: string;
+  lead_source: { name: string } | null;
+  contact_phones: { phone_e164: string; is_primary: boolean }[];
+};
+
+export default async function PulsePage({ searchParams }: PageProps<"/pulse">) {
+  const sp = await searchParams;
+  const q = typeof sp.q === "string" ? sp.q.trim() : "";
+  const supabase = await requireSupabase();
+
+  let query = supabase
+    .from("contacts")
+    .select(
+      "id, first_name, last_name, email, stage, lead_source:lead_sources(name), contact_phones(phone_e164, is_primary)",
+    )
+    .eq("status", "active")
+    .order("last_name", { nullsFirst: false })
+    .order("first_name")
+    .limit(500);
+  if (q) {
+    const like = `%${q.replace(/[%_,()]/g, " ")}%`;
+    query = query.or(
+      `first_name.ilike.${like},last_name.ilike.${like},email.ilike.${like}`,
+    );
+  }
+  const { data, error } = await query.returns<Row[]>();
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold">Contacts</h1>
+          <p className="text-sm text-ink-muted">{data?.length ?? 0} contacts</p>
+        </div>
+        <form className="w-full sm:w-72">
+          <input
+            name="q"
+            defaultValue={q}
+            placeholder="Search name or email"
+            className="w-full rounded-control border border-border bg-surface px-3 py-2 text-sm outline-none focus:border-primary"
+          />
+        </form>
+      </div>
+      {error ? <p className="text-sm text-danger">{error.message}</p> : null}
+      <ul className="divide-y divide-border overflow-hidden rounded-card border border-border bg-surface">
+        {(data ?? []).map((c) => {
+          const p =
+            c.contact_phones.find((x) => x.is_primary) ?? c.contact_phones[0];
+          return (
+            <li key={c.id}>
+              <Link
+                href={`/pulse/${c.id}`}
+                className="grid gap-0.5 px-4 py-3 hover:bg-surface-muted sm:grid-cols-[1fr_12rem_14rem_8rem] sm:items-center"
+              >
+                <div className="font-medium">{fullName(c) || "Unnamed"}</div>
+                <div className="text-sm text-ink-muted">
+                  {p ? phone(p.phone_e164) : ""}
+                </div>
+                <div className="truncate text-sm text-ink-muted">
+                  {c.email ?? ""}
+                </div>
+                <div className="truncate text-xs text-ink-muted sm:text-right">
+                  {c.lead_source?.name ?? ""}
+                </div>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}

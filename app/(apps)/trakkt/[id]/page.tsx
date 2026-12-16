@@ -1,0 +1,444 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { requireSupabase } from "@/lib/auth/supabase-server";
+import {
+  STATUS_LABELS,
+  STATUS_STYLES,
+  address,
+  fullName,
+  money,
+  phone,
+  shortDate,
+} from "@/lib/format";
+import {
+  addNote,
+  setTaskStatus,
+  updateDeal,
+} from "@/lib/services/trakkt-actions";
+
+// Built-in form fields map to columns on the deal itself.
+const STANDARD: Record<string, (d: Deal) => string> = {
+  address_line_1: (d) => d.address_line1 ?? "",
+  address_line_2: (d) => d.address_line2 ?? "",
+  city: (d) => d.city ?? "",
+  state: (d) => d.state ?? "",
+  postal_code: (d) => d.postal_code ?? "",
+  county: (d) => d.county ?? "",
+  transaction_type: (d) => d.side,
+  status: (d) => STATUS_LABELS[d.status] ?? d.status,
+  transaction_stage: (d) => d.stage?.name ?? "",
+  listing_amount: (d) => money(d.list_price),
+  transaction_amount: (d) => money(d.sale_price),
+  gci: (d) => money(d.gci),
+  lead_source: (d) => d.lead_source?.name ?? "",
+  lead_date: (d) => shortDate(d.lead_date),
+  f_1st_time_appt_met: (d) => shortDate(d.appointment_date),
+  signed_date: (d) => shortDate(d.signed_date),
+  mls_live_date: (d) => shortDate(d.live_date),
+  under_contract_date: (d) => shortDate(d.under_contract_date),
+  forecasted_closed_date: (d) => shortDate(d.forecast_close_date),
+  closed_settlement_date: (d) => shortDate(d.closed_date),
+  lost_date: (d) => shortDate(d.lost_date),
+  lost_reason: (d) => d.lost_reason?.name ?? "",
+  created_date: (d) => shortDate(d.created_at),
+};
+
+type Contact = {
+  id: string;
+  first_name: string | null;
+  last_name: string | null;
+  email: string | null;
+  contact_phones: { phone_e164: string }[];
+};
+
+type Deal = {
+  id: string;
+  side: string;
+  status: string;
+  stage_id: string | null;
+  address_line1: string | null;
+  address_line2: string | null;
+  city: string | null;
+  state: string | null;
+  postal_code: string | null;
+  county: string | null;
+  list_price: number | null;
+  sale_price: number | null;
+  gci: number | null;
+  lead_date: string | null;
+  appointment_date: string | null;
+  signed_date: string | null;
+  live_date: string | null;
+  under_contract_date: string | null;
+  forecast_close_date: string | null;
+  closed_date: string | null;
+  lost_date: string | null;
+  locked_at: string | null;
+  created_at: string;
+  custom: Record<string, string>;
+  stage: { name: string } | null;
+  lead_source: { name: string } | null;
+  lost_reason: { name: string } | null;
+  transaction_contacts: {
+    role: string;
+    is_primary: boolean;
+    contact: Contact | null;
+  }[];
+  transaction_tag_links: { tag: { name: string } | null }[];
+};
+
+export default async function DealPage({
+  params,
+  searchParams,
+}: PageProps<"/trakkt/[id]">) {
+  const { id } = await params;
+  const sp = await searchParams;
+  const supabase = await requireSupabase();
+
+  const { data: deal } = await supabase
+    .from("transactions")
+    .select(
+      `*, stage:pipeline_stages(name), lead_source:lead_sources(name), lost_reason:lost_reasons(name),
+       transaction_contacts(role, is_primary, contact:contacts(id, first_name, last_name, email, contact_phones(phone_e164))),
+       transaction_tag_links(tag:transaction_tags(name))`,
+    )
+    .eq("id", id)
+    .maybeSingle<Deal>();
+  if (!deal) notFound();
+
+  const [{ data: stages }, { data: forms }, { data: tasks }, { data: notes }] =
+    await Promise.all([
+      supabase.from("pipeline_stages").select("id, name").order("sort_order"),
+      supabase
+        .from("forms")
+        .select(
+          "id, name, form_fields(sort_order, standard_field, custom_field:custom_fields(field_key, label, field_type))",
+        )
+        .eq("archived", false)
+        .order("sort_order"),
+      supabase
+        .from("tasks")
+        .select("id, name, description, status, due_on")
+        .eq("transaction_id", id)
+        .order("due_on", { nullsFirst: false }),
+      supabase
+        .from("activities")
+        .select("id, kind, body, occurred_at")
+        .eq("transaction_id", id)
+        .order("occurred_at", { ascending: false }),
+    ]);
+
+  const formList = (forms ?? []) as unknown as {
+    id: string;
+    name: string;
+    form_fields: {
+      sort_order: number;
+      standard_field: string | null;
+      custom_field: {
+        field_key: string;
+        label: string;
+        field_type: string;
+      } | null;
+    }[];
+  }[];
+  const activeForm = formList.find((f) => f.id === sp.form) ?? formList[0];
+  const fieldRows = (activeForm?.form_fields ?? [])
+    .sort((a, b) => a.sort_order - b.sort_order)
+    .map((f) => {
+      if (f.custom_field) {
+        const raw = deal.custom?.[f.custom_field.field_key] ?? "";
+        const t = f.custom_field.field_type;
+        const value =
+          t === "date" || t === "datetime"
+            ? shortDate(raw)
+            : t === "currency"
+              ? money(raw)
+              : raw;
+        return { label: f.custom_field.label, value };
+      }
+      const key = f.standard_field ?? "";
+      return {
+        label: key.replace(/^f_/, "").replace(/_/g, " "),
+        value: STANDARD[key]?.(deal) ?? "",
+        standard: true,
+      };
+    })
+    .filter(
+      (r) =>
+        ![
+          "id",
+          "first_name",
+          "last_name",
+          "contact_email",
+          "mobile_phone_number",
+          "team",
+        ].includes(r.label),
+    );
+
+  const clients = deal.transaction_contacts.filter((c) => c.contact);
+  const tags = deal.transaction_tag_links
+    .map((l) => l.tag?.name)
+    .filter(Boolean) as string[];
+  const primary =
+    clients.find((c) => c.is_primary)?.contact ?? clients[0]?.contact;
+  const openTasks = (tasks ?? []).filter(
+    (t) => t.status === "to_do" || t.status === "waiting",
+  );
+  const doneTasks = (tasks ?? []).filter(
+    (t) => t.status === "done" || t.status === "not_needed",
+  );
+
+  const keyDates = [
+    ["Signed", deal.signed_date],
+    ["Live", deal.live_date],
+    ["Under contract", deal.under_contract_date],
+    ["Forecast close", deal.forecast_close_date],
+    ["Closed", deal.closed_date],
+  ].filter(([, v]) => v) as [string, string][];
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <Link
+          href="/trakkt"
+          className="text-sm text-ink-muted hover:text-foreground"
+        >
+          ← Deals
+        </Link>
+        <div className="mt-2 flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-semibold">
+              {fullName(primary) || "Unnamed client"}
+            </h1>
+            <p className="text-ink-muted">
+              {address(deal)} · <span className="capitalize">{deal.side}</span>
+            </p>
+          </div>
+          <div className="text-right">
+            <div className="text-2xl font-semibold">
+              {money(deal.sale_price ?? deal.list_price)}
+            </div>
+            {deal.gci ? (
+              <div className="text-sm text-ink-muted">
+                GCI {money(deal.gci)}
+              </div>
+            ) : null}
+          </div>
+        </div>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <span
+            className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${STATUS_STYLES[deal.status]}`}
+          >
+            {STATUS_LABELS[deal.status]}
+          </span>
+          {deal.stage ? (
+            <span className="rounded-full bg-surface-muted px-2.5 py-0.5 text-xs">
+              {deal.stage.name}
+            </span>
+          ) : null}
+          {tags.map((t) => (
+            <span
+              key={t}
+              className="rounded-full border border-primary/40 bg-primary/10 px-2.5 py-0.5 text-xs text-primary"
+            >
+              {t}
+            </span>
+          ))}
+          {deal.locked_at ? (
+            <span className="rounded-full bg-surface-muted px-2.5 py-0.5 text-xs text-ink-muted">
+              Locked
+            </span>
+          ) : null}
+        </div>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
+        <div className="space-y-6">
+          <section className="rounded-card border border-border bg-surface">
+            <div className="-mb-px flex gap-1 overflow-x-auto border-b border-border px-2 pt-2">
+              {formList.map((f) => (
+                <Link
+                  key={f.id}
+                  href={`/trakkt/${deal.id}?form=${f.id}`}
+                  scroll={false}
+                  className={`whitespace-nowrap rounded-t-lg border-b-2 px-3 py-2 text-sm ${
+                    f.id === activeForm?.id
+                      ? "border-primary font-medium text-primary"
+                      : "border-transparent text-ink-muted hover:text-foreground"
+                  }`}
+                >
+                  {f.name}
+                </Link>
+              ))}
+            </div>
+            <dl className="grid gap-x-6 sm:grid-cols-2">
+              {fieldRows.map((r, i) => (
+                <div key={i} className="border-b border-border/60 px-4 py-2.5">
+                  <dt
+                    className={`text-xs text-ink-muted ${"standard" in r ? "capitalize" : ""}`}
+                  >
+                    {r.label}
+                  </dt>
+                  <dd className="min-h-5 whitespace-pre-wrap break-words text-sm">
+                    {r.value || <span className="text-ink-muted/50">-</span>}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+
+          <section className="rounded-card border border-border bg-surface p-4">
+            <h2 className="mb-3 font-semibold">Tasks</h2>
+            {openTasks.length === 0 ? (
+              <p className="text-sm text-ink-muted">No open tasks.</p>
+            ) : null}
+            <ul className="space-y-2">
+              {openTasks.map((t) => (
+                <li key={t.id} className="flex items-start gap-3">
+                  <form action={setTaskStatus}>
+                    <input type="hidden" name="id" value={t.id} />
+                    <input type="hidden" name="status" value="done" />
+                    <button
+                      title="Mark done"
+                      className="mt-0.5 h-5 w-5 rounded border border-primary hover:bg-surface-muted"
+                    />
+                  </form>
+                  <div className="text-sm">
+                    <div>{t.name}</div>
+                    {t.due_on ? (
+                      <div className="text-xs text-ink-muted">
+                        Due {shortDate(t.due_on)}
+                      </div>
+                    ) : null}
+                  </div>
+                </li>
+              ))}
+            </ul>
+            {doneTasks.length ? (
+              <p className="mt-3 text-xs text-ink-muted">
+                {doneTasks.length} completed
+              </p>
+            ) : null}
+          </section>
+
+          <section className="rounded-card border border-border bg-surface p-4">
+            <h2 className="mb-3 font-semibold">Notes</h2>
+            <form action={addNote} className="mb-4 space-y-2">
+              <input type="hidden" name="transaction_id" value={deal.id} />
+              <textarea
+                name="body"
+                rows={3}
+                placeholder="Add a note"
+                className="w-full rounded-control border border-border bg-surface-muted p-3 text-sm outline-none focus:border-primary"
+              />
+              <button className="rounded-control bg-brand px-4 py-2 text-sm font-medium text-white hover:opacity-90">
+                Save note
+              </button>
+            </form>
+            <ul className="space-y-3">
+              {(notes ?? []).map((n) => (
+                <li
+                  key={n.id}
+                  className="rounded-control bg-surface-muted p-3 text-sm"
+                >
+                  <div className="mb-1 text-xs text-ink-muted">
+                    {shortDate(n.occurred_at)}
+                  </div>
+                  <div className="whitespace-pre-wrap">{n.body}</div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+
+        <aside className="space-y-6">
+          <section className="rounded-card border border-border bg-surface p-4">
+            <h2 className="mb-3 font-semibold">Status</h2>
+            <form action={updateDeal} className="space-y-3">
+              <input type="hidden" name="id" value={deal.id} />
+              <select
+                name="status"
+                defaultValue={deal.status}
+                className="w-full rounded-control border border-border bg-surface-muted p-2 text-sm"
+              >
+                {Object.entries(STATUS_LABELS).map(([v, l]) => (
+                  <option key={v} value={v}>
+                    {l}
+                  </option>
+                ))}
+              </select>
+              <select
+                name="stage_id"
+                defaultValue={deal.stage_id ?? ""}
+                className="w-full rounded-control border border-border bg-surface-muted p-2 text-sm"
+              >
+                <option value="">No stage</option>
+                {(stages ?? []).map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+              </select>
+              <button className="w-full rounded-control border border-primary px-4 py-2 text-sm font-medium text-primary hover:bg-surface-muted">
+                Update
+              </button>
+            </form>
+          </section>
+
+          <section className="rounded-card border border-border bg-surface p-4">
+            <h2 className="mb-3 font-semibold">People</h2>
+            <ul className="space-y-3">
+              {clients.map(({ contact, role }) => (
+                <li key={`${contact!.id}-${role}`} className="text-sm">
+                  <Link
+                    href={`/pulse/${contact!.id}`}
+                    className="font-medium hover:text-primary"
+                  >
+                    {fullName(contact) || "Unnamed"}
+                  </Link>
+                  <span className="ml-2 text-xs capitalize text-ink-muted">
+                    {role.replace("_", " ")}
+                  </span>
+                  {contact!.contact_phones.map((p) => (
+                    <div key={p.phone_e164}>
+                      <a
+                        href={`tel:${p.phone_e164}`}
+                        className="text-ink-muted hover:text-foreground"
+                      >
+                        {phone(p.phone_e164)}
+                      </a>
+                    </div>
+                  ))}
+                  {contact!.email ? (
+                    <div>
+                      <a
+                        href={`mailto:${contact!.email}`}
+                        className="text-ink-muted hover:text-foreground"
+                      >
+                        {contact!.email}
+                      </a>
+                    </div>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          {keyDates.length ? (
+            <section className="rounded-card border border-border bg-surface p-4">
+              <h2 className="mb-3 font-semibold">Key dates</h2>
+              <dl className="space-y-1.5 text-sm">
+                {keyDates.map(([l, v]) => (
+                  <div key={l} className="flex justify-between gap-3">
+                    <dt className="text-ink-muted">{l}</dt>
+                    <dd>{shortDate(v)}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          ) : null}
+        </aside>
+      </div>
+    </div>
+  );
+}

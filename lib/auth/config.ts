@@ -30,7 +30,11 @@ export function readAuthConfig(env: Env): AuthConfig {
     }
   }
   const url = env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-  const anonKey = env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
+  // Supabase now calls the anon key the "publishable" key; accept either name.
+  const anonKey = (
+    env.NEXT_PUBLIC_SUPABASE_ANON_KEY ??
+    env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+  )?.trim();
   if (!url || !anonKey) {
     return {
       configured: false,
@@ -68,6 +72,8 @@ export function authConfigFromProcess(): AuthConfig {
   return readAuthConfig({
     NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
     NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
     NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY:
       process.env.NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY,
     LISTAPPS_ALLOW_PRODUCTION_AUTH: process.env.LISTAPPS_ALLOW_PRODUCTION_AUTH,

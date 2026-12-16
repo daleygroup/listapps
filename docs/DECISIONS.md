@@ -130,3 +130,13 @@ Format: ID, status, date, the question in plain language, options, recommendatio
   - (b) No: wait until Milestone 1 is verified by hand, as STATUS.md says today.
 - **Recommendation:** (a). It is paperwork only, nothing gets built ahead, and it turns idle runs into a proposal ready for Joseph to read, which saves days against the December target.
 - **Joseph's answer:** (waiting)
+
+## D-014 Pulse and Trakkt first, to replace Follow Up Boss and Sisu
+- **Status:** APPROVED by Joseph, 2026-12-16, live in a Claude Code desktop session
+- **What Joseph decided:** CRM and transaction management come first, ahead of the build order in CLAUDE.md 12b, so the team can stop paying for Follow Up Boss and Sisu. He approved the schema and the data import live ("Yes, it's approved", "Yes, start building", "Yes, merge it").
+- **What exists:** migration `0005_pulse_trakkt_core` (31 tables: contacts, phones, relationships, pipeline stages, forms and custom fields, vendors, email templates, task lists and templates, transactions and their people, tags, watchers, tasks, documents, commission templates and lines, email messages, business phone numbers, calls, activities, lead sources, lost reasons). Every table has `account_id`, `account_path`, RLS by path prefix, audit triggers on transactions and contacts, and a lock on closed transactions. Applied to `listapps-development` on 2026-12-16 and recorded in `listapps_meta.schema_migrations`.
+- **Data:** the Sisu export for The Daley Group was imported into development (140 transactions, 162 contacts, forms, task templates, vendors, email templates). The import tooling was removed afterwards.
+- **Screens:** `/trakkt` (deals list and deal page with forms, tasks, notes, status), `/trakkt/tasks`, `/pulse` (contacts and contact page). They read as the signed-in person, so RLS decides what each person sees.
+- **Hosting (answers D-012):** the app runs on Vercel (project `listapps`, https://listapps-rose.vercel.app), development variables only. The home page is a private "coming soon" page with a Team login button and is not indexed.
+- **Brand:** blue `#2563eb`, Inter, the stacked-layers mark, matching the earlier ListApps site. Real logo files come from the ListApps folder in the AI Brain when Joseph's export lands.
+- **For background runs:** treat Pulse and Trakkt as in scope. Do not rewrite or drop these tables; propose changes the normal way.

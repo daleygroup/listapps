@@ -1,6 +1,7 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { authConfigFromProcess } from "./config";
 
 /**
@@ -46,4 +47,19 @@ export async function getAuthUser(): Promise<AuthUser | null> {
   const { data, error } = await supabase.auth.getUser();
   if (error || !data.user) return null;
   return { id: data.user.id, email: data.user.email ?? "" };
+}
+
+/**
+ * The signed-in Supabase client for pages that cannot work without sign-in
+ * (Pulse and Trakkt read real data, never fixtures). Throws if auth is not
+ * configured, so a misconfigured deploy fails loudly instead of showing
+ * empty screens.
+ */
+export async function requireSupabase() {
+  // Always per request, so a build without sign-in settings still succeeds.
+  await connection();
+  const supabase = await createSupabaseServerClient();
+  if (!supabase)
+    throw new Error("Sign-in is not configured (Supabase variables missing).");
+  return supabase;
 }
