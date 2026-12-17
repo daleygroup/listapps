@@ -47,6 +47,7 @@ export const APPS: AppMeta[] = [
     href: "/pulse",
     iconPaths: ["M22 12h-4l-3 9L9 3l-3 9H2"],
     menu: [
+      { label: "Dashboard", href: "/pulse/dashboard" },
       { label: "Contacts", href: "/pulse" },
       { label: "Pipeline", href: "/pulse/pipeline" },
       { label: "Tasks", href: "/pulse/tasks" },
@@ -197,6 +198,7 @@ export const appBySlug = (slug: AppSlug) => APPS.find((a) => a.slug === slug)!;
 export const BUILT_ROUTES = new Set<string>([
   "/pulse",
   "/pulse/calendar",
+  "/pulse/dashboard",
   "/trakkt",
   "/trakkt/dashboard",
   "/trakkt/tasks",

@@ -45,7 +45,7 @@
 | P26 | Composer: note, email, text, log call with outcome chips | Design spec 09 | Partly (log only; sending is Reach) |
 | P27 | Inbox: all, email, text, calls, voicemail, starred | Design spec 03 | Not built (needs Twilio and email sync) |
 | P28 | Calendar: day, week, month, agenda | Design spec 03 | Built (appointments wait on P41) |
-| P29 | Dashboard KPIs: new leads, contact attempts, speed to action, appointments next 30 days, deals next 30 days, with deltas | Design spec 09 | Not built |
+| P29 | Dashboard KPIs: new leads, contact attempts, speed to action, appointments next 30 days, deals next 30 days, with deltas | Design spec 09 | Built (team-wide; per agent later) |
 | P30 | Reporting: agent activity, properties, lead sources, calls, texts, batch emails, marketing | Design spec 03 | Partly (lead sources on dashboard) |
 | P31 | Admin: lead flow, groups, team, action plans, automations, ponds, email and text templates | Design spec 03 | Not built |
 | P33 | Global search in the top bar across every app: people (open tasks incl. deal tasks, deals with status and closing date), deals, tasks, documents, vendors, forms and fields. ListVault designs, Openly and Curb join when built | Joseph 2026-12-16 (voice) | Built (ListVault and others pending those apps) |
@@ -117,6 +117,7 @@
 - T13 built 2026-12-17: commission templates in Trakkt Customize > Commissions (lines as % of GCI, % of what is left, or a flat amount, in order), applied on a deal from the Commission box. The 3 Sisu templates came over with names only; their lines need filling in.
 - P18 built 2026-12-17: a Closing out box on closed deals offers, per client, the year tags (Closed, Buyer or Seller plus the closing year) and, for buyers, the home as their new address. Nothing changes until Update is clicked. Sellers get a link to add their new address.
 - P28 built 2026-12-17: Pulse Calendar (day, week, month, agenda) with open tasks (mine or everyone) and every key date on open deals, including the account date fields. On phones month and week show as a list of days.
+- P29 built 2026-12-17: Pulse Dashboard with new people (imports left out), contact attempts, speed to action (median wait to first touch), deal appointments and closings in the next 30 days, each with the 30 days before for comparison.
 - P8 pipelines and stage history, P13 lead routing, P14 consent records, P15 departure export, P17 contact cap, P18 closeout fields
 - T9 TC forms, T11 required-document checklist, T13 commission templates, T14 earnest money, T20 goals and scorecards, T21 closeout checklist, T23 business rules
 
