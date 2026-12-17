@@ -137,9 +137,13 @@ describe("tenant isolation", () => {
     );
     // A team member sees only their own team: not the brokerage above,
     // not the sibling team beside.
-    expect(await visibleContacts(U.agent)).toEqual([C["team-a1"]]);
+    // D-018: plain members do not see contacts they do not own (seed contacts are owned by the team owner).
+    expect(await visibleContacts(U.agent)).toEqual([]);
     expect(await visibleDeals(U.agent)).toEqual([T["team-a1"]]);
-    expect(await visibleContacts(U.a2Agent)).toEqual([C["team-a2"]]);
+    expect(await visibleContacts(U.a2Agent)).toEqual([]);
+    expect(await visibleContacts(U.teamOwner)).toEqual(
+      sorted(C["team-a1"], C["team-a2"], C["brk-a"]),
+    );
   });
 
   it("refuses writes into an account the person does not belong to", async () => {

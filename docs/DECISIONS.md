@@ -171,3 +171,14 @@ Format: ID, status, date, the question in plain language, options, recommendatio
 - **Recommendation:** (a). It keeps the "nothing is ever deleted" rule with no exceptions, and it gives you the same result in practice: the test account is gone from your lists and cannot sign in.
 - **Also, from the same run (no decision needed, just so you know):** "test user" was stored in a place every person can edit about themselves, so a real person could have marked themselves as a test user, which the panel would then let staff delete or sign in as. Fixed: the marker now lives where only the server can write it. The one test user already in development was marked the old way, so it now shows as a real person (safe: it cannot be deleted or signed into from the panel). To fix it, create a fresh test user, or in your next live session run one line to re-mark it.
 - **Joseph's answer:** (waiting)
+
+## D-018 Contacts are private to their owner, the people above them, and anyone they share with
+- **Status:** APPROVED by Joseph, 2026-12-16 ("Yes, build D-017", typed in a Claude Code desktop session, answering the proposal written there as "D-017"; renumbered D-018 because D-017 was already taken).
+- **Why:** the ListApps Master Spec (Contact Sync): contacts belong to whoever imported them and are never visible to others without sharing. D-015 gave every contact an owner but everyone in the account could still see every contact.
+- **The rule:**
+  - A contact is visible to its owner; to owners and admins of its account or any account above it (team leaders, brokers); to people the contact is shared with; and to ListApps owner, superadmin and support staff.
+  - Plain team members no longer see each other's contacts.
+  - Only the owner, or an owner/admin above, can share or unshare. A shared person can view and work the contact but cannot reshare it. Shares and unshares are logged.
+  - A contact's phones, relationships, notes/activities, calls and emails follow the contact. A task on a deal stays visible with the deal; a task tied only to a hidden contact is visible to its assignee.
+  - A person can only create a contact owned by themselves, unless they are an owner or admin above.
+- **Change:** migration `0008_contact_privacy` (new table `contact_shares`, helper `app_private.can_see_contact`, new select/insert/update policies). Reversible.
