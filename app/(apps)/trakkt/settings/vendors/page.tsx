@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireSupabase } from "@/lib/auth/supabase-server";
 import { myAccountIds } from "@/lib/services/my-accounts";
-import { SubTabs } from "@/components/apps/crm-nav";
+import { AdminTabs } from "@/components/apps/vendor-tabs";
 import { Btn, In } from "@/components/apps/ui";
 import {
   createVendor,
@@ -28,6 +28,8 @@ type Vendor = {
   notes: string | null;
   archived: boolean;
   transaction_vendors: { id: string }[];
+  title: string | null;
+  office: { id: string; name: string } | null;
 };
 
 const textarea =
@@ -100,7 +102,7 @@ export default async function VendorsPage({
   const { data } = await supabase
     .from("vendors")
     .select(
-      "id, category, company_name, contact_name, email, phone, address, notes, archived, transaction_vendors(id)",
+      "id, category, company_name, contact_name, email, phone, address, notes, archived, title, transaction_vendors(id), office:vendor_companies(id, name)",
     )
     .in("account_id", accountIds)
     .order("company_name", { nullsFirst: false })
@@ -121,21 +123,13 @@ export default async function VendorsPage({
 
   return (
     <div className="space-y-5">
-      <SubTabs
+      <AdminTabs
         current="/trakkt/settings/vendors"
-        tabs={[
-          { href: "/trakkt/settings", label: "Deal forms" },
-          { href: "/trakkt/settings?tab=fields", label: "Custom fields" },
-          {
-            href: "/trakkt/settings/vendors",
-            label: "Vendors",
-            count: active.length,
-          },
-        ]}
+        counts={{ vendors: active.length }}
       />
 
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Vendors</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Vendor people</h1>
         <p className="mt-1 max-w-2xl text-sm text-ink-muted">
           Title companies, lenders, inspectors and everyone else your team works
           with. Add them once, then put them on any deal.
@@ -235,6 +229,20 @@ export default async function VendorsPage({
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="min-w-0">
                         <div className="font-medium">{vendorLabel(v)}</div>
+                        {v.office || v.title ? (
+                          <div className="text-xs text-ink-muted">
+                            {v.title}
+                            {v.title && v.office ? " at " : null}
+                            {v.office ? (
+                              <Link
+                                href={`/trakkt/settings/vendors/offices/${v.office.id}`}
+                                className="text-link hover:text-link-hover"
+                              >
+                                {v.office.name}
+                              </Link>
+                            ) : null}
+                          </div>
+                        ) : null}
                         <div className="flex flex-wrap gap-x-4 text-ink-muted">
                           {v.phone ? (
                             <a

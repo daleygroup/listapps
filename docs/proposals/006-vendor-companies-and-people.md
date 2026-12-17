@@ -1,6 +1,6 @@
 # Proposal 006: Vendor companies (offices) with their people, applied to a deal in one step
 
-**Status:** PENDING Joseph's approval (decision D-021 in `docs/DECISIONS.md`)
+**Status:** APPROVED by Joseph 2026-12-16 (D-021). Migration `0009_vendor_companies`.
 **Written:** 2026-12-16, from Joseph's voice instructions in the live session
 **Scope:** one new table, new columns on `vendors` and `transaction_vendors`. Nothing dropped or renamed. Existing vendor rows are kept as they are until Joseph confirms how to group them.
 

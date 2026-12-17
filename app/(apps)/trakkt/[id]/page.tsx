@@ -834,7 +834,10 @@ export default async function DealPage({
             </ul>
           </section>
 
-          <DealVendors dealId={deal.id} />
+          <DealVendors
+            dealId={deal.id}
+            pick={typeof sp.vendors === "string" ? sp.vendors : undefined}
+          />
 
           <DealTags dealId={deal.id} />
 
