@@ -36,7 +36,7 @@ import {
 import { accountZone } from "@/lib/services/account-zone";
 import { DueChip } from "@/components/apps/due-chip";
 import { keyDates } from "@/lib/key-dates";
-import { dueState } from "@/lib/due";
+import { dueAgo, dueState } from "@/lib/due";
 import { docChecklist, type DocType } from "@/lib/doc-checklist";
 import {
   addNote,
@@ -697,8 +697,13 @@ export default async function DealPage({
                     <dt className="min-w-0 text-ink-body">{k.label}</dt>
                     <dd className="shrink-0">
                       {dueState(k.date, zone) === "late" ? (
-                        <span className="text-ink-soft">
-                          {shortDate(k.date)}
+                        <span className="text-right">
+                          <span className="block font-semibold text-danger">
+                            {dueAgo(k.date, zone)}
+                          </span>
+                          <span className="block text-xs text-ink-soft">
+                            {shortDate(k.date)}
+                          </span>
                         </span>
                       ) : (
                         <DueChip date={k.date} zone={zone} />

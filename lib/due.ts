@@ -40,3 +40,22 @@ export function dueState(
   if (diff <= 7) return "week";
   return "later";
 }
+
+/** Whole days from today (account time zone) to the date; negative is past. */
+export function daysFromToday(
+  date: string,
+  zone: string | null | undefined,
+  now: Date = new Date(),
+): number {
+  return dayNumber(date.slice(0, 10)) - dayNumber(todayIn(zone, now));
+}
+
+/** "Due 1 day ago", "Due 12 days ago" for a past date. */
+export function dueAgo(
+  date: string,
+  zone: string | null | undefined,
+  now: Date = new Date(),
+): string {
+  const n = -daysFromToday(date, zone, now);
+  return `Due ${n} day${n === 1 ? "" : "s"} ago`;
+}

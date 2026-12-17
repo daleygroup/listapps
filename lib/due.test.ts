@@ -27,3 +27,15 @@ describe("dueState", () => {
     expect(todayIn("Not/AZone", NOW)).toBe("2026-12-16");
   });
 });
+
+describe("dueAgo", () => {
+  it("counts days back in the account time zone", async () => {
+    const { dueAgo } = await import("./due");
+    // 3 AM UTC on Dec 18 is still Dec 17 in Chicago.
+    const now = new Date("2026-12-18T03:00:00Z");
+    expect(dueAgo("2026-12-16", "America/Chicago", now)).toBe("Due 1 day ago");
+    expect(dueAgo("2026-12-05", "America/Chicago", now)).toBe(
+      "Due 12 days ago",
+    );
+  });
+});
