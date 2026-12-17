@@ -229,3 +229,8 @@ Format: ID, status, date, the question in plain language, options, recommendatio
 - **Pulse People:** saved filtered lists called Beats, in folders; Assigned-to filter (everyone, me, ponds, team); mass actions; an owner toggle for who may export. Pulse tabs sit in the header beside the app name.
 - **Sign Desk envelopes:** named after the packet, can be renamed, audit keeps every earlier name; every signature in a finalized PDF links to a public verification page with names and phones masked.
 - **Quiet hours:** no push notifications for this project from midnight to 6 AM Central.
+
+## D-024 The remaining Pulse and Trakkt tables (proposal 013)
+- **Status:** PENDING. Proposal: `docs/proposals/013-pulse-trakkt-remaining-tables.md`. Each part can be approved on its own ("Approve 013" for all, or "Approve 013 A, B, D").
+- **Parts:** A people stages and stage history (P8, T4 history); B saved lists called Beats, in folders (P24, P34); C lead routing, ponds and lead groups (P13, P35 to P37, P44 pause); D consent records and do not contact (P14, P43); E contact export and who may export (P15, P44); F free-plan contact limit, recommended 2,500 (P17); G goals and scorecards (T20); H business rules stored as data (T23).
+- **Not in it (no table needed, build now):** T13 commission template screens, T21 closeout checklist via task list triggers, P18 closeout updates on the person.

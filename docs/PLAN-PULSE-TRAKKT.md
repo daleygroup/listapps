@@ -112,6 +112,7 @@
 - T3 due dates from contract dates, T4 to T6 stage rules, T7 all dates on the deal page, T8 vendors, T15 tags, T16 watchers, T19 pending report
 
 **Phase 2: needs Joseph's approval of a schema proposal**
+- Written up as proposal 013 (D-024), parts A to H, 2026-12-17. T9, T11 and T14 are covered without a schema change; T13, T21 and P18 need no new table and are built now.
 - P8 pipelines and stage history, P13 lead routing, P14 consent records, P15 departure export, P17 contact cap, P18 closeout fields
 - T9 TC forms, T11 required-document checklist, T13 commission templates, T14 earnest money, T20 goals and scorecards, T21 closeout checklist, T23 business rules
 
