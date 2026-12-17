@@ -340,7 +340,7 @@ export default async function DealPage({
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="space-y-6">
           <section className="rounded-card border border-border bg-surface">
             <div className="-mb-px flex gap-1 overflow-x-auto border-b border-border px-2 pt-2">
@@ -534,7 +534,7 @@ export default async function DealPage({
             </ul>
             <form
               action={addCommissionLine}
-              className="grid gap-2 sm:grid-cols-[8rem_1fr_6rem_7rem_auto]"
+              className="grid gap-2 sm:grid-cols-[8rem_minmax(0,1fr)_6rem_7rem_auto]"
             >
               <input type="hidden" name="transaction_id" value={deal.id} />
               <select

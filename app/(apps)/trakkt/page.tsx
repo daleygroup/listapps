@@ -155,7 +155,7 @@ export default async function TrakktPage({
           <li key={t.id}>
             <Link
               href={`/trakkt/${t.id}`}
-              className="grid gap-1 px-4 py-3 hover:bg-surface-muted sm:grid-cols-[1fr_10rem_9rem_8rem] sm:items-center"
+              className="grid gap-1 px-4 py-3 hover:bg-surface-muted sm:grid-cols-[minmax(0,1fr)_10rem_9rem_8rem] sm:items-center"
             >
               <div className="min-w-0">
                 <div className="truncate font-medium">
