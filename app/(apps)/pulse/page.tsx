@@ -20,6 +20,7 @@ const COLUMNS = [
   { key: "email", label: "Email" },
   { key: "stage", label: "Stage" },
   { key: "source", label: "Source" },
+  { key: "tags", label: "Tags" },
   {
     key: "touch",
     label: "Last touch",
@@ -35,6 +36,7 @@ type Row = {
   last_name: string | null;
   email: string | null;
   stage: string;
+  tags: string[];
   lead_source: { name: string } | null;
   contact_phones: { phone_e164: string; is_primary: boolean }[];
 };
@@ -44,6 +46,7 @@ export default async function PulsePage({ searchParams }: PageProps<"/pulse">) {
   const q = typeof sp.q === "string" ? sp.q.trim() : "";
   const stage = typeof sp.stage === "string" ? sp.stage : "";
   const archived = sp.show === "archived";
+  const tag = typeof sp.tag === "string" ? sp.tag.trim().slice(0, 80) : "";
   const { sort, cols, colsParam } = readListParams(sp, KEYS, "name");
   const shown = COLUMNS.filter((c) => cols.includes(c.key));
   const supabase = await requireSupabase();
@@ -78,7 +81,7 @@ export default async function PulsePage({ searchParams }: PageProps<"/pulse">) {
   let query = supabase
     .from("contacts")
     .select(
-      "id, first_name, last_name, email, stage, lead_source:lead_sources(name), contact_phones(phone_e164, is_primary)",
+      "id, first_name, last_name, email, stage, tags, lead_source:lead_sources(name), contact_phones(phone_e164, is_primary)",
     )
     .or(scope)
     .eq("status", archived ? "archived" : "active")
@@ -86,6 +89,7 @@ export default async function PulsePage({ searchParams }: PageProps<"/pulse">) {
     .order("first_name")
     .limit(500);
   if (stage) query = query.eq("stage", stage);
+  if (tag) query = query.contains("tags", [tag]);
   if (q) {
     const like = `%${q.replace(/[%_,()]/g, " ")}%`;
     query = query.or(
@@ -98,7 +102,19 @@ export default async function PulsePage({ searchParams }: PageProps<"/pulse">) {
       ].join(","),
     );
   }
-  const { data, error } = await query.returns<Row[]>();
+  const [{ data, error }, { data: tagged }] = await Promise.all([
+    query.returns<Row[]>(),
+    supabase
+      .from("contacts")
+      .select("tags")
+      .or(scope)
+      .not("tags", "eq", "{}")
+      .limit(5000)
+      .returns<{ tags: string[] }[]>(),
+  ]);
+  const tagOptions = [...new Set((tagged ?? []).flatMap((r) => r.tags))].sort(
+    (x, y) => x.localeCompare(y),
+  );
   const found = data ?? [];
 
   // Last touch: the newest logged activity per person (D-LIST, Brain canvas
@@ -134,7 +150,9 @@ export default async function PulsePage({ searchParams }: PageProps<"/pulse">) {
             ? stageLabel(c)
             : key === "source"
               ? (c.lead_source?.name ?? "")
-              : (lastTouch.get(c.id) ?? "");
+              : key === "tags"
+                ? c.tags.join(", ").toLowerCase()
+                : (lastTouch.get(c.id) ?? "");
   const rows = sort
     ? sortRows(found, (c) => value(c, sort.key), sort.dir)
     : found;
@@ -142,6 +160,7 @@ export default async function PulsePage({ searchParams }: PageProps<"/pulse">) {
     q,
     stage,
     show: archived ? "archived" : "",
+    tag,
     sort: sort?.key ?? "",
     dir: sort?.dir ?? "",
     cols: colsParam,
@@ -202,6 +221,8 @@ export default async function PulsePage({ searchParams }: PageProps<"/pulse">) {
         return stageLabel(c);
       case "source":
         return c.lead_source?.name ?? "";
+      case "tags":
+        return c.tags.join(", ");
       case "touch":
         return touchLink(c);
     }
@@ -255,6 +276,34 @@ export default async function PulsePage({ searchParams }: PageProps<"/pulse">) {
         </div>
       </div>
       <div className="flex flex-wrap items-center justify-end gap-2">
+        {tagOptions.length ? (
+          <form className="mr-auto flex items-center gap-1 text-sm">
+            {Object.entries({ ...base, tag: "" })
+              .filter(([, v]) => v)
+              .map(([k, v]) => (
+                <input key={k} type="hidden" name={k} value={v} />
+              ))}
+            <label htmlFor="person-tag" className="font-semibold text-ink-soft">
+              Tag
+            </label>
+            <select
+              id="person-tag"
+              name="tag"
+              defaultValue={tag}
+              className="h-tap max-w-48 rounded-control border border-border bg-surface px-2 text-base sm:text-sm"
+            >
+              <option value="">Any tag</option>
+              {tagOptions.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </select>
+            <button className="h-tap rounded-control border border-border-strong bg-surface px-3 font-semibold text-ink-soft hover:bg-surface-muted">
+              Show
+            </button>
+          </form>
+        ) : null}
         <PhoneSort
           tableFrom="lg"
           columns={COLUMNS}
@@ -297,6 +346,7 @@ export default async function PulsePage({ searchParams }: PageProps<"/pulse">) {
               <div className="mt-1 flex flex-wrap gap-x-3 text-sm text-ink-soft">
                 <span>{stageLabel(c)}</span>
                 {c.lead_source?.name ? <span>{c.lead_source.name}</span> : null}
+                {c.tags.length ? <span>{c.tags.join(", ")}</span> : null}
                 <span>Last touch: {touchLink(c)}</span>
               </div>
             </li>
@@ -335,7 +385,7 @@ export default async function PulsePage({ searchParams }: PageProps<"/pulse">) {
                 {shown.map((col) => (
                   <td
                     key={col.key}
-                    className={`px-3 py-2 ${col.key === "email" || col.key === "source" ? "max-w-56 truncate" : "whitespace-nowrap"}`}
+                    className={`px-3 py-2 ${col.key === "email" || col.key === "source" || col.key === "tags" ? "max-w-56 truncate" : "whitespace-nowrap"}`}
                   >
                     {cell(c, col.key)}
                   </td>

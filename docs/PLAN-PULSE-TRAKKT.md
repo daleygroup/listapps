@@ -1,4 +1,4 @@
-# Pulse (CRM) and Trakkt (Transactions): full feature plan
+﻿# Pulse (CRM) and Trakkt (Transactions): full feature plan
 
 **Written:** 2026-12-16, after Joseph supplied the ListApps export ("ListApps-Claude-Code-Export.md") and said: "Primary goal is CRM and Transaction Database. Each of these should include ALL features we mentioned."
 
@@ -23,7 +23,7 @@
 | P9 | Lead sources and lost reasons | Sisu import | Partly (lead sources only) |
 | P10 | Relationships between contacts (spouse, co-buyer, referred by) | Sisu import (40 rows) | Not built in UI |
 | P11 | Custom fields | Sisu import (145 fields) | Not built in UI |
-| P12 | Tags | FUB parity, closeout rules | Partly (column exists, no UI) |
+| P12 | Tags | FUB parity, closeout rules | Done (add and edit on the person; Tag filter and sortable Tags column on People) |
 | P13 | Lead routing rules (open house: hosting agent gets the lead; office can override) | Export 9.1, 10.4 | Not built |
 | P14 | Consent records on every captured lead: verbatim text, version, time, IP, source URL; separate unchecked SMS consent; opt-out suppression | Export 12.4 | Not built |
 | P15 | Departure export: the agent downloads every contact they own, standard format, no approval | Export 7.1 | Not built |
