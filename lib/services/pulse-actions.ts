@@ -2,7 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { requireSupabase } from "@/lib/auth/supabase-server";
+import { redirect } from "next/navigation";
 import { loggedAt } from "@/lib/logged-at";
+import { applyCustomValues } from "@/lib/custom-values";
 
 const LOG_KINDS = ["note", "call", "text", "email", "meeting", "showing"];
 
@@ -39,4 +41,28 @@ export async function addContactNote(formData: FormData) {
   });
   if (error) throw new Error(error.message);
   revalidatePath(`/pulse/${contactId}`);
+}
+
+// P11: the account's own fields on a person, stored in contacts.custom.
+export async function saveContactFields(form: FormData) {
+  const id = String(form.get("contact_id"));
+  const supabase = await requireSupabase();
+  const { data: contact, error: readErr } = await supabase
+    .from("contacts")
+    .select("custom")
+    .eq("id", id)
+    .single<{ custom: Record<string, unknown> | null }>();
+  if (readErr || !contact) throw new Error("Contact not found.");
+  const custom = applyCustomValues(
+    contact.custom ?? {},
+    form,
+    String(form.get("keys") ?? ""),
+  );
+  const { error } = await supabase
+    .from("contacts")
+    .update({ custom })
+    .eq("id", id);
+  if (error) throw new Error(error.message);
+  revalidatePath(`/pulse/${id}`);
+  redirect(`/pulse/${id}#fields`);
 }

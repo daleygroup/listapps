@@ -40,6 +40,7 @@ export const APPS: AppMeta[] = [
   {
     slug: "pulse",
     built: true,
+    customizeHref: "/pulse/settings",
     name: "Pulse",
     job: "Your CRM: contacts, pipeline, tasks and notes. Free with every account.",
     audience: "Free for everyone",

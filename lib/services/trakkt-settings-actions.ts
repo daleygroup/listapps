@@ -9,6 +9,7 @@ import {
   followDealDates,
 } from "@/lib/services/follow-deal-dates";
 import { FIELD_TYPES } from "@/lib/trakkt-fields";
+import { applyCustomValues } from "@/lib/custom-values";
 
 /**
  * Fields and forms builder (Sisu-style: every field and form is a customer
@@ -104,7 +105,8 @@ export async function createField(form: FormData) {
       field_type: type,
       options: optionsFrom(text(form, "options")),
       tooltip: text(form, "tooltip"),
-      applies_to: "transaction",
+      applies_to:
+        form.get("applies_to") === "contact" ? "contact" : "transaction",
     })
     .select("id")
     .single();
@@ -113,6 +115,7 @@ export async function createField(form: FormData) {
   const formId = text(form, "form_id");
   if (formId) await placeField(supabase, formId, { custom_field_id: data.id });
   revalidatePath("/trakkt/settings", "layout");
+  revalidatePath("/pulse", "layout");
 }
 
 export async function updateField(form: FormData) {
@@ -130,6 +133,7 @@ export async function updateField(form: FormData) {
     .eq("id", id);
   if (error) throw new Error(friendly(error.message));
   revalidatePath("/trakkt/settings", "layout");
+  revalidatePath("/pulse", "layout");
 }
 
 // ---------- Forms ----------
@@ -330,15 +334,11 @@ export async function saveDealForm(form: FormData) {
     .eq("id", dealId)
     .single<Record<string, unknown>>();
   if (readErr || !deal) throw new Error("Deal not found.");
-  const custom = { ...((deal.custom ?? {}) as Record<string, unknown>) };
-  for (const k of keys) {
-    const all = form.getAll(`cf:${k}`).map((v) => String(v).trim());
-    let v = all.filter(Boolean).join("; ");
-    if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v))
-      v = `${v.replace("T", " ")}:00`;
-    if (v === "") delete custom[k];
-    else custom[k] = v;
-  }
+  const custom = applyCustomValues(
+    (deal.custom ?? {}) as Record<string, unknown>,
+    form,
+    keys.join(","),
+  );
   const { error } = await supabase
     .from("transactions")
     .update({ custom })

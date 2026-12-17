@@ -25,11 +25,14 @@ import {
 } from "@/lib/services/crm-actions";
 import { setTaskStatus } from "@/lib/services/trakkt-actions";
 import { DueChip } from "@/components/apps/due-chip";
+import { PersonFields } from "@/components/apps/person-fields";
+import type { FieldDef } from "@/components/apps/field-control";
 import { Btn, CONTACT_STAGES, In, Pick } from "@/components/apps/ui";
 
 type Contact = {
   id: string;
   account_id: string;
+  custom: Record<string, string> | null;
   first_name: string | null;
   last_name: string | null;
   email: string | null;
@@ -89,12 +92,21 @@ export default async function ContactPage({
   const { data: c } = await supabase
     .from("contacts")
     .select(
-      "id, account_id, first_name, last_name, email, company, status, lead_source_id, stage, tags, address_line1, city, state, postal_code, birthday, owner_user_id, owner:users!contacts_owner_user_id_fkey(full_name, email), contact_shares(id, user:users!contact_shares_shared_with_user_id_fkey(id, full_name, email)), lead_source:lead_sources(name), contact_phones(phone_e164, label), transaction_contacts(role, transaction:transactions(id, side, status, address_line1, city, sale_price, list_price))",
+      "id, account_id, custom, first_name, last_name, email, company, status, lead_source_id, stage, tags, address_line1, city, state, postal_code, birthday, owner_user_id, owner:users!contacts_owner_user_id_fkey(full_name, email), contact_shares(id, user:users!contact_shares_shared_with_user_id_fkey(id, full_name, email)), lead_source:lead_sources(name), contact_phones(phone_e164, label), transaction_contacts(role, transaction:transactions(id, side, status, address_line1, city, sale_price, list_price))",
     )
     .eq("id", id)
     .maybeSingle<Contact>();
   if (!c) notFound();
-  const zone = await accountZone(supabase, c.account_id);
+  const [zone, { data: personFields }] = await Promise.all([
+    accountZone(supabase, c.account_id),
+    supabase
+      .from("custom_fields")
+      .select("field_key, label, field_type, tooltip, options")
+      .eq("account_id", c.account_id)
+      .eq("applies_to", "contact")
+      .order("label")
+      .returns<FieldDef[]>(),
+  ]);
   const deals = c.transaction_contacts
     .map((x) => x.transaction)
     .filter((t): t is NonNullable<typeof t> => !!t);
@@ -425,6 +437,13 @@ export default async function ContactPage({
               ))}
           </ul>
         </section>
+
+        <PersonFields
+          contactId={c.id}
+          fields={personFields ?? []}
+          custom={c.custom ?? {}}
+          editing={sp.edit === "fields"}
+        />
 
         <section className="rounded-card border border-border bg-surface p-4">
           <h2 className="mb-3 font-semibold">Relationships</h2>
