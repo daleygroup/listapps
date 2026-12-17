@@ -72,6 +72,7 @@ type Row = {
   forecast_close_date: string | null;
   closed_date: string | null;
   stage: { id: string; name: string; sort_order: number } | null;
+  transaction_tag_links: { tag_id: string }[];
   transaction_contacts: {
     role: string;
     is_primary: boolean;
@@ -90,6 +91,8 @@ export default async function TrakktPage({
   const board = sp.layout === "board";
   const side =
     sp.side === "buyer" || sp.side === "seller" ? String(sp.side) : "";
+  const tag =
+    typeof sp.tag === "string" && /^[0-9a-f-]{36}$/i.test(sp.tag) ? sp.tag : "";
   // The phone "Sort by" form sends sortpick=key.dir; the column chooser
   // sends col=... once per ticked box plus cols=client.
   const [pickKey, pickDir] =
@@ -115,6 +118,7 @@ export default async function TrakktPage({
       ...(q ? { q } : {}),
       ...(board ? { layout: "board" } : {}),
       ...(side ? { side } : {}),
+      ...(tag ? { tag } : {}),
       ...(sortParam ? { sort: sort.key, dir: sort.dir } : {}),
       ...(colsParam ? { cols: colsParam } : {}),
       ...extra,
@@ -128,7 +132,7 @@ export default async function TrakktPage({
   let query = supabase
     .from("transactions")
     .select(
-      "id, side, status, address_line1, city, sale_price, list_price, forecast_close_date, closed_date, stage:pipeline_stages(id, name, sort_order), transaction_contacts(role, is_primary, contact:contacts(first_name, last_name))",
+      "id, side, status, address_line1, city, sale_price, list_price, forecast_close_date, closed_date, stage:pipeline_stages(id, name, sort_order), transaction_tag_links(tag_id), transaction_contacts(role, is_primary, contact:contacts(first_name, last_name))",
     )
     .in("account_id", accountIds)
     .order("forecast_close_date", {
@@ -137,7 +141,16 @@ export default async function TrakktPage({
     })
     .limit(1000);
   if (view.statuses.length) query = query.in("status", view.statuses);
-  const { data, error } = await query.returns<Row[]>();
+  const [{ data, error }, { data: tagRows }] = await Promise.all([
+    query.returns<Row[]>(),
+    supabase
+      .from("transaction_tags")
+      .select("id, name")
+      .in("account_id", accountIds)
+      .order("name")
+      .returns<{ id: string; name: string }[]>(),
+  ]);
+  const tags = tagRows ?? [];
 
   const filtered = (data ?? [])
     .map((t) => {
@@ -147,6 +160,9 @@ export default async function TrakktPage({
       return { ...t, clientName: fullName(client) };
     })
     .filter((t) => !side || t.side === side)
+    .filter(
+      (t) => !tag || t.transaction_tag_links.some((l) => l.tag_id === tag),
+    )
     .filter(
       (t) =>
         !q ||
@@ -194,6 +210,8 @@ export default async function TrakktPage({
           <form className="flex-1 sm:w-72">
             <input type="hidden" name="view" value={viewKey} />
             {board ? <input type="hidden" name="layout" value="board" /> : null}
+            {side ? <input type="hidden" name="side" value={side} /> : null}
+            {tag ? <input type="hidden" name="tag" value={tag} /> : null}
             <input
               name="q"
               defaultValue={q}
@@ -263,6 +281,41 @@ export default async function TrakktPage({
               {label}
             </Link>
           ))}
+          {tags.length ? (
+            <form className="flex items-center gap-1">
+              <input type="hidden" name="view" value={viewKey} />
+              {q ? <input type="hidden" name="q" value={q} /> : null}
+              {side ? <input type="hidden" name="side" value={side} /> : null}
+              {sortParam ? (
+                <>
+                  <input type="hidden" name="sort" value={sort.key} />
+                  <input type="hidden" name="dir" value={sort.dir} />
+                </>
+              ) : null}
+              {colsParam ? (
+                <input type="hidden" name="cols" value={colsParam} />
+              ) : null}
+              <label htmlFor="deal-tag" className="font-semibold text-ink-soft">
+                Tag
+              </label>
+              <select
+                id="deal-tag"
+                name="tag"
+                defaultValue={tag}
+                className="h-tap max-w-48 rounded-control border border-border bg-surface px-2 text-base sm:text-sm"
+              >
+                <option value="">Any tag</option>
+                {tags.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name}
+                  </option>
+                ))}
+              </select>
+              <button className="h-tap rounded-control border border-border-strong bg-surface px-3 font-semibold text-ink-soft hover:bg-surface-muted">
+                Show
+              </button>
+            </form>
+          ) : null}
           <details className="relative ml-auto">
             <summary className="cursor-pointer list-none rounded-control border border-border-strong bg-surface px-3 py-1 font-semibold text-ink-soft hover:bg-surface-muted">
               Columns
@@ -271,6 +324,7 @@ export default async function TrakktPage({
               <input type="hidden" name="view" value={viewKey} />
               {q ? <input type="hidden" name="q" value={q} /> : null}
               {side ? <input type="hidden" name="side" value={side} /> : null}
+              {tag ? <input type="hidden" name="tag" value={tag} /> : null}
               {sortParam ? (
                 <>
                   <input type="hidden" name="sort" value={sort.key} />
@@ -327,6 +381,7 @@ export default async function TrakktPage({
             view: viewKey,
             ...(q ? { q } : {}),
             ...(side ? { side } : {}),
+            ...(tag ? { tag } : {}),
             ...(colsParam ? { cols: colsParam } : {}),
           }}
         />
