@@ -83,6 +83,6 @@
 ## Decisions needed from Joseph
 - **D-019 Build order:** Pulse and Trakkt first, to the full list above, ahead of Openly and ListVault (the export's Section 13 lists this conflict).
 - **T17:** Should sending a single email from a deal live in Trakkt, or wait for Reach?
-- **Phase 3 first integration:** Follow Up Boss or Google Contacts?
+- **Phase 3 first integration:** Follow Up Boss (Joseph, 2026-12-16).
 - **D-007:** what happens to org-generated leads when an agent leaves (needed for P16).
 - **Repo visibility:** the export says the GitHub repo is private; it is public today. The export file was not committed for that reason.

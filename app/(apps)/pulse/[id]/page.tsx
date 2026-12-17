@@ -14,6 +14,8 @@ import {
 } from "@/lib/format";
 import { addContactNote } from "@/lib/services/pulse-actions";
 import {
+  addRelationship,
+  removeRelationship,
   setContactStatus,
   shareContact,
   unshareContact,
@@ -32,6 +34,11 @@ type Contact = {
   lead_source_id: string | null;
   stage: string;
   tags: string[];
+  address_line1: string | null;
+  city: string | null;
+  state: string | null;
+  postal_code: string | null;
+  birthday: string | null;
   owner_user_id: string;
   owner: { full_name: string | null; email: string } | null;
   contact_shares: {
@@ -63,7 +70,7 @@ export default async function ContactPage({
   const { data: c } = await supabase
     .from("contacts")
     .select(
-      "id, first_name, last_name, email, company, status, lead_source_id, stage, tags, owner_user_id, owner:users!contacts_owner_user_id_fkey(full_name, email), contact_shares(id, user:users!contact_shares_shared_with_user_id_fkey(id, full_name, email)), lead_source:lead_sources(name), contact_phones(phone_e164, label), transaction_contacts(role, transaction:transactions(id, side, status, address_line1, city, sale_price, list_price))",
+      "id, first_name, last_name, email, company, status, lead_source_id, stage, tags, address_line1, city, state, postal_code, birthday, owner_user_id, owner:users!contacts_owner_user_id_fkey(full_name, email), contact_shares(id, user:users!contact_shares_shared_with_user_id_fkey(id, full_name, email)), lead_source:lead_sources(name), contact_phones(phone_e164, label), transaction_contacts(role, transaction:transactions(id, side, status, address_line1, city, sale_price, list_price))",
     )
     .eq("id", id)
     .maybeSingle<Contact>();
@@ -79,13 +86,59 @@ export default async function ContactPage({
     (m) => m.id !== c.owner_user_id && !sharedIds.has(m.id),
   );
 
+  type Rel = {
+    id: string;
+    relationship: string;
+    contact_id: string;
+    a: {
+      id: string;
+      first_name: string | null;
+      last_name: string | null;
+    } | null;
+    b: {
+      id: string;
+      first_name: string | null;
+      last_name: string | null;
+    } | null;
+  };
+  const [{ data: rels }, { data: others }] = await Promise.all([
+    supabase
+      .from("contact_relationships")
+      .select(
+        "id, relationship, contact_id, a:contacts!contact_relationships_contact_id_fkey(id, first_name, last_name), b:contacts!contact_relationships_related_contact_id_fkey(id, first_name, last_name)",
+      )
+      .or(`contact_id.eq.${id},related_contact_id.eq.${id}`)
+      .returns<Rel[]>(),
+    supabase
+      .from("contacts")
+      .select("id, first_name, last_name")
+      .neq("id", id)
+      .eq("status", "active")
+      .order("last_name", { nullsFirst: false })
+      .limit(1000),
+  ]);
+  const related = (rels ?? []).map((r) => ({
+    id: r.id,
+    relationship: r.relationship,
+    other: r.contact_id === id ? r.b : r.a,
+  }));
+
   const [{ data: notes }, { data: tasks }, { data: sources }] =
     await Promise.all([
       supabase
         .from("activities")
-        .select("id, kind, body, occurred_at")
+        .select("id, kind, body, occurred_at, user:users(full_name, email)")
         .eq("contact_id", id)
-        .order("occurred_at", { ascending: false }),
+        .order("occurred_at", { ascending: false })
+        .returns<
+          {
+            id: string;
+            kind: string;
+            body: string | null;
+            occurred_at: string;
+            user: { full_name: string | null; email: string } | null;
+          }[]
+        >(),
       supabase
         .from("tasks")
         .select(
@@ -135,6 +188,18 @@ export default async function ContactPage({
           {c.lead_source ? ` · ${c.lead_source.name}` : ""}
           {` · Owner: ${c.owner_user_id === meId ? "You" : c.owner?.full_name || c.owner?.email || "Unknown"}`}
         </p>
+        {c.tags.length > 0 ? (
+          <div className="mt-2 flex flex-wrap gap-1">
+            {c.tags.map((t) => (
+              <span
+                key={t}
+                className="rounded-full bg-surface-muted px-2.5 py-0.5 text-xs"
+              >
+                {t}
+              </span>
+            ))}
+          </div>
+        ) : null}
         <div className="mt-3 flex flex-wrap gap-2">
           {c.contact_phones.map((p) => (
             <a
@@ -234,6 +299,26 @@ export default async function ContactPage({
                   label: s.name,
                 }))}
               />
+              <In
+                label="Street address"
+                name="address_line1"
+                defaultValue={c.address_line1}
+              />
+              <In label="City" name="city" defaultValue={c.city} />
+              <In label="State" name="state" defaultValue={c.state} />
+              <In label="ZIP" name="postal_code" defaultValue={c.postal_code} />
+              <In
+                label="Birthday"
+                name="birthday"
+                type="date"
+                defaultValue={c.birthday}
+              />
+              <In
+                label="Tags (comma separated)"
+                name="tags"
+                defaultValue={c.tags.join(", ")}
+                placeholder="e.g. Closed 2025, Buyer 2025"
+              />
             </div>
             <Btn>Save changes</Btn>
           </form>
@@ -314,6 +399,63 @@ export default async function ContactPage({
         </section>
 
         <section className="rounded-card border border-border bg-surface p-4">
+          <h2 className="mb-3 font-semibold">Relationships</h2>
+          <form action={addRelationship} className="mb-3 flex flex-wrap gap-2">
+            <input type="hidden" name="contact_id" value={c.id} />
+            <select
+              name="related_contact_id"
+              defaultValue=""
+              className="min-w-0 flex-1 rounded-control border border-border bg-surface-muted px-3 py-2 text-sm"
+            >
+              <option value="" disabled>
+                Pick a contact
+              </option>
+              {(others ?? []).map((o) => (
+                <option key={o.id} value={o.id}>
+                  {fullName(o) || "Unnamed"}
+                </option>
+              ))}
+            </select>
+            <input
+              name="relationship"
+              placeholder="Spouse, co-buyer, referred by"
+              className="w-44 rounded-control border border-border bg-surface-muted px-3 py-2 text-sm"
+            />
+            <Btn>Add</Btn>
+          </form>
+          {related.length === 0 ? (
+            <p className="text-sm text-ink-muted">No relationships yet.</p>
+          ) : null}
+          <ul className="space-y-2">
+            {related.map((r) => (
+              <li
+                key={r.id}
+                className="flex items-center justify-between gap-3 text-sm"
+              >
+                {r.other ? (
+                  <Link
+                    href={`/pulse/${r.other.id}`}
+                    className="hover:underline"
+                  >
+                    {fullName(r.other) || "Unnamed"}
+                    <span className="text-ink-muted"> · {r.relationship}</span>
+                  </Link>
+                ) : (
+                  <span className="text-ink-muted">
+                    Private contact · {r.relationship}
+                  </span>
+                )}
+                <form action={removeRelationship}>
+                  <input type="hidden" name="id" value={r.id} />
+                  <input type="hidden" name="contact_id" value={c.id} />
+                  <Btn kind="ghost">Remove</Btn>
+                </form>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="rounded-card border border-border bg-surface p-4">
           <h2 className="mb-1 font-semibold">Shared with</h2>
           <p className="mb-3 text-xs text-ink-muted">
             Only the owner, the people above them, and anyone listed here can
@@ -360,18 +502,32 @@ export default async function ContactPage({
         </section>
 
         <section className="rounded-card border border-border bg-surface p-4">
-          <h2 className="mb-3 font-semibold">Notes and activity</h2>
+          <h2 className="mb-3 font-semibold">Activity</h2>
           <form action={addContactNote} className="mb-4 space-y-2">
             <input type="hidden" name="contact_id" value={c.id} />
             <textarea
               name="body"
               rows={3}
-              placeholder="Add a note"
+              placeholder="What happened? e.g. Called, left voicemail about Saturday showing"
               className="w-full rounded-control border border-border bg-surface-muted p-3 text-sm outline-none focus:border-primary"
             />
-            <button className="rounded-control bg-primary px-4 py-2 text-sm font-medium text-primary-ink hover:opacity-90">
-              Save note
-            </button>
+            <div className="flex flex-wrap gap-2">
+              <select
+                name="kind"
+                defaultValue="note"
+                className="rounded-control border border-border bg-surface-muted px-3 py-2 text-sm"
+              >
+                <option value="note">Note</option>
+                <option value="call">Call</option>
+                <option value="text">Text</option>
+                <option value="email">Email</option>
+                <option value="meeting">Meeting</option>
+                <option value="showing">Showing</option>
+              </select>
+              <button className="rounded-control bg-primary px-4 py-2 text-sm font-medium text-primary-ink hover:opacity-90">
+                Log it
+              </button>
+            </div>
           </form>
           <ul className="space-y-3">
             {(notes ?? []).map((n) => (
@@ -380,7 +536,8 @@ export default async function ContactPage({
                 className="rounded-control bg-surface-muted p-3 text-sm"
               >
                 <div className="mb-1 text-xs capitalize text-ink-muted">
-                  {n.kind} · {shortDate(n.occurred_at)}
+                  {n.kind.replace("_", " ")} · {shortDate(n.occurred_at)}
+                  {n.user ? ` · ${n.user.full_name || n.user.email}` : ""}
                 </div>
                 <div className="whitespace-pre-wrap">{n.body}</div>
               </li>

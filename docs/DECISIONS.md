@@ -186,3 +186,4 @@ Format: ID, status, date, the question in plain language, options, recommendatio
 ## D-019 Pulse and Trakkt first, with every feature mentioned
 - **Status:** APPROVED by Joseph, 2026-12-16 (typed in a Claude Code desktop session with the ListApps export attached): "Primary goal is CRM and Transaction Database - each of these should include ALL features we mentioned."
 - **Effect:** Pulse and Trakkt are built to the full checklist in `docs/PLAN-PULSE-TRAKKT.md` before Openly, ListVault and Curb. This settles the build-order conflict in the export's Section 13.
+- **First integration (Phase 3):** Follow Up Boss, chosen by Joseph 2026-12-16 ("Follow Up Boss"). Google Contacts comes after.

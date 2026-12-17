@@ -103,6 +103,15 @@ export async function updateContact(form: FormData) {
       company: text(form, "company"),
       stage: text(form, "stage") ?? "lead",
       lead_source_id: text(form, "lead_source_id"),
+      address_line1: text(form, "address_line1"),
+      city: text(form, "city"),
+      state: text(form, "state"),
+      postal_code: text(form, "postal_code"),
+      birthday: text(form, "birthday"),
+      tags: (text(form, "tags") ?? "")
+        .split(",")
+        .map((t) => t.trim())
+        .filter(Boolean),
     })
     .eq("id", id)
     .select("account_id")
@@ -591,5 +600,43 @@ export async function unshareContact(form: FormData) {
     throw new Error(
       "Only the contact's owner, or an owner or admin above them, can stop sharing it.",
     );
+  revalidatePath(`/pulse/${contactId}`);
+}
+
+// ---------- Contact relationships (P10) ----------
+
+export async function addRelationship(form: FormData) {
+  const contactId = String(form.get("contact_id"));
+  const relatedId = text(form, "related_contact_id");
+  const relationship = text(form, "relationship") ?? "Related";
+  if (!relatedId || relatedId === contactId) return;
+  const supabase = await requireSupabase();
+  const { data: c } = await supabase
+    .from("contacts")
+    .select("account_id")
+    .eq("id", contactId)
+    .single();
+  if (!c) throw new Error("Contact not found.");
+  const { error } = await supabase.from("contact_relationships").insert({
+    account_id: c.account_id,
+    account_path: "",
+    contact_id: contactId,
+    related_contact_id: relatedId,
+    relationship,
+  });
+  if (error) throw new Error(error.message);
+  revalidatePath(`/pulse/${contactId}`);
+  revalidatePath(`/pulse/${relatedId}`);
+}
+
+export async function removeRelationship(form: FormData) {
+  const id = String(form.get("id"));
+  const contactId = String(form.get("contact_id"));
+  const supabase = await requireSupabase();
+  const { error } = await supabase
+    .from("contact_relationships")
+    .delete()
+    .eq("id", id);
+  if (error) throw new Error(error.message);
   revalidatePath(`/pulse/${contactId}`);
 }

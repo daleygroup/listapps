@@ -24,12 +24,38 @@ export default async function PulsePage({ searchParams }: PageProps<"/pulse">) {
   const supabase = await requireSupabase();
   const accountIds = await myAccountIds(supabase);
 
+  const { data: auth } = await supabase.auth.getUser();
+  const me = auth.user?.id ?? "";
+  // D-018: my accounts, plus anything I own or that is shared with me.
+  const { data: shared } = await supabase
+    .from("contact_shares")
+    .select("contact_id")
+    .eq("shared_with_user_id", me);
+  const scope = [
+    `account_id.in.(${accountIds.join(",")})`,
+    `owner_user_id.eq.${me}`,
+    ...(shared?.length
+      ? [`id.in.(${shared.map((x) => x.contact_id).join(",")})`]
+      : []),
+  ].join(",");
+  // Phone search: match on digits against stored phones.
+  const digits = q.replace(/\D/g, "");
+  let phoneIds: string[] = [];
+  if (digits.length >= 4) {
+    const { data: phones } = await supabase
+      .from("contact_phones")
+      .select("contact_id")
+      .like("phone_e164", `%${digits}%`)
+      .limit(200);
+    phoneIds = (phones ?? []).map((x) => x.contact_id);
+  }
+
   let query = supabase
     .from("contacts")
     .select(
       "id, first_name, last_name, email, stage, lead_source:lead_sources(name), contact_phones(phone_e164, is_primary)",
     )
-    .in("account_id", accountIds)
+    .or(scope)
     .eq("status", archived ? "archived" : "active")
     .order("last_name", { nullsFirst: false })
     .order("first_name")
@@ -38,7 +64,13 @@ export default async function PulsePage({ searchParams }: PageProps<"/pulse">) {
   if (q) {
     const like = `%${q.replace(/[%_,()]/g, " ")}%`;
     query = query.or(
-      `first_name.ilike.${like},last_name.ilike.${like},email.ilike.${like}`,
+      [
+        `first_name.ilike.${like}`,
+        `last_name.ilike.${like}`,
+        `email.ilike.${like}`,
+        `company.ilike.${like}`,
+        ...(phoneIds.length ? [`id.in.(${phoneIds.join(",")})`] : []),
+      ].join(","),
     );
   }
   const { data, error } = await query.returns<Row[]>();
@@ -56,7 +88,7 @@ export default async function PulsePage({ searchParams }: PageProps<"/pulse">) {
             <input
               name="q"
               defaultValue={q}
-              placeholder="Search name or email"
+              placeholder="Search name, phone, email"
               className="w-full rounded-control border border-border bg-surface px-3 py-2 text-sm outline-none focus:border-primary"
             />
           </form>
