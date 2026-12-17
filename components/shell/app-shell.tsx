@@ -4,6 +4,7 @@ import type { ShellView } from "@/lib/services/app-shell";
 import { AppSwitcher } from "./app-switcher";
 import { Logo } from "@/components/brand/logo";
 import { StaffMenu } from "./staff-menu";
+import { CurrentAppChip } from "./current-app-chip";
 
 export function AppShell({
   header,
@@ -35,19 +36,25 @@ export function ShellHeader({
   isStaff?: boolean;
 }) {
   return (
-    <header className="flex h-14 items-center justify-between gap-3 bg-nav px-gutter text-nav-ink">
-      <div className="min-w-0">
-        <Link href="/trakkt" className="block leading-tight">
-          <Logo className="!text-base" />
+    <header className="flex h-header items-center justify-between gap-3 border-b border-border bg-surface px-gutter text-ink lg:px-8">
+      <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+        <Link href="/pulse" aria-label="ListApps home" className="shrink-0">
+          <Logo className="!text-lg max-sm:[&>span:last-child]:hidden" />
         </Link>
+        <span aria-hidden className="h-6 w-px shrink-0 bg-border" />
+        <Suspense fallback={null}>
+          <CurrentAppChip />
+        </Suspense>
         {view.accountName ? (
-          <p className="truncate text-xs text-nav-ink/70">{view.accountName}</p>
+          <span className="hidden truncate rounded-pill border border-border bg-surface-muted px-2.5 py-0.5 text-xs font-semibold text-ink-soft md:inline">
+            {view.accountName}
+          </span>
         ) : null}
       </div>
       <form
         action="/search"
         role="search"
-        className="hidden max-w-xl flex-1 md:block"
+        className="hidden max-w-md flex-1 lg:block"
       >
         <label className="sr-only" htmlFor="global-search">
           Search everything
@@ -57,19 +64,19 @@ export function ShellHeader({
           name="q"
           type="search"
           placeholder="Search people, deals, tasks, documents..."
-          className="h-9 w-full rounded-control border border-transparent bg-nav-active px-3 text-sm text-nav-ink placeholder:text-nav-ink/60 outline-none focus:border-link focus:bg-[#212a31]"
+          className="h-10 w-full rounded-control border border-border-strong bg-surface-muted px-3 text-sm text-ink placeholder:text-ink-muted outline-none focus:border-brand-600 focus:bg-surface"
         />
       </form>
-      <div className="flex items-center gap-2">
+      <div className="flex shrink-0 items-center gap-1">
         <Link
           href="/search"
           aria-label="Search"
-          className="flex h-9 w-9 items-center justify-center rounded-control bg-nav-active text-nav-ink md:hidden"
+          className="flex h-11 w-11 items-center justify-center rounded-control text-ink-soft hover:bg-surface-muted lg:hidden"
         >
           <svg
             aria-hidden
             viewBox="0 0 24 24"
-            className="h-4 w-4"
+            className="h-5 w-5"
             fill="none"
             stroke="currentColor"
             strokeWidth="2"
@@ -81,14 +88,14 @@ export function ShellHeader({
         </Link>
         {isStaff ? <StaffMenu /> : null}
         <Suspense fallback={null}>
-          <AppSwitcher apps={view.apps} />
+          <AppSwitcher />
         </Suspense>
         <Link
           href="/settings"
           aria-label={
             view.userName ? `Settings for ${view.userName}` : "Settings"
           }
-          className="flex h-9 w-9 items-center justify-center rounded-pill bg-nav-active text-sm font-semibold text-nav-ink"
+          className="ml-1 flex h-9 w-9 items-center justify-center rounded-pill bg-brand-600 text-sm font-semibold text-primary-ink"
         >
           {initials(view.userName)}
         </Link>

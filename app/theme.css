@@ -111,6 +111,15 @@
   --la-app-border: var(--la-app-atlas-border);
 }
 
+/* Main buttons use the current app's ink (UX-4 plan, approved by Joseph
+   2026-12-16): brand blue on platform pages, each app's own color inside it.
+   Redeclared on [data-app] so the var() resolves to that app's kit. */
+:root,
+[data-app] {
+  --la-color-primary: var(--la-app-ink);
+  --la-color-primary-hover: color-mix(in srgb, var(--la-app-ink) 82%, black);
+}
+
 :focus-visible {
   outline: 3px solid var(--la-color-focus);
   outline-offset: 2px;

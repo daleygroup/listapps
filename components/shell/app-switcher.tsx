@@ -3,68 +3,74 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef } from "react";
-import type { ShellApp } from "@/lib/services/app-shell";
+import { APPS } from "@/lib/apps/registry";
+import { AppIcon } from "@/components/apps/app-icon";
 
 /**
- * Mobile-first app switcher. A native <details> panel, so it opens without
- * JavaScript and works with one thumb; JS only closes it after navigation and
- * marks the current app.
+ * App launcher (5.1). A native <details> panel, so it opens without
+ * JavaScript. Three columns of app tiles in each app's colors; apps not built
+ * yet are dimmed with no link. Which apps count as open moves to the database
+ * once D-023 is approved.
  */
-export function AppSwitcher({ apps }: { apps: ShellApp[] }) {
+export function AppSwitcher() {
   const pathname = usePathname();
   const ref = useRef<HTMLDetailsElement>(null);
-  const current = apps.find(
+  const current = APPS.find(
     (a) => pathname === a.href || pathname.startsWith(`${a.href}/`),
   );
+  const close = () => ref.current?.removeAttribute("open");
 
   return (
-    <details ref={ref} className="group relative">
+    <details ref={ref} className="group relative" data-app={current?.slug}>
       <summary
-        className="flex h-9 cursor-pointer list-none items-center gap-2 rounded-control bg-nav-active px-3 text-sm font-medium text-nav-ink [&::-webkit-details-marker]:hidden"
-        aria-label="Switch app"
+        className="flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-control text-ink-soft hover:bg-surface-muted group-open:bg-app-tint group-open:text-app-ink [&::-webkit-details-marker]:hidden"
+        aria-label="Apps"
       >
-        <span aria-hidden className="grid grid-cols-2 gap-0.5">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <span
-              key={i}
-              className="block h-1.5 w-1.5 rounded-pill bg-nav-ink/70"
-            />
+        <span aria-hidden className="grid grid-cols-3 gap-[3px]">
+          {Array.from({ length: 9 }).map((_, i) => (
+            <span key={i} className="block h-1 w-1 rounded-pill bg-current" />
           ))}
         </span>
-        <span>{current?.name ?? "Apps"}</span>
       </summary>
 
       <nav
         aria-label="Applications"
-        className="text-ink fixed inset-x-0 top-14 z-20 border-b border-border bg-surface p-gutter shadow-lg sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-72 sm:rounded-card sm:border"
+        className="fixed inset-x-0 top-header z-40 max-h-[calc(100vh-var(--la-header-height))] overflow-y-auto border-b border-border bg-surface p-3 text-ink shadow-popover sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[340px] sm:rounded-card sm:border"
       >
-        {apps.length === 0 ? (
-          <p className="text-sm text-ink-muted">
-            No apps are turned on for your account yet.
-          </p>
-        ) : (
-          <ul className="grid grid-cols-2 gap-2">
-            {apps.map((app) => {
-              const active = app.slug === current?.slug;
-              return (
-                <li key={app.slug}>
+        <ul className="grid grid-cols-3 gap-1">
+          {APPS.map((app) => {
+            const active = app.slug === current?.slug;
+            const tile = (
+              <>
+                <AppIcon slug={app.slug} size={40} />
+                <span className="text-xs font-semibold">{app.name}</span>
+                {app.built ? null : (
+                  <span className="text-[11px] font-medium text-ink-muted">
+                    Coming soon
+                  </span>
+                )}
+              </>
+            );
+            return (
+              <li key={app.slug} data-app={app.slug}>
+                {app.built ? (
                   <Link
                     href={app.href}
-                    onClick={() => ref.current?.removeAttribute("open")}
+                    onClick={close}
                     aria-current={active ? "page" : undefined}
-                    className={`flex min-h-tap items-center justify-center rounded-control border px-3 text-sm font-medium ${
-                      active
-                        ? "border-primary bg-primary text-primary-ink"
-                        : "border-border bg-surface-muted text-ink"
-                    }`}
+                    className={`flex min-h-24 flex-col items-center justify-center gap-1.5 rounded-control p-2 text-center hover:bg-app-hover ${active ? "bg-app-tint" : ""}`}
                   >
-                    {app.name}
+                    {tile}
                   </Link>
-                </li>
-              );
-            })}
-          </ul>
-        )}
+                ) : (
+                  <div className="flex min-h-24 flex-col items-center justify-center gap-1 rounded-control p-2 text-center opacity-70">
+                    {tile}
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
       </nav>
     </details>
   );

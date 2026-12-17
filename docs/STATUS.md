@@ -110,7 +110,7 @@ Source: AI Brain "ListApps Design Handoff v3" (in repo at `docs/design/`, Joseph
 - UX-11 board: partly done earlier (stages from the database, count and total); card fields and task progress (UX-22) next.
 - UX-2 app registry (`lib/apps/registry.ts`, Libraries renamed Collections per D-UX-31) and `<AppIcon>`: DONE, with tests for tokens and icon files.
 - UX-3 proposal 004 (D-023) application statuses: WRITTEN, PENDING.
-- UX-4 header and switcher: plan shown to Joseph 2026-12-16, waiting.
+- UX-4 header and switcher: plan approved by Joseph 2026-12-16 (voice: "the plan is fine", after asking for the white top bar with ListApps). DONE: white header, logo, current app chip, team name, 3 by 3 launcher with colored tiles (unbuilt apps dimmed), main buttons in each app's color. Logo links to /pulse until /home exists (UX-6).
 - UX-5 tinted app menu bars (`<AppFrame>`, `<AppMenuBar>`), CrmNav removed, Customize link for owners, admins and staff: DONE. Pulse shows Contacts only and Trakkt shows Dashboard, Deals, Tasks until more pages exist.
 - UX-7 `<AppUnavailable>` replaces the Curb, ListVault and Openly placeholders: DONE. The "not on your account" guard waits on D-023 (no app subscriptions exist yet).
 - Waiting on Joseph: confirm the D-UX decisions (DECISIONS.md), and see the plan before UX-4, UX-10, UX-13, UX-17, UX-18.

@@ -2,12 +2,12 @@
 export function Logo({ className = "" }: { className?: string }) {
   return (
     <span
-      className={`inline-flex items-center gap-2 text-xl font-bold tracking-tight ${className}`}
+      className={`inline-flex items-center gap-2 text-xl font-extrabold tracking-tight ${className}`}
     >
       <svg
         aria-hidden="true"
         viewBox="0 0 24 24"
-        className="h-7 w-7 text-primary"
+        className="h-7 w-7 text-brand-600"
         fill="none"
         stroke="currentColor"
         strokeWidth="2"
@@ -19,7 +19,7 @@ export function Logo({ className = "" }: { className?: string }) {
         <path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65" />
       </svg>
       <span>
-        List<span className="text-primary">Apps</span>
+        List<span className="text-brand-600">Apps</span>
       </span>
     </span>
   );

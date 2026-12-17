@@ -13,7 +13,7 @@ const ITEMS = [
 export function StaffMenu() {
   return (
     <details className="relative">
-      <summary className="flex h-9 cursor-pointer list-none items-center rounded-control bg-nav-active px-3 text-sm font-semibold text-nav-ink">
+      <summary className="flex h-9 cursor-pointer list-none items-center rounded-control border border-border-strong px-3 text-sm font-semibold text-ink-soft hover:bg-surface-muted">
         Staff
       </summary>
       <nav className="absolute right-0 z-20 mt-2 flex w-56 text-ink flex-col rounded-card border border-border bg-surface p-1 shadow-lg">
