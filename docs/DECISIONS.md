@@ -192,3 +192,8 @@ Format: ID, status, date, the question in plain language, options, recommendatio
 - **Status:** PENDING. Proposal: `docs/proposals/005-setup-flows-down.md`. Asked for by Joseph 2026-12-16 ("Write it up") after the fields and forms builder shipped.
 - **What it does:** fields, forms, stages, lead sources, lost reasons, tags, document types and folders, task lists, task templates and email templates made at a brokerage become visible, read-only, to every team and agent under it. Customer data is unchanged. Other brokerages still see nothing.
 - **Open questions:** commission split plans (recommend not yet), vendors (recommend yes), letting a team hide a brokerage item (recommend not now).
+
+## D-021 Vendor companies (offices) with their people, added to a deal in one step
+- **Status:** PENDING. Proposal: `docs/proposals/006-vendor-companies-and-people.md`. From Joseph's voice instructions 2026-12-16 ("maybe you have a company database and then you have the people who work at those companies... if we say it's closing with Reli Pelham, it automatically applies the closing attorney, the closing coordinator, and the pre closer").
+- **What it does:** a company is one office (address, office phone, fax); people belong to it with their own title, email, direct line and mobile; marked people join a deal automatically when the office is added.
+- **Open questions:** auto-add straight away or pre-ticked (recommend pre-ticked); starting role suggestions; whether I propose groupings of the 48 imported vendors for Joseph to confirm (recommend yes).
