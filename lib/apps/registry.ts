@@ -50,6 +50,7 @@ export const APPS: AppMeta[] = [
       { label: "Contacts", href: "/pulse" },
       { label: "Pipeline", href: "/pulse/pipeline" },
       { label: "Tasks", href: "/pulse/tasks" },
+      { label: "Calendar", href: "/pulse/calendar" },
       { label: "Smart lists", href: "/pulse/lists" },
       { label: "Imports", href: "/pulse/imports" },
     ],
@@ -195,6 +196,7 @@ export const appBySlug = (slug: AppSlug) => APPS.find((a) => a.slug === slug)!;
 /** Routes that exist today. A menu item is shown only when its href is here. */
 export const BUILT_ROUTES = new Set<string>([
   "/pulse",
+  "/pulse/calendar",
   "/trakkt",
   "/trakkt/dashboard",
   "/trakkt/tasks",

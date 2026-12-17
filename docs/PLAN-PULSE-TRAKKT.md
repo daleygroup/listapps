@@ -29,7 +29,7 @@
 | P15 | Departure export: the agent downloads every contact they own, standard format, no approval | Export 7.1 | Not built |
 | P16 | Offboarding inventory lists the agent's contacts as not transferable; retention policy shown at invite | Export 6.5, 7.1 | Not built (needs D-007 values) |
 | P17 | Free-tier contact cap (about 2,500) | Export 5.1 | Not built |
-| P18 | Closeout updates on the contact: new address (buyer), forwarding address (seller), tags "Closed [year]", "Buyer [year]", "Seller [year]" | Doc 02 Closing Out | Not built |
+| P18 | Closeout updates on the contact: new address (buyer), forwarding address (seller), tags "Closed [year]", "Buyer [year]", "Seller [year]" | Doc 02 Closing Out | Built |
 | P19 | Follow Up Boss sync (pluggable adapter; one-way lead push first, two-way per Master Spec) | Export 9.1, Master Spec | Not built |
 | P20 | Google Contacts two-way sync | Master Spec Contact Sync | Not built |
 | P21 | Contact Sync rules: never merge same-name people; review queue for conflicts | Master Spec | Not built |
@@ -44,7 +44,7 @@
 | P25 | Person record in three columns: identity, composer plus timeline, widget rail (tasks, files, deals, collaborators) | Design spec 07, 09 | Partly (sections exist, not the layout) |
 | P26 | Composer: note, email, text, log call with outcome chips | Design spec 09 | Partly (log only; sending is Reach) |
 | P27 | Inbox: all, email, text, calls, voicemail, starred | Design spec 03 | Not built (needs Twilio and email sync) |
-| P28 | Calendar: day, week, month, agenda | Design spec 03 | Not built |
+| P28 | Calendar: day, week, month, agenda | Design spec 03 | Built (appointments wait on P41) |
 | P29 | Dashboard KPIs: new leads, contact attempts, speed to action, appointments next 30 days, deals next 30 days, with deltas | Design spec 09 | Not built |
 | P30 | Reporting: agent activity, properties, lead sources, calls, texts, batch emails, marketing | Design spec 03 | Partly (lead sources on dashboard) |
 | P31 | Admin: lead flow, groups, team, action plans, automations, ponds, email and text templates | Design spec 03 | Not built |
@@ -77,7 +77,7 @@
 | T1c | Fields and forms builder (Admin): add fields of any type, build forms, reorder, mark required, archive | Joseph 2026-12-16 | Building |
 | T1d | Fill in any form on the deal page (not just view) | Joseph 2026-12-16 | Building |
 | T1e | Fields set at a brokerage show for every team and agent below it | Joseph 2026-12-16 | Needs a database rule change (approval) |
-| T1b | Deals as a Kanban by stage, count and dollar total per column; tabs per record type | Design spec 03, 09 | Not built |
+| T1b | Deals as a Kanban by stage, count and dollar total per column; tabs per record type | Design spec 03, 09 | Built |
 | T2 | Tasks on deals, task lists and 419 task templates, apply a task list | Sisu import | Built |
 | T3 | Task due dates calculated from contract dates (template offset + anchor) | Sisu templates (`due_offset_days`, `due_anchor`) | Done (set when a task list is applied; open tasks move when the deal date changes, unless their due date was changed by hand). Open: the 128 open imported Sisu tasks have no due date; filling them needs Joseph's OK |
 | T4 | Stage progression: Under Contract, Hurdle 1, Awaiting Inspection, Hurdle 2, Awaiting Appraisal, Hurdle 3, Closing Scheduled, Clear to Close, Closed, Complete | Doc 02 | Partly (stages imported, moved by hand) |
@@ -89,7 +89,7 @@
 | T10 | Documents: upload, review, delete rules | Export 9.1 | Built (D-015 delete rule) |
 | T11 | Document folders and types, "Finalized" naming, required-document checklist | Doc 02 Dotloop rules | Mostly (required-document checklist on each deal from the account's own types, matched to the deal side). Open: folders and "Finalized" naming |
 | T12 | Commission lines, paid status | Export 9.1 | Built |
-| T13 | Commission templates; GCI vs what the team keeps after splits and referrals | Doc 02 Reporting | Partly |
+| T13 | Commission templates; GCI vs what the team keeps after splits and referrals | Doc 02 Reporting | Built |
 | T14 | Earnest money: amount, holder, due date, Needed/Received, receipt | Doc 02 | Built as the account's own fields (Earnest Money Amount, Held By, Due Date, Received on the TC-1 and New Pending forms; due dates can drive tasks via T3). Received sits only on the old TC-1 form; adding it to the current form is a settings change for Joseph |
 | T15 | Tags on deals | Sisu import | Built (run 457: deal page panel; list filter next) |
 | T16 | Watchers (people notified on a deal) | Schema | Built (run 457: deal page panel; notifications wait for email, D-005) |
@@ -97,7 +97,7 @@
 | T18 | Production dashboard: GCI by month, closed by lead source | Export 9.2 | Built |
 | T19 | Pending report: scheduled closings and commission by month; listing income = list price x (listing % minus buyer agent fee); buyer income default 2.75% | Doc 02 Reporting | Built (Pending income tab: by month, under contract, all open or closed; GCI or estimate from the account's percents) |
 | T20 | Production goals and scorecards | Export 9.1 | Not built |
-| T21 | Closeout checklist: ALTA, commission check, client address updates, production tracker row with loan type or cash | Doc 02 Closing Out | Not built |
+| T21 | Closeout checklist: ALTA, commission check, client address updates, production tracker row with loan type or cash | Doc 02 Closing Out | Built |
 | T22 | Closed deals lock | Schema | Built |
 | T23 | Business rules per account (for example AFBA required when a specific title company is used; flood zone check) stored as data, never hardcoded | Doc 02, CLAUDE.md | Not built |
 | T24 | Integrations: Dotloop, KW Command, Earnnest, Sisu import refresh | Doc 02 | Not built, later |
@@ -116,6 +116,7 @@
 - T4/T21 built 2026-12-17: task lists with a stage, status or field trigger start on their own when a deal newly reaches it. A list already on the deal is never added twice.
 - T13 built 2026-12-17: commission templates in Trakkt Customize > Commissions (lines as % of GCI, % of what is left, or a flat amount, in order), applied on a deal from the Commission box. The 3 Sisu templates came over with names only; their lines need filling in.
 - P18 built 2026-12-17: a Closing out box on closed deals offers, per client, the year tags (Closed, Buyer or Seller plus the closing year) and, for buyers, the home as their new address. Nothing changes until Update is clicked. Sellers get a link to add their new address.
+- P28 built 2026-12-17: Pulse Calendar (day, week, month, agenda) with open tasks (mine or everyone) and every key date on open deals, including the account date fields. On phones month and week show as a list of days.
 - P8 pipelines and stage history, P13 lead routing, P14 consent records, P15 departure export, P17 contact cap, P18 closeout fields
 - T9 TC forms, T11 required-document checklist, T13 commission templates, T14 earnest money, T20 goals and scorecards, T21 closeout checklist, T23 business rules
 
