@@ -13,7 +13,12 @@ import {
   shortDate,
 } from "@/lib/format";
 import { addContactNote } from "@/lib/services/pulse-actions";
-import { setContactStatus, updateContact } from "@/lib/services/crm-actions";
+import {
+  setContactStatus,
+  shareContact,
+  unshareContact,
+  updateContact,
+} from "@/lib/services/crm-actions";
 import { setTaskStatus } from "@/lib/services/trakkt-actions";
 import { Btn, CONTACT_STAGES, In, Pick } from "@/components/apps/ui";
 
@@ -27,6 +32,12 @@ type Contact = {
   lead_source_id: string | null;
   stage: string;
   tags: string[];
+  owner_user_id: string;
+  owner: { full_name: string | null; email: string } | null;
+  contact_shares: {
+    id: string;
+    user: { id: string; full_name: string | null; email: string } | null;
+  }[];
   lead_source: { name: string } | null;
   contact_phones: { phone_e164: string; label: string }[];
   transaction_contacts: {
@@ -52,7 +63,7 @@ export default async function ContactPage({
   const { data: c } = await supabase
     .from("contacts")
     .select(
-      "id, first_name, last_name, email, company, status, lead_source_id, stage, tags, lead_source:lead_sources(name), contact_phones(phone_e164, label), transaction_contacts(role, transaction:transactions(id, side, status, address_line1, city, sale_price, list_price))",
+      "id, first_name, last_name, email, company, status, lead_source_id, stage, tags, owner_user_id, owner:users!contacts_owner_user_id_fkey(full_name, email), contact_shares(id, user:users!contact_shares_shared_with_user_id_fkey(id, full_name, email)), lead_source:lead_sources(name), contact_phones(phone_e164, label), transaction_contacts(role, transaction:transactions(id, side, status, address_line1, city, sale_price, list_price))",
     )
     .eq("id", id)
     .maybeSingle<Contact>();
@@ -63,6 +74,10 @@ export default async function ContactPage({
   const dealIds = deals.map((d) => d.id);
   const members = await myTeamMembers(supabase, accountIds);
   const meId = (await supabase.auth.getUser()).data.user?.id;
+  const sharedIds = new Set(c.contact_shares.map((s) => s.user?.id));
+  const shareable = members.filter(
+    (m) => m.id !== c.owner_user_id && !sharedIds.has(m.id),
+  );
 
   const [{ data: notes }, { data: tasks }, { data: sources }] =
     await Promise.all([
@@ -118,6 +133,7 @@ export default async function ContactPage({
         <p className="text-ink-muted">
           <span className="capitalize">{c.stage}</span>
           {c.lead_source ? ` · ${c.lead_source.name}` : ""}
+          {` · Owner: ${c.owner_user_id === meId ? "You" : c.owner?.full_name || c.owner?.email || "Unknown"}`}
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           {c.contact_phones.map((p) => (
@@ -294,6 +310,52 @@ export default async function ContactPage({
                   </Link>
                 </li>
               ))}
+          </ul>
+        </section>
+
+        <section className="rounded-card border border-border bg-surface p-4">
+          <h2 className="mb-1 font-semibold">Shared with</h2>
+          <p className="mb-3 text-xs text-ink-muted">
+            Only the owner, the people above them, and anyone listed here can
+            see this contact.
+          </p>
+          {shareable.length > 0 ? (
+            <form action={shareContact} className="mb-3 flex gap-2">
+              <input type="hidden" name="contact_id" value={c.id} />
+              <select
+                name="user_id"
+                className="flex-1 rounded-control border border-border bg-surface-muted px-3 py-2 text-sm"
+                defaultValue=""
+              >
+                <option value="" disabled>
+                  Pick a teammate
+                </option>
+                {shareable.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.name}
+                  </option>
+                ))}
+              </select>
+              <Btn>Share</Btn>
+            </form>
+          ) : null}
+          {c.contact_shares.length === 0 ? (
+            <p className="text-sm text-ink-muted">Not shared with anyone.</p>
+          ) : null}
+          <ul className="space-y-2">
+            {c.contact_shares.map((s) => (
+              <li
+                key={s.id}
+                className="flex items-center justify-between gap-3 text-sm"
+              >
+                <span>{s.user?.full_name || s.user?.email || "Teammate"}</span>
+                <form action={unshareContact}>
+                  <input type="hidden" name="id" value={s.id} />
+                  <input type="hidden" name="contact_id" value={c.id} />
+                  <Btn kind="ghost">Stop sharing</Btn>
+                </form>
+              </li>
+            ))}
           </ul>
         </section>
 

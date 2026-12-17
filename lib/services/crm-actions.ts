@@ -546,3 +546,50 @@ export async function markCommissionPaid(form: FormData) {
   if (error) throw new Error(error.message);
   revalidatePath(`/trakkt/${data.transaction_id}`);
 }
+
+// ---------- Contact sharing (D-018) ----------
+
+/** Share a contact with a teammate. The database allows only the owner, or an owner/admin above. */
+export async function shareContact(form: FormData) {
+  const contactId = String(form.get("contact_id"));
+  const userId = text(form, "user_id");
+  if (!userId) return;
+  const supabase = await requireSupabase();
+  const { data: auth } = await supabase.auth.getUser();
+  const { data: contact } = await supabase
+    .from("contacts")
+    .select("account_id, owner_user_id")
+    .eq("id", contactId)
+    .single();
+  if (!contact) throw new Error("Contact not found.");
+  if (contact.owner_user_id === userId) return;
+  const { error } = await supabase.from("contact_shares").insert({
+    account_id: contact.account_id,
+    account_path: "",
+    contact_id: contactId,
+    shared_with_user_id: userId,
+    shared_by_user_id: auth.user?.id,
+  });
+  if (error && error.code !== "23505")
+    throw new Error(
+      "Only the contact's owner, or an owner or admin above them, can share it.",
+    );
+  revalidatePath(`/pulse/${contactId}`);
+}
+
+export async function unshareContact(form: FormData) {
+  const id = String(form.get("id"));
+  const contactId = String(form.get("contact_id"));
+  const supabase = await requireSupabase();
+  const { data, error } = await supabase
+    .from("contact_shares")
+    .delete()
+    .eq("id", id)
+    .select("id");
+  if (error) throw new Error(error.message);
+  if (!data?.length)
+    throw new Error(
+      "Only the contact's owner, or an owner or admin above them, can stop sharing it.",
+    );
+  revalidatePath(`/pulse/${contactId}`);
+}
