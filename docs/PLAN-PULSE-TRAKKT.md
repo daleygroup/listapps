@@ -48,6 +48,7 @@
 | P29 | Dashboard KPIs: new leads, contact attempts, speed to action, appointments next 30 days, deals next 30 days, with deltas | Design spec 09 | Not built |
 | P30 | Reporting: agent activity, properties, lead sources, calls, texts, batch emails, marketing | Design spec 03 | Partly (lead sources on dashboard) |
 | P31 | Admin: lead flow, groups, team, action plans, automations, ponds, email and text templates | Design spec 03 | Not built |
+| P33 | Global search in the top bar across every app: people (open tasks incl. deal tasks, deals with status and closing date), deals, tasks, documents, vendors, forms and fields. ListVault designs, Openly and Curb join when built | Joseph 2026-12-16 (voice) | Built (ListVault and others pending those apps) |
 | P32 | Collaborators on a person | Design spec 09 | Built as sharing (D-018) |
 
 ## Trakkt (replaces Sisu)
