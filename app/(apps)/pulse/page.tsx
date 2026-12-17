@@ -1,11 +1,33 @@
 import Link from "next/link";
 import { requireSupabase } from "@/lib/auth/supabase-server";
 import { myAccountIds } from "@/lib/services/my-accounts";
-import { fullName, phone } from "@/lib/format";
+import { fullName, phone, shortDate } from "@/lib/format";
+import {
+  ColumnChooser,
+  PhoneSort,
+  SortTh,
+  type ListColumn,
+} from "@/components/list/list-rule";
+import { readListParams, sortRows, type SortDir } from "@/lib/list-sort";
 import { CONTACT_STAGES } from "@/components/apps/ui";
 import { SubTabs } from "@/components/apps/sub-tabs";
 
 export const metadata = { title: "Pulse" };
+
+const COLUMNS = [
+  { key: "name", label: "Name" },
+  { key: "phone", label: "Phone" },
+  { key: "email", label: "Email" },
+  { key: "stage", label: "Stage" },
+  { key: "source", label: "Source" },
+  {
+    key: "touch",
+    label: "Last touch",
+    words: ["longest ago first", "most recent first"],
+  },
+] as const satisfies readonly ListColumn<string>[];
+type ColKey = (typeof COLUMNS)[number]["key"];
+const KEYS = COLUMNS.map((c) => c.key);
 
 type Row = {
   id: string;
@@ -22,6 +44,8 @@ export default async function PulsePage({ searchParams }: PageProps<"/pulse">) {
   const q = typeof sp.q === "string" ? sp.q.trim() : "";
   const stage = typeof sp.stage === "string" ? sp.stage : "";
   const archived = sp.show === "archived";
+  const { sort, cols, colsParam } = readListParams(sp, KEYS, "name");
+  const shown = COLUMNS.filter((c) => cols.includes(c.key));
   const supabase = await requireSupabase();
   const accountIds = await myAccountIds(supabase);
 
@@ -75,6 +99,113 @@ export default async function PulsePage({ searchParams }: PageProps<"/pulse">) {
     );
   }
   const { data, error } = await query.returns<Row[]>();
+  const found = data ?? [];
+
+  // Last touch: the newest logged activity per person (D-LIST, Brain canvas
+  // note of December 17: it links to the person's activity timeline).
+  const lastTouch = new Map<string, string>();
+  if (found.length) {
+    const { data: acts } = await supabase
+      .from("activities")
+      .select("contact_id, occurred_at")
+      .in(
+        "contact_id",
+        found.map((c) => c.id),
+      )
+      .order("occurred_at", { ascending: false })
+      .limit(5000);
+    for (const a of acts ?? [])
+      if (a.contact_id && !lastTouch.has(a.contact_id))
+        lastTouch.set(a.contact_id, a.occurred_at);
+  }
+  const primaryPhone = (c: Row) =>
+    c.contact_phones.find((x) => x.is_primary) ?? c.contact_phones[0];
+  const stageLabel = (c: Row) =>
+    CONTACT_STAGES.find((o) => o.value === c.stage)?.label ??
+    c.stage.replace("_", " ");
+  const value = (c: Row, key: ColKey) =>
+    key === "name"
+      ? `${c.last_name ?? ""} ${c.first_name ?? ""}`.trim()
+      : key === "phone"
+        ? (primaryPhone(c)?.phone_e164 ?? "")
+        : key === "email"
+          ? c.email
+          : key === "stage"
+            ? stageLabel(c)
+            : key === "source"
+              ? (c.lead_source?.name ?? "")
+              : (lastTouch.get(c.id) ?? "");
+  const rows = sort
+    ? sortRows(found, (c) => value(c, sort.key), sort.dir)
+    : found;
+  const base = {
+    q,
+    stage,
+    show: archived ? "archived" : "",
+    sort: sort?.key ?? "",
+    dir: sort?.dir ?? "",
+    cols: colsParam,
+  };
+  const href = (over: Partial<typeof base>) => {
+    const params = new URLSearchParams();
+    for (const [k, v] of Object.entries({ ...base, ...over }))
+      if (v) params.set(k, v);
+    const qs = params.toString();
+    return `/pulse${qs ? `?${qs}` : ""}`;
+  };
+  const touchLink = (c: Row) => {
+    const at = lastTouch.get(c.id);
+    return at ? (
+      <Link
+        href={`/pulse/${c.id}#activity`}
+        className="whitespace-nowrap text-link hover:text-link-hover"
+        title="Open this person's activity"
+      >
+        {shortDate(at.slice(0, 10))}
+      </Link>
+    ) : (
+      <span className="text-ink-soft">Never</span>
+    );
+  };
+  const cell = (c: Row, key: ColKey) => {
+    const p = primaryPhone(c);
+    switch (key) {
+      case "name":
+        return (
+          <Link
+            href={`/pulse/${c.id}`}
+            className="font-medium text-ink hover:text-link"
+          >
+            {fullName(c) || "Unnamed"}
+          </Link>
+        );
+      case "phone":
+        return p ? (
+          <a href={`tel:${p.phone_e164}`} className="hover:text-link">
+            {phone(p.phone_e164)}
+          </a>
+        ) : (
+          <span className="text-ink-soft">None</span>
+        );
+      case "email":
+        return c.email ? (
+          <a
+            href={`mailto:${c.email}`}
+            className="text-link hover:text-link-hover"
+          >
+            {c.email}
+          </a>
+        ) : (
+          <span className="text-ink-soft">None</span>
+        );
+      case "stage":
+        return stageLabel(c);
+      case "source":
+        return c.lead_source?.name ?? "";
+      case "touch":
+        return touchLink(c);
+    }
+  };
 
   return (
     <div className="space-y-5">
@@ -98,16 +229,21 @@ export default async function PulsePage({ searchParams }: PageProps<"/pulse">) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">All People</h1>
-          <p className="text-sm text-ink-muted">{data?.length ?? 0} contacts</p>
+          <p className="text-sm text-ink-soft">{rows.length} contacts</p>
         </div>
         <div className="flex w-full items-center gap-2 sm:w-auto">
-          <form className="flex-1 sm:w-72">
-            {stage ? <input type="hidden" name="stage" value={stage} /> : null}
+          <form className="flex-1 sm:w-72" role="search">
+            {Object.entries({ ...base, q: "" })
+              .filter(([, v]) => v)
+              .map(([k, v]) => (
+                <input key={k} type="hidden" name={k} value={v} />
+              ))}
             <input
               name="q"
               defaultValue={q}
               placeholder="Search name, phone, email"
-              className="w-full rounded-control border border-border bg-surface px-3 py-2 text-sm outline-none focus:border-primary"
+              aria-label="Search name, phone, email"
+              className="h-tap w-full rounded-control border border-border bg-surface px-3 text-base outline-none focus:border-primary sm:text-sm"
             />
           </form>
           <Link
@@ -118,71 +254,101 @@ export default async function PulsePage({ searchParams }: PageProps<"/pulse">) {
           </Link>
         </div>
       </div>
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <PhoneSort
+          tableFrom="lg"
+          columns={COLUMNS}
+          value={sort ? `${sort.key}.${sort.dir}` : "name.asc"}
+          hidden={{ ...base, sort: "", dir: "" }}
+        />
+        <ColumnChooser
+          optional={COLUMNS.filter((c) => c.key !== "name")}
+          shown={cols}
+          required="name"
+          hidden={{ ...base, cols: "" }}
+        />
+      </div>
       {error ? <p className="text-sm text-danger">{error.message}</p> : null}
-      <div className="overflow-x-auto rounded-card border border-border bg-surface">
+
+      <ul className="overflow-hidden rounded-card border border-border bg-surface lg:hidden">
+        {rows.map((c) => {
+          const p = primaryPhone(c);
+          return (
+            <li
+              key={c.id}
+              className="px-4 py-3 odd:bg-surface even:bg-surface-muted"
+            >
+              <Link
+                href={`/pulse/${c.id}`}
+                className="font-semibold text-ink hover:text-link"
+              >
+                {fullName(c) || "Unnamed"}
+              </Link>
+              <div className="flex flex-wrap gap-x-3 text-sm text-ink-soft">
+                {p ? (
+                  <a href={`tel:${p.phone_e164}`} className="hover:text-link">
+                    {phone(p.phone_e164)}
+                  </a>
+                ) : null}
+                {c.email ? (
+                  <span className="min-w-0 break-all">{c.email}</span>
+                ) : null}
+              </div>
+              <div className="mt-1 flex flex-wrap gap-x-3 text-sm text-ink-soft">
+                <span>{stageLabel(c)}</span>
+                {c.lead_source?.name ? <span>{c.lead_source.name}</span> : null}
+                <span>Last touch: {touchLink(c)}</span>
+              </div>
+            </li>
+          );
+        })}
+        {rows.length === 0 && (
+          <li className="p-4 text-sm text-ink-soft">No one matches.</li>
+        )}
+      </ul>
+      <div className="hidden overflow-x-auto rounded-card border border-border bg-surface lg:block">
         <table className="w-full text-left text-sm">
-          <thead className="bg-surface-muted text-xs font-medium uppercase tracking-wide text-ink-muted">
+          <thead className="border-b border-border bg-surface-muted">
             <tr>
-              <th className="px-4 py-3">Name</th>
-              <th className="px-4 py-3">Phone</th>
-              <th className="hidden px-4 py-3 sm:table-cell">Email</th>
-              <th className="hidden px-4 py-3 md:table-cell">Stage</th>
-              <th className="hidden px-4 py-3 lg:table-cell">Source</th>
+              {shown.map((c) => {
+                const on = sort?.key === c.key;
+                const next: SortDir =
+                  on && sort?.dir === "asc" ? "desc" : "asc";
+                return (
+                  <SortTh
+                    key={c.key}
+                    label={c.label}
+                    on={on}
+                    dir={sort?.dir ?? "asc"}
+                    href={href({ sort: c.key, dir: next })}
+                  />
+                );
+              })}
             </tr>
           </thead>
-          <tbody className="divide-y divide-border">
-            {(data ?? []).map((c) => {
-              const p =
-                c.contact_phones.find((x) => x.is_primary) ??
-                c.contact_phones[0];
-              return (
-                <tr key={c.id} className="hover:bg-link-wash">
-                  <td className="px-4 py-3">
-                    <Link
-                      href={`/pulse/${c.id}`}
-                      className="font-medium text-ink hover:text-link"
-                    >
-                      {fullName(c) || "Unnamed"}
-                    </Link>
-                    {c.email ? (
-                      <div className="truncate text-xs text-ink-muted sm:hidden">
-                        {c.email}
-                      </div>
-                    ) : null}
+          <tbody>
+            {rows.map((c) => (
+              <tr
+                key={c.id}
+                className="border-t border-border odd:bg-surface even:bg-surface-muted hover:bg-link-wash"
+              >
+                {shown.map((col) => (
+                  <td
+                    key={col.key}
+                    className={`px-3 py-2 ${col.key === "email" || col.key === "source" ? "max-w-56 truncate" : "whitespace-nowrap"}`}
+                  >
+                    {cell(c, col.key)}
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3 text-ink-body">
-                    {p ? (
-                      <a
-                        href={`tel:${p.phone_e164}`}
-                        className="hover:text-link"
-                      >
-                        {phone(p.phone_e164)}
-                      </a>
-                    ) : (
-                      <span className="text-ink-faint">None</span>
-                    )}
-                  </td>
-                  <td className="hidden max-w-56 truncate px-4 py-3 sm:table-cell">
-                    {c.email ? (
-                      <a
-                        href={`mailto:${c.email}`}
-                        className="text-link hover:text-link-hover"
-                      >
-                        {c.email}
-                      </a>
-                    ) : (
-                      <span className="text-ink-faint">None</span>
-                    )}
-                  </td>
-                  <td className="hidden px-4 py-3 capitalize text-ink-body md:table-cell">
-                    {c.stage.replace("_", " ")}
-                  </td>
-                  <td className="hidden max-w-48 truncate px-4 py-3 text-ink-muted lg:table-cell">
-                    {c.lead_source?.name ?? ""}
-                  </td>
-                </tr>
-              );
-            })}
+                ))}
+              </tr>
+            ))}
+            {rows.length === 0 && (
+              <tr>
+                <td colSpan={shown.length} className="p-4 text-ink-soft">
+                  No one matches.
+                </td>
+              </tr>
+            )}
           </tbody>
         </table>
       </div>

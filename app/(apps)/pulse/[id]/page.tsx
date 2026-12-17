@@ -513,7 +513,10 @@ export default async function ContactPage({
           </ul>
         </section>
 
-        <section className="rounded-card border border-border bg-surface p-4">
+        <section
+          id="activity"
+          className="scroll-mt-20 rounded-card border border-border bg-surface p-4"
+        >
           <h2 className="mb-3 font-semibold">Activity</h2>
           <form action={addContactNote} className="mb-4 space-y-2">
             <input type="hidden" name="contact_id" value={c.id} />
