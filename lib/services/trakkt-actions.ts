@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireSupabase } from "@/lib/auth/supabase-server";
+import { runTaskTriggers, triggerState } from "@/lib/services/task-list-apply";
 
 const STATUSES = [
   "pipeline",
@@ -21,6 +22,7 @@ export async function updateDeal(formData: FormData) {
   const stageId = String(formData.get("stage_id") || "") || null;
   if (!STATUSES.includes(status)) return;
   const supabase = await requireSupabase();
+  const triggerBefore = await triggerState(supabase, id);
 
   // Sisu rule (AI Brain doc 02): a deal reaches the final stage only when
   // every task is done or marked not needed. "Final" is the last stage in
@@ -57,6 +59,9 @@ export async function updateDeal(formData: FormData) {
     .update({ status, stage_id: stageId })
     .eq("id", id);
   if (error) throw new Error(error.message);
+  // T4: task lists whose stage or status trigger was reached start now.
+  if (await runTaskTriggers(supabase, id, triggerBefore))
+    revalidatePath("/trakkt/tasks");
   revalidatePath(`/trakkt/${id}`);
   revalidatePath("/trakkt");
 }

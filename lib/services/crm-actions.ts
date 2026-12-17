@@ -3,12 +3,16 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireSupabase } from "@/lib/auth/supabase-server";
-import { ANCHOR_COLUMNS, addDays } from "@/lib/due-shift";
 import {
   DATE_COLUMNS,
   dealDates,
   followDealDates,
 } from "@/lib/services/follow-deal-dates";
+import {
+  insertTaskList,
+  runTaskTriggers,
+  triggerState,
+} from "@/lib/services/task-list-apply";
 import { statusFromDates } from "@/lib/deal-status";
 
 type Supabase = Awaited<ReturnType<typeof requireSupabase>>;
@@ -266,6 +270,7 @@ function uuidOrNull(form: FormData, key: string): string | null {
 export async function updateDealDetails(form: FormData) {
   const id = String(form.get("id"));
   const supabase = await requireSupabase();
+  const triggerBefore = await triggerState(supabase, id);
   const { data: current } = await supabase
     .from("transactions")
     .select(`status, ${DATE_COLUMNS}`)
@@ -313,6 +318,9 @@ export async function updateDealDetails(form: FormData) {
     );
     if (moved) revalidatePath("/trakkt/tasks");
   }
+  // T4: task lists whose status trigger the new dates reached start now.
+  if (await runTaskTriggers(supabase, id, triggerBefore))
+    revalidatePath("/trakkt/tasks");
   revalidatePath(`/trakkt/${id}`);
   revalidatePath("/trakkt");
 }
@@ -396,50 +404,7 @@ export async function applyTaskList(form: FormData) {
     .eq("id", transactionId)
     .single();
   if (!deal) throw new Error("Deal not found");
-  const { data: templates, error: tErr } = await supabase
-    .from("task_templates")
-    .select("id, name, description, due_offset_days, due_anchor, applies_to")
-    .eq("task_list_id", listId)
-    .eq("archived", false)
-    .order("sort_order");
-  if (tErr) throw new Error(tErr.message);
-  const today = new Date().toISOString().slice(0, 10);
-  const row = deal as Record<string, unknown>;
-  const custom = (row.custom ?? {}) as Record<string, unknown>;
-  const rows = (templates ?? [])
-    .filter(
-      (t) =>
-        !t.applies_to ||
-        t.applies_to === "all" ||
-        t.applies_to === deal.side ||
-        deal.side === "dual",
-    )
-    .map((t) => {
-      let anchor: string | null = null;
-      if (t.due_anchor === "created") anchor = today;
-      else if (t.due_anchor) {
-        const col = ANCHOR_COLUMNS[t.due_anchor];
-        const v = col ? row[col] : custom[t.due_anchor];
-        anchor =
-          typeof v === "string" && /^\d{4}-\d{2}-\d{2}/.test(v) ? v : null;
-      }
-      return {
-        account_id: deal.account_id,
-        account_path: "",
-        transaction_id: transactionId,
-        task_template_id: t.id,
-        name: t.name,
-        description: t.description,
-        due_on:
-          anchor && t.due_offset_days != null
-            ? addDays(anchor, t.due_offset_days)
-            : null,
-      };
-    });
-  if (rows.length) {
-    const { error } = await supabase.from("tasks").insert(rows);
-    if (error) throw new Error(error.message);
-  }
+  await insertTaskList(supabase, deal, listId);
   revalidatePath(`/trakkt/${transactionId}`);
   revalidatePath("/trakkt/tasks");
 }

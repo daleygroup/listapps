@@ -11,6 +11,7 @@ import {
 } from "@/lib/services/follow-deal-dates";
 import { FIELD_TYPES } from "@/lib/trakkt-fields";
 import { applyCustomValues } from "@/lib/custom-values";
+import { runTaskTriggers, triggerState } from "@/lib/services/task-list-apply";
 
 /**
  * Fields and forms builder (Sisu-style: every field and form is a customer
@@ -297,6 +298,7 @@ export async function saveDealForm(form: FormData) {
   const keys = String(form.get("keys") ?? "")
     .split(",")
     .filter((k) => /^[a-z][a-z0-9_]*$/.test(k));
+  const triggerBefore = await triggerState(supabase, dealId);
   const { data: deal, error: readErr } = await supabase
     .from("transactions")
     .select(DATE_COLUMNS)
@@ -320,7 +322,9 @@ export async function saveDealForm(form: FormData) {
     dealDates(deal),
     dealDates({ ...deal, custom }),
   );
-  if (moved) revalidatePath("/trakkt/tasks");
+  // T4: task lists whose field trigger was just set start now.
+  const started = await runTaskTriggers(supabase, dealId, triggerBefore);
+  if (moved || started) revalidatePath("/trakkt/tasks");
   revalidatePath(`/trakkt/${dealId}`);
   redirect(`/trakkt/${dealId}?form=${formId}`);
 }
