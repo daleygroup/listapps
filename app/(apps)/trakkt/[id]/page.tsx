@@ -10,6 +10,11 @@ import {
   updateDealDetails,
 } from "@/lib/services/crm-actions";
 import { Btn, In } from "@/components/apps/ui";
+import {
+  DealFormEditor,
+  type EditableField,
+} from "@/components/apps/deal-form-editor";
+import { STANDARD_LABEL } from "@/lib/trakkt-fields";
 import { DocUpload } from "@/components/apps/doc-upload";
 import { notFound } from "next/navigation";
 import { requireSupabase } from "@/lib/auth/supabase-server";
@@ -140,7 +145,7 @@ export default async function DealPage({
     supabase
       .from("forms")
       .select(
-        "id, name, form_fields(sort_order, standard_field, custom_field:custom_fields(field_key, label, field_type))",
+        "id, name, form_fields(sort_order, required, standard_field, custom_field:custom_fields(field_key, label, field_type, tooltip, options))",
       )
       .in("account_id", accountIds)
       .eq("archived", false)
@@ -220,49 +225,40 @@ export default async function DealPage({
   const formList = (forms ?? []) as unknown as {
     id: string;
     name: string;
-    form_fields: {
-      sort_order: number;
-      standard_field: string | null;
-      custom_field: {
-        field_key: string;
-        label: string;
-        field_type: string;
-      } | null;
-    }[];
+    form_fields: (EditableField & { sort_order: number })[];
   }[];
   const activeForm = formList.find((f) => f.id === sp.form) ?? formList[0];
-  const fieldRows = (activeForm?.form_fields ?? [])
+  const HIDDEN_STD = [
+    "id",
+    "first_name",
+    "last_name",
+    "contact_email",
+    "mobile_phone_number",
+    "team",
+  ];
+  const sortedFields = [...(activeForm?.form_fields ?? [])]
     .sort((a, b) => a.sort_order - b.sort_order)
-    .map((f) => {
-      if (f.custom_field) {
-        const raw = deal.custom?.[f.custom_field.field_key] ?? "";
-        const t = f.custom_field.field_type;
-        const value =
-          t === "date" || t === "datetime"
-            ? shortDate(raw)
-            : t === "currency"
-              ? money(raw)
-              : raw;
-        return { label: f.custom_field.label, value };
-      }
-      const key = f.standard_field ?? "";
-      return {
-        label: key.replace(/^f_/, "").replace(/_/g, " "),
-        value: STANDARD[key]?.(deal) ?? "",
-        standard: true,
-      };
-    })
-    .filter(
-      (r) =>
-        ![
-          "id",
-          "first_name",
-          "last_name",
-          "contact_email",
-          "mobile_phone_number",
-          "team",
-        ].includes(r.label),
-    );
+    .filter((f) => !HIDDEN_STD.includes(f.standard_field ?? ""));
+  const editing = sp.edit === "1" && !!activeForm;
+  const fieldRows = sortedFields.map((f) => {
+    if (f.custom_field) {
+      const raw = deal.custom?.[f.custom_field.field_key] ?? "";
+      const t = f.custom_field.field_type;
+      const value =
+        t === "date" || t === "datetime"
+          ? shortDate(raw)
+          : t === "currency"
+            ? money(raw)
+            : raw;
+      return { label: f.custom_field.label, value };
+    }
+    const key = f.standard_field ?? "";
+    return {
+      label: STANDARD_LABEL[key] ?? key.replace(/^f_/, "").replace(/_/g, " "),
+      value: STANDARD[key]?.(deal) ?? "",
+      standard: true,
+    };
+  });
 
   const clients = deal.transaction_contacts.filter((c) => c.contact);
   const members = await myTeamMembers(supabase, accountIds);
@@ -351,7 +347,7 @@ export default async function DealPage({
                   scroll={false}
                   className={`whitespace-nowrap rounded-t-lg border-b-2 px-3 py-2 text-sm ${
                     f.id === activeForm?.id
-                      ? "border-primary font-medium text-primary"
+                      ? "border-link font-medium text-ink"
                       : "border-transparent text-ink-muted hover:text-ink"
                   }`}
                 >
@@ -359,20 +355,54 @@ export default async function DealPage({
                 </Link>
               ))}
             </div>
-            <dl className="grid gap-x-6 sm:grid-cols-2">
-              {fieldRows.map((r, i) => (
-                <div key={i} className="border-b border-border/60 px-4 py-2.5">
-                  <dt
-                    className={`text-xs text-ink-muted ${"standard" in r ? "capitalize" : ""}`}
+            <div className="flex items-center justify-end gap-4 px-4 pt-3 text-sm">
+              {!editing && activeForm ? (
+                <Link
+                  href={`/trakkt/${deal.id}?form=${activeForm.id}&edit=1`}
+                  scroll={false}
+                  className="text-link hover:text-link-hover"
+                >
+                  Edit {activeForm.name}
+                </Link>
+              ) : null}
+              <Link
+                href={
+                  activeForm
+                    ? `/trakkt/settings/forms/${activeForm.id}`
+                    : "/trakkt/settings"
+                }
+                className="text-ink-muted hover:text-ink"
+              >
+                Change this form
+              </Link>
+            </div>
+            {editing && activeForm ? (
+              <DealFormEditor
+                dealId={deal.id}
+                formId={activeForm.id}
+                fields={sortedFields}
+                custom={deal.custom ?? {}}
+                standardValue={(k) => STANDARD[k]?.(deal) ?? ""}
+              />
+            ) : (
+              <dl className="grid gap-x-6 sm:grid-cols-2">
+                {fieldRows.map((r, i) => (
+                  <div
+                    key={i}
+                    className="border-b border-border/60 px-4 py-2.5"
                   >
-                    {r.label}
-                  </dt>
-                  <dd className="min-h-5 whitespace-pre-wrap break-words text-sm">
-                    {r.value || <span className="text-ink-muted/50">-</span>}
-                  </dd>
-                </div>
-              ))}
-            </dl>
+                    <dt
+                      className={`text-xs text-ink-muted ${"standard" in r ? "capitalize" : ""}`}
+                    >
+                      {r.label}
+                    </dt>
+                    <dd className="min-h-5 whitespace-pre-wrap break-words text-sm">
+                      {r.value || <span className="text-ink-muted/50">-</span>}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            )}
           </section>
 
           <section className="rounded-card border border-border bg-surface p-4">

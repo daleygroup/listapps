@@ -6,20 +6,22 @@ import { usePathname } from "next/navigation";
 /**
  * Tier 1 module bar for Pulse and Trakkt (DaleyOS design spec section 02):
  * dark bar, modules never move, active item filled. Only modules that work
- * today are listed; Inbox, Calendar and Admin join when they are built.
+ * today are listed; Inbox and Calendar join when they are built.
  */
 const MODULES = [
   { href: "/pulse", label: "People" },
   { href: "/trakkt/tasks", label: "Tasks" },
   { href: "/trakkt", label: "Deals" },
   { href: "/trakkt/dashboard", label: "Reporting" },
+  { href: "/trakkt/settings", label: "Admin" },
 ];
 
 export function CrmNav() {
   const path = usePathname();
   const active = (href: string) =>
     href === "/trakkt"
-      ? path === "/trakkt" || /^\/trakkt\/(?!tasks|dashboard)/.test(path)
+      ? path === "/trakkt" ||
+        /^\/trakkt\/(?!tasks|dashboard|settings)/.test(path)
       : path.startsWith(href);
   return (
     <nav className="flex gap-1 overflow-x-auto bg-nav px-gutter pb-2">

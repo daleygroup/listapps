@@ -52,9 +52,14 @@
 
 ## Trakkt (replaces Sisu)
 
+**Rule (Joseph, 2026-12-16, voice): everything is fully customizable, the way Sisu is built.** Only a few fields are locked: the transaction ID and the property address (address, city, state, ZIP). Every other field, and every form (Transaction Overview, Buyer Info, Listing Dates, Listing Intake, New Build, New Pending and the rest), is a setting the customer builds. The Daley Group forms are our own setup, not the product. Custom fields belong to whoever sets them up: a user, a team or a brokerage. Nothing customer-specific is hardcoded.
+
 | # | Feature | Source | Status |
 |---|---|---|---|
 | T1 | Deal list, new deal, deal page, edit details, people on the deal | Export 9.1 | Built |
+| T1c | Fields and forms builder (Admin): add fields of any type, build forms, reorder, mark required, archive | Joseph 2026-12-16 | Building |
+| T1d | Fill in any form on the deal page (not just view) | Joseph 2026-12-16 | Building |
+| T1e | Fields set at a brokerage show for every team and agent below it | Joseph 2026-12-16 | Needs a database rule change (approval) |
 | T1b | Deals as a Kanban by stage, count and dollar total per column; tabs per record type | Design spec 03, 09 | Not built |
 | T2 | Tasks on deals, task lists and 419 task templates, apply a task list | Sisu import | Built |
 | T3 | Task due dates calculated from contract dates (template offset + anchor) | Sisu templates (`due_offset_days`, `due_anchor`) | Check, likely partly |
