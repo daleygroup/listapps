@@ -122,12 +122,12 @@ export default async function DashboardPage({
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <h1 className="text-2xl font-semibold">Production {year}</h1>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {years.map((y) => (
             <Link
               key={y}
               href={`/trakkt/dashboard?year=${y}`}
-              className={`rounded-full border px-3 py-1 text-sm ${y === year ? "border-primary bg-primary text-primary-ink" : "border-border bg-surface text-ink-muted hover:text-ink"}`}
+              className={`rounded-control border px-3 py-1 text-sm ${y === year ? "border-primary bg-primary text-primary-ink" : "border-border bg-surface text-ink-muted hover:text-ink"}`}
             >
               {y}
             </Link>
