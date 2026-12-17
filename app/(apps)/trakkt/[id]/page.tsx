@@ -355,7 +355,7 @@ export default async function DealPage({
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="space-y-6">
           <section className="rounded-card border border-border bg-surface">
-            <div className="-mb-px flex gap-1 overflow-x-auto border-b border-border px-2 pt-2">
+            <div className="-mb-px flex gap-1 overflow-x-auto overflow-y-hidden border-b border-border px-2 pt-2">
               {formList.map((f) => (
                 <Link
                   key={f.id}

@@ -26,7 +26,7 @@ export function AppMenuBar({
   return (
     <nav
       aria-label={`${label} menu`}
-      className="app-menu flex overflow-x-auto px-gutter lg:px-8"
+      className="app-menu flex overflow-x-auto overflow-y-hidden px-gutter lg:px-8"
     >
       {items.map((m) => (
         <Link
