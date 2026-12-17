@@ -83,7 +83,7 @@
 | T4 | Stage progression: Under Contract, Hurdle 1, Awaiting Inspection, Hurdle 2, Awaiting Appraisal, Hurdle 3, Closing Scheduled, Clear to Close, Closed, Complete | Doc 02 | Partly (stages imported, moved by hand) |
 | T5 | Status changes automatically from dates | Doc 02 | Built (lib/deal-status.ts: status moves forward from the dates when deal details are saved) |
 | T6 | Closed cannot move to Complete until every task is done or not applicable | Doc 02 | Built (the last stage in the account's own order needs every task done or not needed) |
-| T7 | All contract dates: offer, under contract, inspection, appraisal, other inspections, closing | Doc 02 TC-3 | Partly (some columns; the rest sit in imported custom data) |
+| T7 | All contract dates: offer, under contract, inspection, appraisal, other inspections, closing | Doc 02 TC-3 | Built (Key dates panel at the top of the deal's right column lists every built-in date and every date field of the account, soonest first, with due-date chips; D-UX-20) |
 | T8 | Vendors on a deal (escrow, title, lender, warranty, inspector), vendor directory | Doc 02 TC-2 | Built (run 457: Admin > Vendors; Vendors panel on the deal page) |
 | T9 | TC intake forms (TC-1 deal info, TC-2 vendors, TC-3 dates) with validation hints | Doc 02, Sisu import (13 forms, 580 fields) | Built (deal page Forms tab fills the account's own forms, with required marks and hints; forms are edited in Trakkt settings) |
 | T10 | Documents: upload, review, delete rules | Export 9.1 | Built (D-015 delete rule) |

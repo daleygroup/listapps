@@ -35,6 +35,8 @@ import {
 } from "@/lib/format";
 import { accountZone } from "@/lib/services/account-zone";
 import { DueChip } from "@/components/apps/due-chip";
+import { keyDates } from "@/lib/key-dates";
+import { dueState } from "@/lib/due";
 import { docChecklist, type DocType } from "@/lib/doc-checklist";
 import {
   addNote,
@@ -149,6 +151,7 @@ export default async function DealPage({
     { data: commission },
     { data: leadSources },
     { data: lostReasons },
+    { data: dateFields },
   ] = await Promise.all([
     supabase
       .from("pipeline_stages")
@@ -242,6 +245,12 @@ export default async function DealPage({
       .in("account_id", accountIds)
       .order("sort_order")
       .order("name"),
+    supabase
+      .from("custom_fields")
+      .select("field_key, label")
+      .eq("account_id", deal.account_id)
+      .eq("applies_to", "transaction")
+      .in("field_type", ["date", "datetime"]),
   ]);
   const commissionTotal = (commission ?? []).reduce(
     (s, l) => s + Number(l.amount ?? 0),
@@ -301,13 +310,7 @@ export default async function DealPage({
     (t) => t.status === "done" || t.status === "not_needed",
   );
 
-  const keyDates = [
-    ["Signed", deal.signed_date],
-    ["Live", deal.live_date],
-    ["Under contract", deal.under_contract_date],
-    ["Forecast close", deal.forecast_close_date],
-    ["Closed", deal.closed_date],
-  ].filter(([, v]) => v) as [string, string][];
+  const dates = keyDates(deal, deal.custom ?? {}, dateFields ?? []);
 
   return (
     <div className="space-y-6">
@@ -675,6 +678,38 @@ export default async function DealPage({
         </div>
 
         <aside className="space-y-6">
+          <section
+            id="key-dates"
+            className="rounded-card border border-border bg-surface p-4"
+          >
+            <h2 className="mb-3 font-semibold">Key dates</h2>
+            {dates.length === 0 ? (
+              <p className="text-sm text-ink-soft">
+                No dates yet. Add them in Details or on a form.
+              </p>
+            ) : (
+              <dl className="divide-y divide-border/60 text-sm">
+                {dates.map((k) => (
+                  <div
+                    key={`${k.label}-${k.date}`}
+                    className="flex items-center justify-between gap-3 py-1.5"
+                  >
+                    <dt className="min-w-0 text-ink-body">{k.label}</dt>
+                    <dd className="shrink-0">
+                      {dueState(k.date, zone) === "late" ? (
+                        <span className="text-ink-soft">
+                          {shortDate(k.date)}
+                        </span>
+                      ) : (
+                        <DueChip date={k.date} zone={zone} />
+                      )}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </section>
+
           <section className="rounded-card border border-border bg-surface p-4">
             <h2 className="mb-3 font-semibold">Status</h2>
             <form action={updateDeal} className="space-y-3">
@@ -892,20 +927,6 @@ export default async function DealPage({
           <DealTags dealId={deal.id} />
 
           <DealWatchers dealId={deal.id} />
-
-          {keyDates.length ? (
-            <section className="rounded-card border border-border bg-surface p-4">
-              <h2 className="mb-3 font-semibold">Key dates</h2>
-              <dl className="space-y-1.5 text-sm">
-                {keyDates.map(([l, v]) => (
-                  <div key={l} className="flex justify-between gap-3">
-                    <dt className="text-ink-muted">{l}</dt>
-                    <dd>{shortDate(v)}</dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
-          ) : null}
         </aside>
       </div>
     </div>
