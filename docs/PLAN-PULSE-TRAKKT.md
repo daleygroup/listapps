@@ -68,7 +68,7 @@
 | T5 | Status changes automatically from dates | Doc 02 | Not built |
 | T6 | Closed cannot move to Complete until every task is done or not applicable | Doc 02 | Not built |
 | T7 | All contract dates: offer, under contract, inspection, appraisal, other inspections, closing | Doc 02 TC-3 | Partly (some columns; the rest sit in imported custom data) |
-| T8 | Vendors on a deal (escrow, title, lender, warranty, inspector), vendor directory | Doc 02 TC-2 | Not built in UI (48 vendors imported) |
+| T8 | Vendors on a deal (escrow, title, lender, warranty, inspector), vendor directory | Doc 02 TC-2 | Built (run 457: Admin > Vendors; Vendors panel on the deal page) |
 | T9 | TC intake forms (TC-1 deal info, TC-2 vendors, TC-3 dates) with validation hints | Doc 02, Sisu import (13 forms, 580 fields) | Not built in UI |
 | T10 | Documents: upload, review, delete rules | Export 9.1 | Built (D-015 delete rule) |
 | T11 | Document folders and types, "Finalized" naming, required-document checklist | Doc 02 Dotloop rules | Partly (types imported, not used) |
