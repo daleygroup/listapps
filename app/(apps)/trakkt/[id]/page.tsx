@@ -16,6 +16,7 @@ import {
 } from "@/components/apps/deal-form-editor";
 import { STANDARD_LABEL } from "@/lib/trakkt-fields";
 import { DocUpload } from "@/components/apps/doc-upload";
+import { DealVendors } from "@/components/apps/deal-vendors";
 import { notFound } from "next/navigation";
 import { requireSupabase } from "@/lib/auth/supabase-server";
 import { myAccountIds, myTeamMembers } from "@/lib/services/my-accounts";
@@ -782,6 +783,8 @@ export default async function DealPage({
               ))}
             </ul>
           </section>
+
+          <DealVendors dealId={deal.id} />
 
           {keyDates.length ? (
             <section className="rounded-card border border-border bg-surface p-4">

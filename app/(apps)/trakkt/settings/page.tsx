@@ -81,6 +81,7 @@ export default async function TrakktSettings({
             label: "Custom fields",
             count: fields?.length ?? 0,
           },
+          { href: "/trakkt/settings/vendors", label: "Vendors" },
         ]}
       />
 
