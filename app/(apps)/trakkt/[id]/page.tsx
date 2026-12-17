@@ -233,7 +233,7 @@ export default async function DealPage({
       .order("created_at"),
     supabase
       .from("lead_sources")
-      .select("id, name")
+      .select("id, name, archived")
       .in("account_id", accountIds)
       .order("name"),
     supabase
@@ -798,7 +798,9 @@ export default async function DealPage({
                   label="Lead source"
                   name="lead_source_id"
                   value={deal.lead_source_id}
-                  options={leadSources ?? []}
+                  options={(leadSources ?? []).filter(
+                    (o) => !o.archived || o.id === deal.lead_source_id,
+                  )}
                 />
                 <Pick
                   label="Lost reason"

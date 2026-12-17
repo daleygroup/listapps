@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireSupabase } from "@/lib/auth/supabase-server";
+import { friendly, settingsAccount } from "@/lib/services/settings-account";
 import {
   DATE_COLUMNS,
   dealDates,
@@ -27,38 +28,6 @@ const text = (f: FormData, k: string) => {
 };
 
 /** Account new settings belong to: first team, else first non-individual. */
-async function settingsAccount(supabase: Supabase) {
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) throw new Error("Please sign in again.");
-  const { data } = await supabase
-    .from("account_memberships")
-    .select("account_id, role, account:accounts(account_type)")
-    .eq("user_id", auth.user.id)
-    .eq("status", "active")
-    .returns<
-      {
-        account_id: string;
-        role: string;
-        account: { account_type: string } | null;
-      }[]
-    >();
-  const rows = data ?? [];
-  const pick =
-    rows.find((m) => m.account?.account_type === "team") ??
-    rows.find((m) => m.account?.account_type !== "individual") ??
-    rows[0];
-  if (!pick) throw new Error("You are not on a team yet.");
-  return pick.account_id;
-}
-
-function friendly(message: string) {
-  if (/row-level security|permission denied/i.test(message))
-    return "Only an owner or admin can change fields and forms.";
-  if (/duplicate key|unique/i.test(message))
-    return "That name is already used. Pick another.";
-  return message;
-}
-
 function keyFrom(label: string) {
   const k = label
     .toLowerCase()
