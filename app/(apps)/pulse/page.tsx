@@ -228,6 +228,14 @@ export default async function PulsePage({ searchParams }: PageProps<"/pulse">) {
     }
   };
 
+  // Phones keep the name, one status (stage) and the main date (last touch);
+  // the other columns show only when chosen in Columns (Brain, Dec 17 2:35 AM).
+  const phoneExtras: ColKey[] = colsParam
+    ? shown
+        .map((c) => c.key)
+        .filter((k) => k !== "name" && k !== "stage" && k !== "touch")
+    : [];
+
   return (
     <div className="space-y-5">
       <SubTabs
@@ -320,38 +328,37 @@ export default async function PulsePage({ searchParams }: PageProps<"/pulse">) {
       {error ? <p className="text-sm text-danger">{error.message}</p> : null}
 
       <ul className="overflow-hidden rounded-card border border-border bg-surface lg:hidden">
-        {rows.map((c) => {
-          const p = primaryPhone(c);
-          return (
-            <li
-              key={c.id}
-              className="px-4 py-3 odd:bg-surface even:bg-surface-muted"
-            >
+        {rows.map((c) => (
+          <li
+            key={c.id}
+            className="flex items-start justify-between gap-3 px-4 py-3 odd:bg-surface even:bg-surface-muted"
+          >
+            <div className="min-w-0">
               <Link
                 href={`/pulse/${c.id}`}
                 className="font-semibold text-ink hover:text-link"
               >
                 {fullName(c) || "Unnamed"}
               </Link>
-              <div className="flex flex-wrap gap-x-3 text-sm text-ink-soft">
-                {p ? (
-                  <a href={`tel:${p.phone_e164}`} className="hover:text-link">
-                    {phone(p.phone_e164)}
-                  </a>
-                ) : null}
-                {c.email ? (
-                  <span className="min-w-0 break-all">{c.email}</span>
-                ) : null}
+              <div className="text-sm text-ink-soft">{stageLabel(c)}</div>
+              {phoneExtras.length ? (
+                <div className="mt-1 flex flex-wrap gap-x-3 text-sm text-ink-soft">
+                  {phoneExtras.map((k) => (
+                    <span key={k} className="min-w-0 break-all">
+                      {cell(c, k)}
+                    </span>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+            <div className="shrink-0 text-right text-sm">
+              <div className="text-xs font-semibold text-ink-soft">
+                Last touch
               </div>
-              <div className="mt-1 flex flex-wrap gap-x-3 text-sm text-ink-soft">
-                <span>{stageLabel(c)}</span>
-                {c.lead_source?.name ? <span>{c.lead_source.name}</span> : null}
-                {c.tags.length ? <span>{c.tags.join(", ")}</span> : null}
-                <span>Last touch: {touchLink(c)}</span>
-              </div>
-            </li>
-          );
-        })}
+              {touchLink(c)}
+            </div>
+          </li>
+        ))}
         {rows.length === 0 && (
           <li className="p-4 text-sm text-ink-soft">No one matches.</li>
         )}
