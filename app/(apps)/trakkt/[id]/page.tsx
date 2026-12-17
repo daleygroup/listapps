@@ -35,6 +35,7 @@ import {
 } from "@/lib/format";
 import { accountZone } from "@/lib/services/account-zone";
 import { DueChip } from "@/components/apps/due-chip";
+import { docChecklist, type DocType } from "@/lib/doc-checklist";
 import {
   addNote,
   setTaskStatus,
@@ -201,7 +202,7 @@ export default async function DealPage({
     supabase
       .from("transaction_documents")
       .select(
-        "id, file_name, review_status, created_at, document_type:document_types(name)",
+        "id, file_name, review_status, created_at, document_type_id, document_type:document_types(name)",
       )
       .eq("transaction_id", id)
       .order("created_at", { ascending: false })
@@ -211,14 +212,16 @@ export default async function DealPage({
           file_name: string;
           review_status: string;
           created_at: string;
+          document_type_id: string | null;
           document_type: { name: string } | null;
         }[]
       >(),
     supabase
       .from("document_types")
-      .select("id, name")
+      .select("id, name, category, client_type, required")
       .in("account_id", accountIds)
-      .order("name"),
+      .order("name")
+      .returns<DocType[]>(),
     supabase
       .from("commission_lines")
       .select("id, payee_kind, payee_name, percent, amount, paid_on")
@@ -499,6 +502,9 @@ export default async function DealPage({
 
           <section className="rounded-card border border-border bg-surface p-4">
             <h2 className="mb-3 font-semibold">Documents</h2>
+            <RequiredDocs
+              groups={docChecklist(docTypes ?? [], deal.side, docs ?? [])}
+            />
             <DocUpload transactionId={deal.id} types={docTypes ?? []} />
             {(docs ?? []).length === 0 ? (
               <p className="mt-3 text-sm text-ink-muted">No documents yet.</p>
@@ -872,5 +878,58 @@ export default async function DealPage({
         </aside>
       </div>
     </div>
+  );
+}
+
+/** T11: the required documents for this deal's side, ticked once uploaded. */
+function RequiredDocs({ groups }: { groups: ReturnType<typeof docChecklist> }) {
+  const items = groups.flatMap((g) => g.items);
+  if (!items.length) return null;
+  const done = items.filter((i) => i.uploaded > 0).length;
+  return (
+    <details className="mb-3 rounded-control border border-border">
+      <summary className="flex min-h-tap cursor-pointer items-center justify-between gap-2 px-3 text-sm font-semibold">
+        <span>Required documents</span>
+        <span
+          className={done === items.length ? "text-success" : "text-ink-soft"}
+        >
+          {done} of {items.length} in
+        </span>
+      </summary>
+      <div className="space-y-3 border-t border-border px-3 py-2">
+        {groups.map((g) => (
+          <div key={g.category}>
+            <p className="text-xs font-bold uppercase tracking-wide text-ink-soft">
+              {g.category}
+            </p>
+            <ul className="mt-1">
+              {g.items.map((i) => (
+                <li
+                  key={i.id}
+                  className="flex items-center justify-between gap-2 py-1 text-sm"
+                >
+                  <span className="flex min-w-0 items-center gap-2">
+                    <span
+                      aria-hidden
+                      className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded border text-xs font-bold ${i.uploaded ? "border-success bg-success text-surface" : "border-border-strong"}`}
+                    >
+                      {i.uploaded ? "✓" : ""}
+                    </span>
+                    <span className="min-w-0">{i.name}</span>
+                  </span>
+                  <span className="shrink-0 text-xs font-semibold text-ink-soft">
+                    {i.approved
+                      ? "Approved"
+                      : i.uploaded
+                        ? "Uploaded"
+                        : "Missing"}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </details>
   );
 }

@@ -87,7 +87,7 @@
 | T8 | Vendors on a deal (escrow, title, lender, warranty, inspector), vendor directory | Doc 02 TC-2 | Built (run 457: Admin > Vendors; Vendors panel on the deal page) |
 | T9 | TC intake forms (TC-1 deal info, TC-2 vendors, TC-3 dates) with validation hints | Doc 02, Sisu import (13 forms, 580 fields) | Not built in UI |
 | T10 | Documents: upload, review, delete rules | Export 9.1 | Built (D-015 delete rule) |
-| T11 | Document folders and types, "Finalized" naming, required-document checklist | Doc 02 Dotloop rules | Partly (types imported, not used) |
+| T11 | Document folders and types, "Finalized" naming, required-document checklist | Doc 02 Dotloop rules | Mostly (required-document checklist on each deal from the account's own types, matched to the deal side). Open: folders and "Finalized" naming |
 | T12 | Commission lines, paid status | Export 9.1 | Built |
 | T13 | Commission templates; GCI vs what the team keeps after splits and referrals | Doc 02 Reporting | Partly |
 | T14 | Earnest money: amount, holder, due date, Needed/Received, receipt | Doc 02 | Not built |
