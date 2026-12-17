@@ -57,18 +57,33 @@ export function SortTh({
   );
 }
 
+/** Where a list switches from stacked rows to a table. */
+export type TableFrom = "md" | "lg";
+export const STACKED: Record<TableFrom, string> = {
+  md: "md:hidden",
+  lg: "lg:hidden",
+};
+export const TABLE: Record<TableFrom, string> = {
+  md: "hidden md:block",
+  lg: "hidden lg:block",
+};
+
 /** Phones have no column titles to click, so they get a Sort by choice. */
 export function PhoneSort<K extends string>({
   columns,
   value,
   hidden,
+  tableFrom = "md",
 }: {
   columns: readonly ListColumn<K>[];
   value: string;
   hidden: Record<string, string>;
+  tableFrom?: TableFrom;
 }) {
   return (
-    <form className="flex flex-wrap items-center gap-2 text-sm md:hidden">
+    <form
+      className={`flex flex-wrap items-center gap-2 text-sm ${STACKED[tableFrom]}`}
+    >
       <Hidden values={hidden} />
       <label className="flex items-center gap-2 font-semibold text-ink-soft">
         Sort by

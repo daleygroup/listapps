@@ -10,11 +10,17 @@ import { AdminPanel } from "./admin-panel";
  * ListApps staff only. Customers (at any level of the tree) see a plain
  * "not available" line and nothing else. Shows nothing until D-004.
  */
-export async function StaffSection() {
+type Params = Record<string, string | string[] | undefined>;
+
+export async function StaffSection({
+  searchParams,
+}: {
+  searchParams: Promise<Params>;
+}) {
   // Outside the try: during the build this signal must reach Next.js.
   await connection();
   try {
-    return await StaffSectionInner();
+    return await StaffSectionInner(await searchParams);
   } catch (err) {
     console.error("Staff page: database unavailable", err);
     return (
@@ -26,7 +32,7 @@ export async function StaffSection() {
   }
 }
 
-async function StaffSectionInner() {
+async function StaffSectionInner(sp: Params) {
   await connection();
   const sql = getServerSql();
   const user = sql ? await getAuthUser() : null;
@@ -43,7 +49,9 @@ async function StaffSectionInner() {
     return <p className="text-ink-muted">This page is for ListApps staff.</p>;
   }
   const isAdmin = ["owner", "superadmin"].includes(staff.staffRole);
-  const panel = isAdmin ? <AdminPanel sql={sql} meId={user.id} /> : null;
+  const panel = isAdmin ? (
+    <AdminPanel sql={sql} meId={user.id} sp={sp} />
+  ) : null;
   if (await getActiveSession(sql, user.id)) {
     return (
       <>

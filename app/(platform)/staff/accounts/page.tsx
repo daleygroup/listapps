@@ -198,6 +198,7 @@ async function Accounts({
         </p>
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <PhoneSort
+            tableFrom="lg"
             columns={COLUMNS}
             value={sort ? `${sort.key}.${sort.dir}` : ""}
             hidden={{ q, type, status, cols: colsParam }}
@@ -217,7 +218,7 @@ async function Accounts({
         </div>
       </div>
 
-      <ul className="overflow-hidden rounded-card border border-border bg-surface md:hidden">
+      <ul className="overflow-hidden rounded-card border border-border bg-surface lg:hidden">
         {rows.map((a) => (
           <li key={a.id} className="odd:bg-surface even:bg-surface-muted">
             <Link
@@ -244,7 +245,7 @@ async function Accounts({
         )}
       </ul>
 
-      <div className="hidden overflow-x-auto rounded-card border border-border bg-surface md:block">
+      <div className="hidden overflow-x-auto rounded-card border border-border bg-surface lg:block">
         <table className="w-full text-sm">
           <thead className="border-b border-border bg-surface-muted text-left">
             <tr>

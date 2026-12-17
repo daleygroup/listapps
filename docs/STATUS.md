@@ -135,5 +135,5 @@ Brought in from the AI Brain doc "ListApps Admin and Staff Design (addendum to v
 - [ ] AD-10 Teams and offices page for brokerage owners and admins
 - [ ] AD-11 App status and early access (after D-023), Platform theme editor
 - [x] LIST-1 Trakkt deals list follows the list rule: column titles sort both ways (client, address, side, status, price, closing date, main status), side filter, column chooser, alternating rows; phones get stacked rows with a Sort by choice. DONE.
-- [ ] LIST-2 Apply the list rule to Trakkt tasks, Pulse contacts, staff accounts and staff people lists. Staff accounts DONE (shared pieces in components/list/list-rule.tsx and readListParams in lib/list-sort.ts); Trakkt tasks, Pulse contacts and staff people still to do.
+- [ ] LIST-2 Apply the list rule to Trakkt tasks, Pulse contacts, staff accounts and staff people lists. Staff accounts and staff People DONE (shared pieces in components/list/list-rule.tsx and readListParams in lib/list-sort.ts; staff lists switch to a table from laptop width because of the side menu); Trakkt tasks and Pulse contacts still to do.
 - [ ] AD-12 (P, later) Proposal 014 sales database, then the Sales team page
