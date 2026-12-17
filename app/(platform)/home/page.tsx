@@ -70,7 +70,9 @@ async function Home() {
           .from("contacts")
           .select("id", { count: "exact", head: true })
           .in("account_id", accountIds)
-          .gte("created_at", `${week.start}T00:00:00`),
+          .gte("created_at", `${week.start}T00:00:00`)
+          // Contacts moved over in the one-time Sisu import are not new.
+          .is("external_ids->sisu_transaction", null),
       ),
       count(
         supabase
