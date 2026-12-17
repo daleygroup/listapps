@@ -93,8 +93,9 @@ beforeAll(async () => {
   // One contact and one deal in every account, written with server privileges.
   for (const key of ["brk-a", "team-a1", "team-a2", "brk-b"]) {
     const [c] = await sql<{ id: string }[]>`
-      insert into public.contacts (account_id, first_name, last_name, email)
-      values (${A[key]}, 'Contact', ${key}, ${`${key}@client.test`}) returning id`;
+      insert into public.contacts (account_id, first_name, last_name, email, owner_user_id)
+      values (${A[key]}, 'Contact', ${key}, ${`${key}@client.test`},
+              ${key === "brk-b" ? U.bOwner : U.teamOwner}) returning id`;
     C[key] = c.id;
     const [t] = await sql<{ id: string }[]>`
       insert into public.transactions (account_id, side, address_line1, sale_price, gci)
@@ -279,24 +280,59 @@ describe("ListApps staff", () => {
     expect(await visibleDeals(U.staffOwner)).toHaveLength(4);
   });
 
-  // KNOWN GAP, see docs/proposals/003-pulse-trakkt-security-fixes.md (D-015).
   // CLAUDE.md section 4: "sales must not be able to read customer contacts or
-  // listing content." Migration 0005 lets every staff role read every Pulse
-  // and Trakkt row. `it.fails` keeps CI green while the gap exists and turns
-  // red the moment an approved fix lands, so this line must then become `it`.
-  it.fails(
-    "sales staff cannot read customer contacts, deals or commissions",
-    async () => {
-      for (const who of [U.staffSales, U.staffSalesAdmin]) {
-        const n = await asUser(sql, who, async (tx) => {
-          const [{ count }] = await tx<{ count: number }[]>`
+  // listing content." Closed by migration 0007 (D-015).
+  it("sales staff cannot read customer contacts, deals or commissions", async () => {
+    for (const who of [U.staffSales, U.staffSalesAdmin]) {
+      const n = await asUser(sql, who, async (tx) => {
+        const [{ count }] = await tx<{ count: number }[]>`
           select (select count(*) from public.contacts)
                + (select count(*) from public.transactions)
                + (select count(*) from public.commission_lines) as count`;
-          return Number(count);
-        });
-        expect(n).toBe(0);
-      }
-    },
-  );
+        return Number(count);
+      });
+      expect(n).toBe(0);
+    }
+  });
+});
+
+describe("D-015 contact owners and deal documents", () => {
+  it("a contact created by a person is owned by them, and an owner is required", async () => {
+    const owner = await asUser(sql, U.agent, async (tx) => {
+      const [r] = await tx<
+        { owner_user_id: string; acquisition_class: string }[]
+      >`
+        insert into public.contacts (account_id, first_name) values (${A["team-a1"]}, 'Mine')
+        returning owner_user_id, acquisition_class`;
+      return r;
+    });
+    expect(owner.owner_user_id).toBe(U.agent);
+    expect(owner.acquisition_class).toBe("agent_imported");
+    await expect(
+      sql`insert into public.contacts (account_id, first_name) values (${A["team-a1"]}, 'Nobody')`,
+    ).rejects.toThrow(/owner_user_id/);
+  });
+
+  it("only the uploader or an admin can delete a deal document, and it is logged", async () => {
+    const [doc] = await sql<{ id: string }[]>`
+      insert into public.transaction_documents
+        (account_id, transaction_id, file_name, storage_path, uploaded_by_user_id)
+      values (${A["team-a1"]}, ${T["team-a1"]}, 'a.pdf', ${`${T["team-a1"]}/a.pdf`}, ${U.teamOwner})
+      returning id`;
+    const deleted = (who: string) =>
+      asUser(
+        sql,
+        who,
+        async (tx) =>
+          (
+            await tx`delete from public.transaction_documents where id = ${doc.id} returning id`
+          ).length,
+      );
+    expect(await deleted(U.agent)).toBe(0);
+    expect(await deleted(U.teamAdmin)).toBe(1);
+    const [{ n }] = await sql<{ n: number }[]>`
+      select count(*)::int as n from public.audit_logs
+      where action = 'transaction_document.deleted' and target_id = ${doc.id}`;
+    expect(n).toBe(1);
+  });
 });

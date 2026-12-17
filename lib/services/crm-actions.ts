@@ -462,11 +462,17 @@ export async function deleteDocument(form: FormData) {
     .eq("id", id)
     .single();
   if (!doc) return;
-  const { error } = await supabase
+  // D-015: only the uploader or an owner/admin may delete; anyone else gets no rows back.
+  const { data: removed, error } = await supabase
     .from("transaction_documents")
     .delete()
-    .eq("id", id);
+    .eq("id", id)
+    .select("id");
   if (error) throw new Error(error.message);
+  if (!removed?.length)
+    throw new Error(
+      "Only the person who uploaded this document, or an owner or admin, can delete it.",
+    );
   if (doc.storage_path)
     await supabase.storage
       .from("transaction-documents")

@@ -1,6 +1,6 @@
 # Proposal 003: Pulse and Trakkt security fixes
 
-**Status:** PENDING (decision D-015 in `docs/DECISIONS.md`)
+**Status:** APPROVED (decision D-015 in `docs/DECISIONS.md`)
 **Written:** 2026-12-16 by a background build run
 **Scope:** changes to the security rules on the Pulse and Trakkt tables Joseph approved under D-014 (migration `0005_pulse_trakkt_core`, `0006_transaction_document_storage`). No new tables. Nothing is dropped or renamed.
 

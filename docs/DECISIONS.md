@@ -142,7 +142,7 @@ Format: ID, status, date, the question in plain language, options, recommendatio
 - **For background runs:** treat Pulse and Trakkt as in scope. Do not rewrite or drop these tables; propose changes the normal way.
 
 ## D-015 Close three security gaps in the Pulse and Trakkt tables
-- **Status:** PENDING
+- **Status:** APPROVED by Joseph, 2026-12-16 ("Approve D-015", typed in a Claude Code desktop session). Applied to development as migration 0007 the same day.
 - **Why:** new automated tests (`lib/db/pulse-trakkt.db.test.ts`) found three places where the D-014 tables break rules in CLAUDE.md. Nothing is exposed today (no ListApps staff accounts exist in development, two active members), but each should be fixed before a second agent or any staff account is added. Details in `docs/proposals/003-pulse-trakkt-security-fixes.md`.
 - **The three gaps:**
   - Gap 1: ListApps **sales** staff can read every customer's contacts, deals, commission splits and deal documents. CLAUDE.md forbids this. Fix: only owner, superadmin and support staff may read, the same rule Milestone 1 uses.
@@ -153,7 +153,7 @@ Format: ID, status, date, the question in plain language, options, recommendatio
   - Q2: Who owns the 162 imported contacts? Recommendation: Joseph, marked "agent imported", unless the Sisu file's assigned agent should be used.
   - Q3: Deal documents: uploader or admin may delete with a log entry (recommended), or never deletable at all?
 - **Recommendation:** approve all three as proposed. Reply "D-015 approved" (with an answer to Q2 if not Joseph) or send changes. The contact backfill touches real data, so it would be applied with Joseph present, like migration 0005.
-- **Joseph's answer:** (waiting)
+- **Joseph's answer:** "Approve D-015". All three fixes as recommended. Q2: the 162 imported contacts are owned by the owner of the account they were imported into (Joseph for The Daley Group), class `agent_imported`. Q3: uploader or owner/admin may delete, logged.
 
 ## D-016 Owner admin panel, staff menu, and a people lookup for "View as"
 - **Status:** APPROVED by Joseph, 2026-12-16, live in a Claude Code desktop session
