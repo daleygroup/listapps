@@ -3,19 +3,27 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const GROUPS = [
+const BASE = [
   {
     title: "Customers",
     items: [
       { href: "/staff/accounts", label: "Accounts" },
-      { href: "/staff", label: "People and view as", exact: true },
+      { href: "/staff", label: "People and view as", exact: true as const },
     ],
   },
-] as const;
+];
+const SAFETY = {
+  title: "Safety",
+  items: [
+    { href: "/staff/sessions", label: "View-as sessions" },
+    { href: "/staff/audit", label: "Audit log" },
+  ],
+};
 
 /** Left menu of the staff console (AD-1). Only rendered for ListApps staff. */
-export function StaffConsoleNav() {
+export function StaffConsoleNav({ showLogs }: { showLogs: boolean }) {
   const path = usePathname();
+  const GROUPS = showLogs ? [...BASE, SAFETY] : BASE;
   return (
     <nav aria-label="Staff console" className="flex flex-col gap-4">
       <span className="inline-flex w-fit items-center rounded-full bg-ink px-3 py-1 text-xs font-bold text-surface">

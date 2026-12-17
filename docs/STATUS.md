@@ -124,7 +124,7 @@ Brought in from the AI Brain doc "ListApps Admin and Staff Design (addendum to v
 - [x] AD-1 Staff console shell: left menu, /staff/accounts tree with search and type and status filters, open any row. DONE.
 - [x] AD-2 Staff account detail at /staff/accounts/[id]: edit name, time zone, status, phone, email, website (logged to audit_logs); see what it sits under and what sits under it; People with role, broker of record, password reset, and remove through the offboarding workflow (staff path added to removeMembership). Only staff Owner and Superadmin can change anything (matches the D-AD-2 recommendation; others see it read-only). Type and "Sits under" stay read-only until proposal 012 (AD-5). DONE.
 - [ ] AD-3 Staff Apps and seats tab: turn apps on and off on existing subscriptions (no new table)
-- [ ] AD-4 Staff logs: view-as sessions with steps, audit log viewer
+- [x] AD-4 Staff logs: /staff/sessions (every view-as session with reason, mode, times, customer notice, link to its steps) and /staff/audit (filter by account and kind, newest 200, CSV export up to 5000). Owner, Superadmin and Support see the lists; only Owner and Superadmin see the before and after values and can export, because they can hold customer contact details. Sales sees neither. DONE.
 - [ ] AD-4b (P) Proposal 013 staff seats and per-person extra permissions, then the Staff team page
 - [ ] AD-5 (P) Proposal 012 move an account under another or make it independent
 - [ ] AD-6 Settings left menu; People and invites with role changes and activity

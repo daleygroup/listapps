@@ -1,10 +1,13 @@
 import { Suspense } from "react";
 import { StaffConsoleNav } from "@/components/staff/staff-console-nav";
 import { staffConsole } from "@/lib/services/staff-console";
+import { LOG_ROLES } from "@/lib/services/staff-logs";
 
 async function Nav() {
   const who = await staffConsole().catch(() => null);
-  return who?.ok ? <StaffConsoleNav /> : null;
+  return who?.ok ? (
+    <StaffConsoleNav showLogs={LOG_ROLES.includes(who.staff.staffRole)} />
+  ) : null;
 }
 
 export default function StaffLayout({ children }: LayoutProps<"/staff">) {
