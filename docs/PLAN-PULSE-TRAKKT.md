@@ -75,7 +75,7 @@
 | T12 | Commission lines, paid status | Export 9.1 | Built |
 | T13 | Commission templates; GCI vs what the team keeps after splits and referrals | Doc 02 Reporting | Partly |
 | T14 | Earnest money: amount, holder, due date, Needed/Received, receipt | Doc 02 | Not built |
-| T15 | Tags on deals | Sisu import | Partly |
+| T15 | Tags on deals | Sisu import | Built (run 457: deal page panel; list filter next) |
 | T16 | Watchers (people notified on a deal) | Schema | Built (run 457: deal page panel; notifications wait for email, D-005) |
 | T17 | Email a deal's agent, TC and client from the deal, using the 56 email templates | Doc 02, Sisu import | Not built (needs a decision: Trakkt or Reach) |
 | T18 | Production dashboard: GCI by month, closed by lead source | Export 9.2 | Built |

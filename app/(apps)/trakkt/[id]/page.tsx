@@ -18,6 +18,7 @@ import { STANDARD_LABEL } from "@/lib/trakkt-fields";
 import { DocUpload } from "@/components/apps/doc-upload";
 import { DealVendors } from "@/components/apps/deal-vendors";
 import { DealWatchers } from "@/components/apps/deal-watchers";
+import { DealTags } from "@/components/apps/deal-tags";
 import { notFound } from "next/navigation";
 import { requireSupabase } from "@/lib/auth/supabase-server";
 import { myAccountIds, myTeamMembers } from "@/lib/services/my-accounts";
@@ -786,6 +787,8 @@ export default async function DealPage({
           </section>
 
           <DealVendors dealId={deal.id} />
+
+          <DealTags dealId={deal.id} />
 
           <DealWatchers dealId={deal.id} />
 

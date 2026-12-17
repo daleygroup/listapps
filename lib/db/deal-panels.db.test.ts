@@ -187,3 +187,47 @@ describe("deal watchers", () => {
     ).rejects.toThrow(/row-level security/);
   });
 });
+
+describe("deal tags", () => {
+  it("a member can tag their team's deal with an existing tag but cannot create a new tag", async () => {
+    const [tag] = await sql<{ id: string }[]>`
+      insert into public.transaction_tags (account_id, name) values (${A["team-a1"]}, 'Cash') returning id`;
+    const linked = await asUser(sql, U.agent, async (tx) => {
+      await tx`insert into public.transaction_tag_links (account_id, account_path, transaction_id, tag_id)
+               values (${A["team-a1"]}, '', ${T["team-a1"]}, ${tag.id})`;
+      return tx`select id from public.transaction_tag_links where tag_id = ${tag.id}`;
+    });
+    expect(linked).toHaveLength(1);
+    await expect(
+      asUser(
+        sql,
+        U.agent,
+        (tx) =>
+          tx`insert into public.transaction_tags (account_id, account_path, name)
+             values (${A["team-a1"]}, '', 'Member tag')`,
+      ),
+    ).rejects.toThrow(/row-level security/);
+  });
+
+  it("a brokerage admin can create a tag; another brokerage cannot tag its deals", async () => {
+    const made = await asUser(
+      sql,
+      U.brkAdmin,
+      (tx) =>
+        tx`insert into public.transaction_tags (account_id, account_path, name)
+           values (${A["team-a1"]}, '', 'Admin tag') returning id`,
+    );
+    expect(made).toHaveLength(1);
+    const [tag] = await sql<{ id: string }[]>`
+      insert into public.transaction_tags (account_id, name) values (${A["brk-b"]}, 'B tag') returning id`;
+    await expect(
+      asUser(
+        sql,
+        U.bOwner,
+        (tx) =>
+          tx`insert into public.transaction_tag_links (account_id, account_path, transaction_id, tag_id)
+             values (${A["team-a1"]}, '', ${T["team-a1"]}, ${tag.id})`,
+      ),
+    ).rejects.toThrow(/row-level security/);
+  });
+});
