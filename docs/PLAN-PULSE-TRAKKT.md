@@ -79,7 +79,7 @@
 | T1e | Fields set at a brokerage show for every team and agent below it | Joseph 2026-12-16 | Needs a database rule change (approval) |
 | T1b | Deals as a Kanban by stage, count and dollar total per column; tabs per record type | Design spec 03, 09 | Not built |
 | T2 | Tasks on deals, task lists and 419 task templates, apply a task list | Sisu import | Built |
-| T3 | Task due dates calculated from contract dates (template offset + anchor) | Sisu templates (`due_offset_days`, `due_anchor`) | Check, likely partly |
+| T3 | Task due dates calculated from contract dates (template offset + anchor) | Sisu templates (`due_offset_days`, `due_anchor`) | Done (set when a task list is applied; open tasks move when the deal date changes, unless their due date was changed by hand). Open: the 128 open imported Sisu tasks have no due date; filling them needs Joseph's OK |
 | T4 | Stage progression: Under Contract, Hurdle 1, Awaiting Inspection, Hurdle 2, Awaiting Appraisal, Hurdle 3, Closing Scheduled, Clear to Close, Closed, Complete | Doc 02 | Partly (stages imported, moved by hand) |
 | T5 | Status changes automatically from dates | Doc 02 | Not built |
 | T6 | Closed cannot move to Complete until every task is done or not applicable | Doc 02 | Not built |

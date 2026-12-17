@@ -3,6 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireSupabase } from "@/lib/auth/supabase-server";
+import {
+  DATE_COLUMNS,
+  dealDates,
+  followDealDates,
+} from "@/lib/services/follow-deal-dates";
 import { FIELD_TYPES } from "@/lib/trakkt-fields";
 
 /**
@@ -321,9 +326,9 @@ export async function saveDealForm(form: FormData) {
     .filter((k) => /^[a-z][a-z0-9_]*$/.test(k));
   const { data: deal, error: readErr } = await supabase
     .from("transactions")
-    .select("custom")
+    .select(DATE_COLUMNS)
     .eq("id", dealId)
-    .single();
+    .single<Record<string, unknown>>();
   if (readErr || !deal) throw new Error("Deal not found.");
   const custom = { ...((deal.custom ?? {}) as Record<string, unknown>) };
   for (const k of keys) {
@@ -339,6 +344,14 @@ export async function saveDealForm(form: FormData) {
     .update({ custom })
     .eq("id", dealId);
   if (error) throw new Error(friendly(error.message));
+  // T3: open template tasks follow any date fields that changed.
+  const moved = await followDealDates(
+    supabase,
+    dealId,
+    dealDates(deal),
+    dealDates({ ...deal, custom }),
+  );
+  if (moved) revalidatePath("/trakkt/tasks");
   revalidatePath(`/trakkt/${dealId}`);
   redirect(`/trakkt/${dealId}?form=${formId}`);
 }

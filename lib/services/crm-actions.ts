@@ -3,6 +3,12 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireSupabase } from "@/lib/auth/supabase-server";
+import { ANCHOR_COLUMNS, addDays } from "@/lib/due-shift";
+import {
+  DATE_COLUMNS,
+  dealDates,
+  followDealDates,
+} from "@/lib/services/follow-deal-dates";
 import { statusFromDates } from "@/lib/deal-status";
 
 type Supabase = Awaited<ReturnType<typeof requireSupabase>>;
@@ -257,9 +263,9 @@ export async function updateDealDetails(form: FormData) {
   const supabase = await requireSupabase();
   const { data: current } = await supabase
     .from("transactions")
-    .select("status")
+    .select(`status, ${DATE_COLUMNS}`)
     .eq("id", id)
-    .single();
+    .single<Record<string, unknown> & { status: string }>();
   const dates = {
     lead_date: text(form, "lead_date"),
     appointment_date: text(form, "appointment_date"),
@@ -285,6 +291,16 @@ export async function updateDealDetails(form: FormData) {
     })
     .eq("id", id);
   if (error) throw new Error(error.message);
+  // T3: open template tasks follow the new dates.
+  if (current) {
+    const moved = await followDealDates(
+      supabase,
+      id,
+      dealDates(current),
+      dealDates({ ...current, ...dates }),
+    );
+    if (moved) revalidatePath("/trakkt/tasks");
+  }
   revalidatePath(`/trakkt/${id}`);
   revalidatePath("/trakkt");
 }
@@ -355,22 +371,6 @@ export async function addTask(form: FormData) {
 }
 
 // ---------- Task lists (checklists imported from Sisu) ----------
-
-const ANCHOR_COLUMNS: Record<string, string> = {
-  under_contract_date: "under_contract_date",
-  finalized_date: "under_contract_date",
-  signed_date: "signed_date",
-  forecasted_closed_date: "forecast_close_date",
-  closed_settlement_date: "closed_date",
-  mls_live_date: "live_date",
-  f_1st_time_appt_met: "appointment_date",
-};
-
-function addDays(isoDate: string, days: number): string {
-  const d = new Date(`${isoDate.slice(0, 10)}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + days);
-  return d.toISOString().slice(0, 10);
-}
 
 /** Adds every task in a checklist to a deal, with due dates from the deal's dates. */
 export async function applyTaskList(form: FormData) {
