@@ -5,6 +5,9 @@
 -- other's contacts. A contact's phones, relationships, activities, calls and
 -- emails follow the contact.
 
+-- ltree operators live in the extensions schema (Supabase keeps them there).
+set local search_path = public, extensions;
+
 -- ---------- Shares ----------
 create table public.contact_shares (
   id uuid primary key default gen_random_uuid(),

@@ -333,10 +333,18 @@ describe("D-015 contact owners and deal documents", () => {
           ).length,
       );
     expect(await deleted(U.agent)).toBe(0);
-    expect(await deleted(U.teamAdmin)).toBe(1);
-    const [{ n }] = await sql<{ n: number }[]>`
-      select count(*)::int as n from public.audit_logs
-      where action = 'transaction_document.deleted' and target_id = ${doc.id}`;
-    expect(n).toBe(1);
+    // asUser rolls back, so the log row is counted inside the same
+    // transaction, with server privileges, right after the admin's delete.
+    const result = await asUser(sql, U.teamAdmin, async (tx) => {
+      const removed = (
+        await tx`delete from public.transaction_documents where id = ${doc.id} returning id`
+      ).length;
+      await tx.unsafe("reset role");
+      const [{ n }] = await tx<{ n: number }[]>`
+        select count(*)::int as n from public.audit_logs
+        where action = 'transaction_document.deleted' and target_id = ${doc.id}`;
+      return { removed, logged: n };
+    });
+    expect(result).toEqual({ removed: 1, logged: 1 });
   });
 });

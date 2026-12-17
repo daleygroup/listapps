@@ -1,6 +1,9 @@
 -- Reverses 0008_contact_privacy: everyone in an account sees its contacts again.
 -- Drops contact_shares (the shares are lost; the audit log keeps the record).
 
+-- ltree operators live in the extensions schema (Supabase keeps them there).
+set local search_path = public, extensions;
+
 drop policy tasks_select on public.tasks;
 create policy tasks_select on public.tasks for select to authenticated
   using ((select app_private.my_account_paths()) @> account_path

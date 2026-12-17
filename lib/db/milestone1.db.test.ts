@@ -133,8 +133,12 @@ describe("migrations", () => {
         "0004",
         "0005",
         "0006",
+        "0007",
+        "0008",
       ]);
-      expect(await migrateDown(s, DIR, 6)).toEqual([
+      expect(await migrateDown(s, DIR, 8)).toEqual([
+        "0008",
+        "0007",
         "0006",
         "0005",
         "0004",
@@ -145,7 +149,7 @@ describe("migrations", () => {
       const [{ n }] =
         await s`select count(*)::int as n from pg_tables where schemaname = 'public'`;
       expect(n).toBe(0);
-      expect(await migrateUp(s, DIR)).toHaveLength(6);
+      expect(await migrateUp(s, DIR)).toHaveLength(8);
     } finally {
       await s.end();
       other.stop();
@@ -159,7 +163,7 @@ describe("migrations", () => {
     expect(rows).toEqual([]);
     const [{ n }] =
       await sql`select count(*)::int as n from pg_tables where schemaname = 'public'`;
-    expect(n).toBe(46);
+    expect(n).toBe(47); // 46 + contact_shares (0008)
   });
 });
 

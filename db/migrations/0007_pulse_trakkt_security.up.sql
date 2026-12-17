@@ -4,6 +4,9 @@
 -- Gap 3: deal documents can be deleted only by the uploader or an account
 --        owner/admin (trakkt.configure), and every deletion is logged.
 
+-- ltree operators live in the extensions schema (Supabase keeps them there).
+set local search_path = public, extensions;
+
 -- ---------- Gap 1 ----------
 do $$
 declare

@@ -1,6 +1,9 @@
 -- Reverses 0007_pulse_trakkt_security. Owners set by the backfill stay set
 -- (the column simply becomes optional again).
 
+-- ltree operators live in the extensions schema (Supabase keeps them there).
+set local search_path = public, extensions;
+
 do $migration$
 begin
   if not exists (select 1 from pg_namespace where nspname = 'storage') then
