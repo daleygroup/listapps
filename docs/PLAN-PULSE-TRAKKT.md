@@ -85,12 +85,12 @@
 | T6 | Closed cannot move to Complete until every task is done or not applicable | Doc 02 | Built (the last stage in the account's own order needs every task done or not needed) |
 | T7 | All contract dates: offer, under contract, inspection, appraisal, other inspections, closing | Doc 02 TC-3 | Partly (some columns; the rest sit in imported custom data) |
 | T8 | Vendors on a deal (escrow, title, lender, warranty, inspector), vendor directory | Doc 02 TC-2 | Built (run 457: Admin > Vendors; Vendors panel on the deal page) |
-| T9 | TC intake forms (TC-1 deal info, TC-2 vendors, TC-3 dates) with validation hints | Doc 02, Sisu import (13 forms, 580 fields) | Not built in UI |
+| T9 | TC intake forms (TC-1 deal info, TC-2 vendors, TC-3 dates) with validation hints | Doc 02, Sisu import (13 forms, 580 fields) | Built (deal page Forms tab fills the account's own forms, with required marks and hints; forms are edited in Trakkt settings) |
 | T10 | Documents: upload, review, delete rules | Export 9.1 | Built (D-015 delete rule) |
 | T11 | Document folders and types, "Finalized" naming, required-document checklist | Doc 02 Dotloop rules | Mostly (required-document checklist on each deal from the account's own types, matched to the deal side). Open: folders and "Finalized" naming |
 | T12 | Commission lines, paid status | Export 9.1 | Built |
 | T13 | Commission templates; GCI vs what the team keeps after splits and referrals | Doc 02 Reporting | Partly |
-| T14 | Earnest money: amount, holder, due date, Needed/Received, receipt | Doc 02 | Not built |
+| T14 | Earnest money: amount, holder, due date, Needed/Received, receipt | Doc 02 | Built as the account's own fields (Earnest Money Amount, Held By, Due Date, Received on the TC-1 and New Pending forms; due dates can drive tasks via T3). Received sits only on the old TC-1 form; adding it to the current form is a settings change for Joseph |
 | T15 | Tags on deals | Sisu import | Built (run 457: deal page panel; list filter next) |
 | T16 | Watchers (people notified on a deal) | Schema | Built (run 457: deal page panel; notifications wait for email, D-005) |
 | T17 | Email a deal's agent, TC and client from the deal, using the 56 email templates | Doc 02, Sisu import | Not built (needs a decision: Trakkt or Reach) |
