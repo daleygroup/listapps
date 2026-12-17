@@ -157,3 +157,33 @@ describe("vendor directory", () => {
     expect(rows).toHaveLength(1);
   });
 });
+
+describe("deal watchers", () => {
+  it("a team member can watch their own team's deal; the other brokerage never sees it", async () => {
+    const added = await asUser(sql, U.agent, async (tx) => {
+      await tx`insert into public.transaction_watchers (account_id, account_path, transaction_id, user_id)
+               values (${A["team-a1"]}, '', ${T["team-a1"]}, ${U.agent})`;
+      return tx`select id from public.transaction_watchers where transaction_id = ${T["team-a1"]}`;
+    });
+    expect(added).toHaveLength(1);
+    const seenByB = await asUser(
+      sql,
+      U.bOwner,
+      (tx) =>
+        tx`select id from public.transaction_watchers where transaction_id = ${T["team-a1"]}`,
+    );
+    expect(seenByB).toHaveLength(0);
+  });
+
+  it("nobody can add a watcher to another brokerage's deal", async () => {
+    await expect(
+      asUser(
+        sql,
+        U.agent,
+        (tx) =>
+          tx`insert into public.transaction_watchers (account_id, account_path, transaction_id, user_id)
+             values (${A["brk-b"]}, '', ${T["brk-b"]}, ${U.agent})`,
+      ),
+    ).rejects.toThrow(/row-level security/);
+  });
+});
