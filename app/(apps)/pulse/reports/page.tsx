@@ -11,6 +11,7 @@ import {
   sortAgents,
   type ActivityKey,
 } from "@/lib/agent-activity";
+import { ReportTabs } from "./report-tabs";
 
 export const metadata = { title: "Reports" };
 
@@ -100,6 +101,7 @@ export default async function ReportsPage({
 
   return (
     <div className="space-y-5">
+      <ReportTabs current="/pulse/reports" />
       <div>
         <h1 className="text-2xl font-semibold">Agent activity</h1>
         <p className="text-sm text-ink-soft">

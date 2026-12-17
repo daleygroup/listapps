@@ -133,3 +133,4 @@
 
 - 2026-12-17: Pulse Tasks (/pulse/tasks) built: tasks on people only, person required when adding; shares one list component with Trakkt Tasks. Trakkt Customize now edits stages, task lists (with tasks and due rules), documents and tags.
 - 2026-12-17: P30 agent activity report built at /pulse/reports (calls, texts, emails, meetings, notes, tasks done per team member; 7, 30, 90 days or 12 months; sortable). Other P30 reports (properties, calls detail, batch emails, marketing) still open.
+- 2026-12-17: P30 lead sources report built at /pulse/reports/sources (people, deals, closed, closing rate, GCI per source, all time).
