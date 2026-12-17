@@ -255,9 +255,9 @@ export function UserActions({ user }: { user: UserRow }) {
       {user.isTest && (
         <OpButton
           user={user}
-          op="delete"
-          label="Delete"
-          confirm={`Delete test user ${user.email}? This cannot be undone.`}
+          op="retire"
+          label="Retire"
+          confirm={`Retire test user ${user.email}? They will not be able to sign in and will drop off this list. Their records stay.`}
         />
       )}
     </div>

@@ -14,7 +14,7 @@ import {
   AdminError,
   createAccount,
   createUser,
-  deleteTestUser,
+  retireTestUser,
   makeReturnToken,
   readReturnToken,
   requireAdminStaff,
@@ -174,9 +174,9 @@ export async function userAction(
       case "reactivate":
         await setSuspended(sql, admin, user.id, userId, false);
         return "Reactivated.";
-      case "delete":
-        await deleteTestUser(sql, user.id, userId);
-        return "Test user deleted.";
+      case "retire":
+        await retireTestUser(sql, user.id, userId);
+        return "Test user retired. They cannot sign in and no longer show here; their records stay.";
       default:
         throw new AdminError("Unknown action.");
     }

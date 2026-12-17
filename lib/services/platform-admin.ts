@@ -115,6 +115,7 @@ export async function listUsers(sql: Sql): Promise<AdminUser[]> {
     from public.users u
     join auth.users au on au.id = u.id
     left join public.platform_staff s on s.user_id = u.id and s.active
+    where not coalesce((au.raw_app_meta_data ->> 'listapps_retired')::boolean, false)
     order by u.email`;
 }
 
@@ -309,54 +310,60 @@ export async function setSuspended(
 }
 
 /**
- * Deletes a test user and closes their personal account. Anything
- * that points at them (deals, contacts, notes) blocks the delete; the
- * message says so and nothing changes.
+ * Retires a test user (D-017, approved 2026-12-16). Nothing is deleted:
+ * the login is blocked and its sessions ended, the person is marked
+ * retired where only the server can write, team memberships are marked
+ * removed, their personal account is closed, and they drop off the people
+ * list. All in one transaction: if any step is refused, nothing changes.
  */
-export async function deleteTestUser(
+export async function retireTestUser(
   sql: Sql,
   staffId: string,
   userId: string,
 ): Promise<void> {
   await requireAdminStaff(sql, staffId);
+  if (userId === staffId) throw new AdminError("You cannot retire yourself.");
   const target = await getTarget(sql, userId);
   if (!target.isTest)
     throw new AdminError(
-      "Real people are never deleted. Suspend them instead; their records stay.",
+      "Real people are never retired here. Suspend them instead; their records stay.",
     );
+  if (target.isStaff)
+    throw new AdminError("Remove their staff role before retiring them.");
   try {
     await asStaff(sql, staffId, async (tx) => {
+      await tx`
+        update public.account_memberships m set status = 'removed'
+        from public.accounts a
+        where a.id = m.account_id and m.user_id = ${userId}
+          and m.status <> 'removed' and a.account_type <> 'individual'`;
+      await tx`
+        update public.accounts a set status = 'closed'
+        where a.account_type = 'individual' and a.status <> 'closed'
+          and exists (select 1 from public.account_memberships m
+                      where m.account_id = a.id and m.user_id = ${userId})`;
+      await tx`update public.users set status = 'suspended' where id = ${userId}`;
+      await tx`
+        update auth.users
+        set banned_until = now() + interval '100 years',
+            raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb)
+                                || '{"listapps_retired": true}'::jsonb
+        where id = ${userId}`;
+      await tx`delete from auth.sessions where user_id = ${userId}`;
       await audit(tx, {
         accountId: target.home,
         actorId: staffId,
-        action: "admin.test_user_deleted",
+        action: "admin.test_user_retired",
         targetType: "user",
         targetId: userId,
         after: { email: target.email },
       });
-      await tx`delete from public.account_memberships where user_id = ${userId}`;
-      await tx`delete from public.agent_profiles where user_id = ${userId}`;
-      // Their personal account is closed, not deleted: the audit log is
-      // permanent and may point at it.
-      await tx`
-        update public.accounts set status = 'closed', created_by_user_id = null
-        where created_by_user_id = ${userId}`;
-      await tx`delete from public.users where id = ${userId}`;
-      await tx`delete from auth.users where id = ${userId}`;
     });
   } catch (err) {
-    const code = (err as { code?: string }).code;
     const message = err instanceof Error ? err.message : "";
-    // The database never lets membership rows be deleted (Milestone 1 rule),
-    // so a test user who ever joined a team or had a personal account cannot
-    // be removed this way. See D-017.
-    if (/never deleted/.test(message))
+    if (/last owner/.test(message))
       throw new AdminError(
-        "Test users cannot be fully deleted yet (the database keeps every membership). Suspend them instead; they can no longer sign in.",
-      );
-    if (code === "23503")
-      throw new AdminError(
-        "This test user still has records (contacts, deals or notes). Suspend them instead, or delete those first.",
+        "This test user is the only owner of a team. Make someone else an owner first.",
       );
     throw err;
   }

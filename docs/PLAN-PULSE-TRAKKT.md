@@ -51,6 +51,22 @@
 | P33 | Global search in the top bar across every app: people (open tasks incl. deal tasks, deals with status and closing date), deals, tasks, documents, vendors, forms and fields. ListVault designs, Openly and Curb join when built | Joseph 2026-12-16 (voice) | Built (ListVault and others pending those apps) |
 | P32 | Collaborators on a person | Design spec 09 | Built as sharing (D-018) |
 
+### Added from the Follow Up Boss tour (docs/spec/FUB-AS-USED.md, 2026-12-16)
+
+| # | Feature | Source | Status |
+|---|---|---|---|
+| P34 | Beats in folders, user ordered and numbered, with live counts; filters on any field incl. custom fields, "in the next N days" on any date, "missing" a field, last contact age | FUB tour 1 | Not built |
+| P35 | Ponds: shared pools of contacts agents can claim from | FUB tour 7 | Not built |
+| P36 | Lead groups: first to claim or round robin, for agents and lenders | FUB tour 7 | Not built |
+| P37 | Lead flow per source: assigned agent, lender, first response, which automation starts | FUB tour 7 | Not built (extends P13) |
+| P38 | Automations: when stage changes, tag added, new lead or appointment set, then change stage, add or remove tag, move to pond, add task, notify someone, start an action plan | FUB tour 8 | Not built |
+| P39 | Action plans in folders: timed steps of email, text and tasks | FUB tour 8 | Not built (sending is Reach) |
+| P40 | Email and text templates in folders (written by the customer; no AI generation) | FUB tour 8 | Not built |
+| P41 | Appointments with customer-defined types and outcomes, shown on the person and the calendar | FUB tour 9 | Not built |
+| P42 | Shared inboxes per phone line with assigned, sent and closed | FUB tour 9 | Not built (needs Twilio, part of P27) |
+| P43 | Do-not-contact flag that blocks every send and list | FUB tour 1 | Not built (part of P14) |
+| P44 | Per-user export permission and agent self-pause of new leads | FUB tour 7 | Not built |
+
 ## Trakkt (replaces Sisu)
 
 **Rule (Joseph, 2026-12-16, voice): everything is fully customizable, the way Sisu is built.** Only a few fields are locked: the transaction ID and the property address (address, city, state, ZIP). Every other field, and every form (Transaction Overview, Buyer Info, Listing Dates, Listing Intake, New Build, New Pending and the rest), is a setting the customer builds. The Daley Group forms are our own setup, not the product. Custom fields belong to whoever sets them up: a user, a team or a brokerage. Nothing customer-specific is hardcoded.

@@ -137,8 +137,10 @@ describe("migrations", () => {
         "0008",
         "0009",
         "0010",
+        "0011",
       ]);
-      expect(await migrateDown(s, DIR, 10)).toEqual([
+      expect(await migrateDown(s, DIR, 11)).toEqual([
+        "0011",
         "0010",
         "0009",
         "0008",
@@ -153,7 +155,7 @@ describe("migrations", () => {
       const [{ n }] =
         await s`select count(*)::int as n from pg_tables where schemaname = 'public'`;
       expect(n).toBe(0);
-      expect(await migrateUp(s, DIR)).toHaveLength(10);
+      expect(await migrateUp(s, DIR)).toHaveLength(11);
     } finally {
       await s.end();
       other.stop();

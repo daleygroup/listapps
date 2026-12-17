@@ -13,7 +13,7 @@ vi.mock("server-only", () => ({}));
 const {
   AdminError,
   createAccount,
-  deleteTestUser,
+  retireTestUser,
   getAccountDetail,
   listAccountTree,
   setMembershipRole,
@@ -136,9 +136,9 @@ describe("test users come only from server-written app_metadata", () => {
 
   it("never deletes a real person, even one who flagged themselves", async () => {
     await expect(
-      deleteTestUser(sql, OWNER, SELF_FLAGGED),
+      retireTestUser(sql, OWNER, SELF_FLAGGED),
     ).rejects.toBeInstanceOf(AdminError);
-    await expect(deleteTestUser(sql, OWNER, CUSTOMER)).rejects.toBeInstanceOf(
+    await expect(retireTestUser(sql, OWNER, CUSTOMER)).rejects.toBeInstanceOf(
       AdminError,
     );
     const left =
@@ -159,7 +159,7 @@ describe("test users come only from server-written app_metadata", () => {
     await expect(
       startTestSignIn(sql, noAdmin, SUPPORT, TESTER),
     ).rejects.toBeInstanceOf(AdminError);
-    await expect(deleteTestUser(sql, SALES, TESTER)).rejects.toBeInstanceOf(
+    await expect(retireTestUser(sql, SALES, TESTER)).rejects.toBeInstanceOf(
       AdminError,
     );
   });
@@ -176,25 +176,7 @@ describe("suspending", () => {
   });
 });
 
-describe("deleting a genuine test user", () => {
-  // D-017: the database keeps every membership row, so a full delete is
-  // refused. It must fail with a plain message and change nothing.
-  it("is refused cleanly and changes nothing", async () => {
-    await expect(deleteTestUser(sql, OWNER, TESTER)).rejects.toThrow(
-      /cannot be fully deleted yet/,
-    );
-    expect(
-      await sql`select 1 from public.users where id = ${TESTER}`,
-    ).toHaveLength(1);
-    expect(
-      await sql`select 1 from auth.users where id = ${TESTER}`,
-    ).toHaveLength(1);
-    expect(
-      await sql`select 1 from public.audit_logs
-                where action = 'admin.test_user_deleted' and target_id = ${TESTER}`,
-    ).toHaveLength(0);
-  });
-
+describe("accounts list", () => {
   it("still lists every non-personal account", async () => {
     const accounts = await listAccounts(sql);
     expect(accounts.every((a) => a.accountType !== "individual")).toBe(true);
@@ -318,5 +300,34 @@ describe("staff console accounts (AD-1, AD-2)", () => {
     const [m] = await sql`
       select status, removed_by_user_id from public.account_memberships where id = ${customerM}`;
     expect(m).toEqual({ status: "removed", removed_by_user_id: OWNER });
+  });
+});
+
+describe("retiring a genuine test user (D-017)", () => {
+  it("blocks sign-in, hides them, removes team memberships, keeps every record", async () => {
+    await sql`insert into auth.sessions (user_id) values (${TESTER})`;
+    await retireTestUser(sql, OWNER, TESTER);
+    const [u] = await sql`select status from public.users where id = ${TESTER}`;
+    expect(u.status).toBe("suspended");
+    const [au] = await sql`
+      select banned_until > now() as banned,
+             (raw_app_meta_data ->> 'listapps_retired')::boolean as retired
+      from auth.users where id = ${TESTER}`;
+    expect(au).toEqual({ banned: true, retired: true });
+    expect(
+      await sql`select 1 from auth.sessions where user_id = ${TESTER}`,
+    ).toHaveLength(0);
+    expect(
+      await sql`
+        select 1 from public.account_memberships m
+        join public.accounts a on a.id = m.account_id
+        where m.user_id = ${TESTER} and m.status <> 'removed'
+          and a.account_type <> 'individual'`,
+    ).toHaveLength(0);
+    expect((await listUsers(sql)).some((x) => x.id === TESTER)).toBe(false);
+    expect(
+      await sql`select 1 from public.audit_logs
+                where action = 'admin.test_user_retired' and target_id = ${TESTER}`,
+    ).toHaveLength(1);
   });
 });

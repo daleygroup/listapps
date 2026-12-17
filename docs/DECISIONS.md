@@ -37,7 +37,7 @@ Format: ID, status, date, the question in plain language, options, recommendatio
 - **Progress (2026-11-23, run 270):** project confirmed healthy and empty. A background run's attempt to apply migration 0001 through the connector was refused by the unattended session's permission guard, so scheduled runs cannot apply schema this way on their own. Needs Joseph to either approve the migrations in a live session or add `DATABASE_URL` for `listapps-development` to the build environment (option a). Approval itself stands; this is only how it gets carried out.
 - **Progress (2026-12-05, run 363):** Supabase emailed at 11:13 UTC that an app named "Bolt" (bolt.new) was authorized on the `listapps` Supabase organization. Since then the connector's read-only checks on `listapps-development` fail with "password authentication failed" (project status still healthy), which usually means the database password was reset. Nothing was changed by this run. If Joseph connected Bolt himself, no action is needed beyond knowing the old password no longer works (use the new one if adding `DATABASE_URL`). If he did not, revoke it at Supabase dashboard > Organization > Apps and reset the database password.
 
-## D-005 Email service for invitations and impersonation notices
+- **Status:** APPROVED by Joseph 2026-12-16: Resend (typed "logged in with google on Email Service for resend", answering the recommendation of Resend). Wiring needs a Resend API key in Vercel, which Joseph enters himself, and a verified sending domain.
 - **Status:** PENDING
 - **Options:** Resend (free tier covers 3,000 emails a month, simplest setup), Supabase's built-in email (fine for testing, rate limited, not for customers), Postmark.
 - **Recommendation:** Resend, sending from a subdomain such as `mail.listapps.co` so ListApps email never affects dealwithdaley.com deliverability.
@@ -57,7 +57,7 @@ Format: ID, status, date, the question in plain language, options, recommendatio
   - Option A: the team takes its data and the office keeps a copy of office-generated items.
   - Option B: the office keeps everything and the team gets an export.
   - **Recommendation:** A, and have it written into the customer agreement, since the software should enforce the contract, not invent it.
-- **Joseph's answer:** (waiting)
+- **Joseph's answer:** (a) Retire, approved 2026-12-16.
 
 ## D-008 Invitation email must match the sign-in email
 - **Status:** PENDING (not blocking; built the strict way for now, easy to loosen)
@@ -65,7 +65,7 @@ Format: ID, status, date, the question in plain language, options, recommendatio
 - **Option A (built now):** yes. A forwarded link does nothing for anyone else. If an agent wants to use a different address (for example a personal Gmail for "Sign in with Google"), the inviter resends the invitation to that address.
 - **Option B:** anyone signed in who holds the link can accept it. Fewer support calls, but a forwarded or leaked link lets the wrong person into an office's data.
 - **Recommendation:** A. It costs an occasional resend and protects every office's data.
-- **Joseph's answer:** (waiting)
+- **Joseph's answer:** (a) Retire, approved 2026-12-16.
 
 ## D-009 Until invitation email is set up, may the inviter copy the link and send it themselves?
 - **Status:** PENDING (not blocking other work; only matters if D-005 is not done before the demo office is set up)
@@ -73,7 +73,7 @@ Format: ID, status, date, the question in plain language, options, recommendatio
 - **Option A:** yes, show a "copy link" button after inviting, and also once D-005 is live as a backup. Safe because the link only works for the exact email it was sent to (D-008), expires in 7 days, and works once. Lets the demo office be set up even if email is late.
 - **Option B:** no, links only ever go out by email. Simplest story, but nobody can join until D-005 is done.
 - **Recommendation:** A. It removes D-005 from the demo's critical path at no real risk, given D-008.
-- **Joseph's answer:** (waiting)
+- **Joseph's answer:** (a) Retire, approved 2026-12-16.
 
 ## D-010 Wording of the "ListApps support viewed your account" email
 - **Status:** PENDING (not blocking; nothing is sent until D-005, and the draft is already built so only the words change)
@@ -93,7 +93,7 @@ Format: ID, status, date, the question in plain language, options, recommendatio
   - Q2: Show the staff member's real name, or just "ListApps support"? Recommendation: real name. It matches the promise that every access is accountable.
   - Q3: Where does "contact ListApps support" point (a support email address, or replies to this email)? Needs an address once D-005 is set up. Recommendation: a support@ address on the same sending domain.
 - **Recommendation:** approve as drafted with Q1 and Q2 yes, and name the support address with D-005. Reply "D-010 approved" or send changes.
-- **Joseph's answer:** (waiting)
+- **Joseph's answer:** (a) Retire, approved 2026-12-16.
 
 ## D-011 Wording of the invitation email
 - **Status:** PENDING (not blocking; nothing is sent until D-005, and the draft is already built so only the words change)
@@ -111,7 +111,7 @@ Format: ID, status, date, the question in plain language, options, recommendatio
   - Q1: Include the "every contact you own stays yours" promise in the invitation itself? Recommendation: yes. It is the product guarantee and the best first impression for an agent wary of a new platform.
   - Q2: Greet by name? We usually do not know the invited person's name yet, so "Hi," is the honest default. Recommendation: keep "Hi,".
 - **Recommendation:** approve as drafted. Reply "D-011 approved" or send changes.
-- **Joseph's answer:** (waiting)
+- **Joseph's answer:** (a) Retire, approved 2026-12-16.
 
 ## D-012 Where to run the app so sign-in can be tested
 - **Status:** ANSWERED by D-014 on 2026-12-16 (option a: Vercel, development variables only, https://listapps-rose.vercel.app)
@@ -120,7 +120,7 @@ Format: ID, status, date, the question in plain language, options, recommendatio
   - (a) Joseph creates a free Vercel account (Hobby plan), connects it to the `daleygroup/listapps` GitHub repo, and pastes the development variables into Vercel. Every push then gets a private preview link. Vercel is already the chosen host in docs/02.
   - (b) Run it on Joseph's own computer through the desktop app. Works, but only while his computer is on.
 - **Recommendation:** (a). Development variables only; production stays untouched.
-- **Joseph's answer:** (waiting)
+- **Joseph's answer:** (a) Retire, approved 2026-12-16.
 
 ## D-013 May runs write the Milestone 2 proposal while Milestone 1 checks wait?
 - **Status:** PENDING
@@ -129,7 +129,7 @@ Format: ID, status, date, the question in plain language, options, recommendatio
   - (a) Yes: runs write `docs/proposals/002-milestone-2-listings.md` now (the five tables from CLAUDE.md section 12: properties, listings, listing assignments, listing status history, basic listing photos), in plain language with the privacy rules, and add it here as PENDING. No migrations and no screens until Joseph approves it and Milestone 1 is verified.
   - (b) No: wait until Milestone 1 is verified by hand, as STATUS.md says today.
 - **Recommendation:** (a). It is paperwork only, nothing gets built ahead, and it turns idle runs into a proposal ready for Joseph to read, which saves days against the December target.
-- **Joseph's answer:** (waiting)
+- **Joseph's answer:** (a) Retire, approved 2026-12-16.
 
 ## D-014 Pulse and Trakkt first, to replace Follow Up Boss and Sisu
 - **Status:** APPROVED by Joseph, 2026-12-16, live in a Claude Code desktop session
@@ -163,14 +163,14 @@ Format: ID, status, date, the question in plain language, options, recommendatio
 - **Also:** Pulse and Trakkt lists show only the signed-in person's own accounts, so staff (who can read every account under RLS) do not see other customers' or test teams' records mixed into their own.
 
 ## D-017 What "Delete test user" should do
-- **Status:** PENDING (not blocking other work)
+- **Status:** APPROVED by Joseph 2026-12-16 (Joseph typed "All others approved" on 2026-12-16, answering a numbered list that recommended this as written: suspend the test login and hide it instead of a full delete).
 - **Why:** run 456 found that the "Delete" button for test users on `/staff` can never succeed. Since Milestone 1 the database refuses to delete any membership row ("nothing is ever deleted"), and every user has at least their personal account membership. Today the button now shows a plain message ("Test users cannot be fully deleted yet... Suspend them instead") and changes nothing; before this run it failed with an unhandled error.
 - **Options:**
   - (a) "Delete" becomes "Retire": the test user can no longer sign in, their memberships are marked removed, and they drop off the people list. Records stay. No database change needed, so a background run can build it.
   - (b) A small migration that lets test users (and only test users) have their memberships truly deleted. Needs Joseph's approval and a live session to apply.
 - **Recommendation:** (a). It keeps the "nothing is ever deleted" rule with no exceptions, and it gives you the same result in practice: the test account is gone from your lists and cannot sign in.
 - **Also, from the same run (no decision needed, just so you know):** "test user" was stored in a place every person can edit about themselves, so a real person could have marked themselves as a test user, which the panel would then let staff delete or sign in as. Fixed: the marker now lives where only the server can write it. The one test user already in development was marked the old way, so it now shows as a real person (safe: it cannot be deleted or signed into from the panel). To fix it, create a fresh test user, or in your next live session run one line to re-mark it.
-- **Joseph's answer:** (waiting)
+- **Joseph's answer:** (a) Retire, approved 2026-12-16.
 
 ## D-018 Contacts are private to their owner, the people above them, and anyone they share with
 - **Status:** APPROVED by Joseph, 2026-12-16 ("Yes, build D-017", typed in a Claude Code desktop session, answering the proposal written there as "D-017"; renumbered D-018 because D-017 was already taken).
@@ -189,7 +189,7 @@ Format: ID, status, date, the question in plain language, options, recommendatio
 - **First integration (Phase 3):** Follow Up Boss, chosen by Joseph 2026-12-16 ("Follow Up Boss"). Google Contacts comes after.
 
 ## D-020 A brokerage's setup flows down to its teams and agents
-- **Status:** PENDING. Proposal: `docs/proposals/005-setup-flows-down.md`. Asked for by Joseph 2026-12-16 ("Write it up") after the fields and forms builder shipped.
+- **Status:** APPROVED by Joseph 2026-12-16 (Joseph typed "All others approved" on 2026-12-16, answering a numbered list that recommended this as written). Proposal: `docs/proposals/005-setup-flows-down.md`. Asked for by Joseph 2026-12-16 ("Write it up") after the fields and forms builder shipped.
 - **What it does:** fields, forms, stages, lead sources, lost reasons, tags, document types and folders, task lists, task templates and email templates made at a brokerage become visible, read-only, to every team and agent under it. Customer data is unchanged. Other brokerages still see nothing.
 - **Open questions:** commission split plans (recommend not yet), vendors (recommend yes), letting a team hide a brokerage item (recommend not now).
 
@@ -204,17 +204,17 @@ Format: ID, status, date, the question in plain language, options, recommendatio
 - **Open questions:** team keeps from every commission line or only paid ones (recommend every line); a listing with no BAC % uses the default buyer % (recommend yes).
 
 ## D-UX (Design Handoff v3, recorded 2026-12-16 from the AI Brain)
-- **Status:** RECORDED, waiting for Joseph to confirm in chat. The brief (`docs/design/DESIGN-HANDOFF.md`, Brain doc "ListApps Design Handoff v3") says D-UX-0 to D-UX-9 and D-UX-20 to D-UX-35 were approved by Joseph in a voice session on 2026-12-16; this repo has not heard that from him directly, so nothing that needs a migration is built from them yet. Section 11 items (D-UX-4, 10 to 19, 36 to 38) are PENDING.
+- **Status:** APPROVED by Joseph 2026-12-16 (Joseph typed "All others approved" on 2026-12-16, answering a numbered list that recommended this as written: confirm D-UX-0 to D-UX-9 and D-UX-20 to D-UX-35 as written). Section 11 items (D-UX-4, 10 to 19, 36 to 38) stay PENDING; they were not on the list.
 - **Built so far without a migration:** UX-1 design system foundation (tokens added, muted text darkened per D-UX-34, Inter, logos, app icons, `[data-app]` scoping, `.app-menu`) and UX-20 due-date chips (D-UX-21). Existing colors (red primary, dark top bar) stay until the header and menu bar plan (UX-4, UX-5) is shown to Joseph.
 - **Numbering:** the brief's proposals 004 to 011 clash with proposals already in this repo (005 setup flows down, 006 vendor offices, 007 income). When written they take the next free numbers from 008 up.
 
 ## D-023 Which apps are open: Pulse and Trakkt on, placeholders coming soon (UX-3)
-- **Status:** PENDING. Proposal: `docs/proposals/004-application-statuses.md`.
+- **Status:** APPROVED by Joseph 2026-12-16 (Joseph typed "All others approved" on 2026-12-16, answering a numbered list that recommended this as written, including The Daley Group's free Pulse and Trakkt subscriptions until billing exists). Proposal: `docs/proposals/004-application-statuses.md`.
 - **What it does:** Pulse and Trakkt become available; Openly, ListVault and Curb become coming soon; Stash is added; switcher order follows the build order. The Daley Group gets Pulse and Trakkt turned on, free, until billing exists.
 
 ## D-AD Admin and staff decisions (from docs/design/ADMIN-AND-STAFF.md)
 
-- **Status:** PENDING. Recorded 2026-12-16 from the AI Brain addendum; waiting for Joseph.
+- **Status:** D-AD-1, D-AD-2, D-AD-3 and D-AD-4 APPROVED by Joseph 2026-12-16 (Joseph typed "All others approved" on 2026-12-16, answering a numbered list that recommended this as written). D-AD-1 is done through proposal 012, which still needs its own APPROVED before anything moves. D-AD-5 (sales commission) stays open until the sales team is hired.
 - **D-AD-1** Make The Daley Group an independent team now, or keep it under KW Metro South until proposal 012 is done. Recommendation: move it with AD-5.
 - **D-AD-2** Only staff Owner and Superadmin may edit customer accounts. Recommendation: yes. (AD-2 is built this way already; it is the stricter choice.)
 - **D-AD-3** A team owner can see the brokerage's settings above them, read-only. Recommendation: yes.

@@ -41,7 +41,7 @@ describe("mailerFromEnv", () => {
       reason: SITE_URL_MISSING,
     });
   });
-  it("sends nothing until an email service is chosen (D-005)", async () => {
+  it("sends nothing until the Resend key and sender are set (D-005)", async () => {
     const mailer = mailerFromEnv({
       LISTAPPS_SITE_URL: "https://app.example.test",
     });
@@ -49,5 +49,42 @@ describe("mailerFromEnv", () => {
       sent: false,
       reason: EMAIL_NOT_CHOSEN,
     });
+  });
+});
+
+describe("Resend mailer (D-005)", () => {
+  const env = {
+    LISTAPPS_SITE_URL: "https://app.example.test",
+    RESEND_API_KEY: "test-key",
+    EMAIL_FROM: "ListApps <hello@example.test>",
+  };
+  it("posts the message to Resend and reports it sent", async () => {
+    const calls: { url: string; init: RequestInit }[] = [];
+    const mailer = mailerFromEnv(env, async (url, init) => {
+      calls.push({ url, init });
+      return new Response("{}", { status: 200 });
+    });
+    expect(await mailer.send(email)).toEqual({ sent: true });
+    expect(calls[0].url).toBe("https://api.resend.com/emails");
+    expect(JSON.parse(String(calls[0].init.body))).toEqual({
+      from: env.EMAIL_FROM,
+      to: [email.to],
+      subject: "s",
+      text: "t",
+    });
+  });
+  it("says plainly when Resend refuses or cannot be reached", async () => {
+    const refused = mailerFromEnv(
+      env,
+      async () => new Response("", { status: 422 }),
+    );
+    expect(await refused.send(email)).toEqual({
+      sent: false,
+      reason: "The email service refused the message (status 422).",
+    });
+    const down = mailerFromEnv(env, async () => {
+      throw new Error("offline");
+    });
+    expect((await down.send(email)).sent).toBe(false);
   });
 });
