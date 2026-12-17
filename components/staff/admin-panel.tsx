@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Sql } from "postgres";
 import { createSupabaseAdminClient } from "@/lib/auth/supabase-admin";
 import { listAccounts, listUsers } from "@/lib/services/platform-admin";
@@ -40,7 +41,14 @@ export async function AdminPanel({ sql, meId }: { sql: Sql; meId: string }) {
             <tbody>
               {accounts.map((a) => (
                 <tr key={a.id} className="border-t border-border">
-                  <td className="p-2">{a.name}</td>
+                  <td className="p-2">
+                    <Link
+                      href={`/staff/accounts/${a.id}`}
+                      className="font-semibold text-link"
+                    >
+                      {a.name}
+                    </Link>
+                  </td>
                   <td className="p-2 capitalize">{a.accountType}</td>
                   <td className="p-2">{a.parentName ?? ""}</td>
                   <td className="p-2">{a.members}</td>

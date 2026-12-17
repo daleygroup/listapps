@@ -116,3 +116,21 @@ Source: AI Brain "ListApps Design Handoff v3" (in repo at `docs/design/`, Joseph
 - UX-6 Home at /home: DONE. Sign-in and the logo go there; today cards (tasks due today, contacts added this week, closings this week) and every app with Open or Coming soon. "Listings waiting on something" waits for listings; phone bottom bar waits for UX-19.
 - UX-7 `<AppUnavailable>` replaces the Curb, ListVault and Openly placeholders: DONE. The "not on your account" guard waits on D-023 (no app subscriptions exist yet).
 - Waiting on Joseph: confirm the D-UX decisions (DECISIONS.md), and see the plan before UX-4, UX-10, UX-13, UX-17, UX-18.
+
+## Admin and staff (docs/design/ADMIN-AND-STAFF.md, added 2026-12-16)
+
+Brought in from the AI Brain doc "ListApps Admin and Staff Design (addendum to v3)" and its screens zip v2. Joseph's email was replaced with staff-owner@example.com in the screens (public repo).
+
+- [x] AD-1 Staff console shell: left menu, /staff/accounts tree with search and type and status filters, open any row. DONE.
+- [x] AD-2 Staff account detail at /staff/accounts/[id]: edit name, time zone, status, phone, email, website (logged to audit_logs); see what it sits under and what sits under it; People with role, broker of record, password reset, and remove through the offboarding workflow (staff path added to removeMembership). Only staff Owner and Superadmin can change anything (matches the D-AD-2 recommendation; others see it read-only). Type and "Sits under" stay read-only until proposal 012 (AD-5). DONE.
+- [ ] AD-3 Staff Apps and seats tab: turn apps on and off on existing subscriptions (no new table)
+- [ ] AD-4 Staff logs: view-as sessions with steps, audit log viewer
+- [ ] AD-4b (P) Proposal 013 staff seats and per-person extra permissions, then the Staff team page
+- [ ] AD-5 (P) Proposal 012 move an account under another or make it independent
+- [ ] AD-6 Settings left menu; People and invites with role changes and activity
+- [ ] AD-7 Apps and seats (read-only) and Who controls settings (after proposal 006)
+- [ ] AD-8 Team profile and Branding on brand_kits
+- [ ] AD-9 My profile and My preferences on agent_profiles
+- [ ] AD-10 Teams and offices page for brokerage owners and admins
+- [ ] AD-11 App status and early access (after D-023), Platform theme editor
+- [ ] AD-12 (P, later) Proposal 014 sales database, then the Sales team page

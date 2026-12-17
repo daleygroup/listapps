@@ -21,9 +21,12 @@ import {
   RETURN_COOKIE,
   returnToStaff,
   setSuspended,
+  setMembershipRole,
   setTestPassword,
   startTestSignIn,
+  updateAccount,
 } from "./platform-admin";
+import { OffboardingError, removeMembership } from "./offboarding";
 
 /**
  * Server Actions for the owner's admin panel (/staff). The acting staff
@@ -51,7 +54,7 @@ const field = (form: FormData, name: string) => {
 async function run(fn: () => Promise<string | void>): Promise<FormResult> {
   try {
     const notice = await fn();
-    revalidatePath("/staff");
+    revalidatePath("/staff", "layout");
     return { notice: notice || "Done." };
   } catch (err) {
     if (err instanceof AdminError) return { error: err.message };
@@ -196,4 +199,60 @@ export async function returnToStaffAction(): Promise<void> {
   const tokenHash = await returnToStaff(sql, admin, user.id, staffId);
   await supabase.auth.verifyOtp({ type: "email", token_hash: tokenHash });
   redirect("/staff");
+}
+
+/** Staff account detail (AD-2): name, time zone, status, contact details. */
+export async function updateAccountAction(
+  _prev: FormResult,
+  form: FormData,
+): Promise<FormResult> {
+  return run(async () => {
+    const { sql, user } = await context();
+    await updateAccount(sql, user.id, field(form, "accountId"), {
+      name: field(form, "name"),
+      timezone: field(form, "timezone"),
+      status: field(form, "status"),
+      phone: field(form, "phone"),
+      email: field(form, "email"),
+      websiteUrl: field(form, "websiteUrl"),
+    });
+    return "Saved.";
+  });
+}
+
+/** Staff account detail (AD-2): change a role, or remove someone through offboarding. */
+export async function membershipAction(
+  _prev: FormResult,
+  form: FormData,
+): Promise<FormResult> {
+  return run(async () => {
+    const { sql, user } = await context();
+    const membershipId = field(form, "membershipId");
+    if (field(form, "op") === "remove") {
+      await requireAdminStaff(sql, user.id);
+      try {
+        const r = await removeMembership(sql, {
+          membershipId,
+          actorUserId: user.id,
+          reason: "Removed by ListApps staff",
+          asStaff: true,
+        });
+        return r.transferIds.length
+          ? "Removed. Their hand-off list is waiting in Settings, Hand-offs, for the person above them."
+          : "Removed.";
+      } catch (err) {
+        if (err instanceof OffboardingError) throw new AdminError(err.message);
+        if (err instanceof Error && /last owner/i.test(err.message))
+          throw new AdminError(
+            "This is the only owner. Make someone else an owner first.",
+          );
+        throw err;
+      }
+    }
+    await setMembershipRole(sql, user.id, membershipId, {
+      role: field(form, "role"),
+      brokerOfRecord: form.get("brokerOfRecord") === "on",
+    });
+    return "Role saved.";
+  });
 }

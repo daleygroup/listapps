@@ -450,3 +450,185 @@ async function oneTimeToken(admin: Admin, email: string): Promise<string> {
     throw new AdminError(error?.message ?? "Could not create the sign-in.");
   return hash;
 }
+
+// ---------------------------------------------------------------- staff console (AD-1, AD-2)
+
+export const ACCOUNT_STATUSES = ["active", "suspended", "closed"] as const;
+
+export interface TreeAccount {
+  id: string;
+  name: string;
+  accountType: string;
+  status: string;
+  parentId: string | null;
+  depth: number;
+  timezone: string;
+  members: number;
+}
+
+/** Every account except personal ones, in tree order (parents before children). */
+export async function listAccountTree(sql: Sql): Promise<TreeAccount[]> {
+  return sql<TreeAccount[]>`
+    select a.id, a.name, a.account_type as "accountType", a.status,
+           a.parent_account_id as "parentId",
+           extensions.nlevel(a.path) - 1 as depth,
+           a.timezone,
+           (select count(*)::int from public.account_memberships m
+             where m.account_id = a.id and m.status = 'active') as members
+    from public.accounts a
+    where a.account_type <> 'individual'
+    order by a.path`;
+}
+
+export interface AccountDetail {
+  id: string;
+  name: string;
+  accountType: string;
+  status: string;
+  timezone: string;
+  phone: string | null;
+  email: string | null;
+  websiteUrl: string | null;
+  createdAt: Date;
+  above: { id: string; name: string; accountType: string }[];
+  below: { id: string; name: string; accountType: string; status: string }[];
+}
+
+export interface AccountPerson {
+  membershipId: string;
+  userId: string | null;
+  name: string | null;
+  email: string;
+  role: string;
+  brokerOfRecord: boolean;
+  status: string;
+  joinedAt: Date | null;
+}
+
+export async function getAccountDetail(
+  sql: Sql,
+  id: string,
+): Promise<{ account: AccountDetail; people: AccountPerson[] } | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const [a] = await sql<Omit<AccountDetail, "above" | "below">[]>`
+    select id, name, account_type as "accountType", status, timezone, phone,
+           email::text as email, website_url as "websiteUrl", created_at as "createdAt"
+    from public.accounts where id = ${id}`;
+  if (!a) return null;
+  const [above, below, people] = await Promise.all([
+    sql<AccountDetail["above"]>`
+      select p.id, p.name, p.account_type as "accountType"
+      from public.accounts t join public.accounts p on p.path operator(extensions.@>) t.path and p.id <> t.id
+      where t.id = ${id} order by extensions.nlevel(p.path)`,
+    sql<AccountDetail["below"]>`
+      select id, name, account_type as "accountType", status
+      from public.accounts where parent_account_id = ${id} order by name`,
+    sql<AccountPerson[]>`
+      select m.id as "membershipId", m.user_id as "userId", u.full_name as name,
+             coalesce(u.email::text, m.invited_email::text) as email, m.role,
+             m.is_broker_of_record as "brokerOfRecord", m.status, m.joined_at as "joinedAt"
+      from public.account_memberships m
+      left join public.users u on u.id = m.user_id
+      where m.account_id = ${id} and m.status <> 'removed'
+      order by case m.role when 'owner' then 0 when 'admin' then 1 else 2 end,
+               coalesce(u.full_name, m.invited_email::text)`,
+  ]);
+  return { account: { ...a, above, below }, people };
+}
+
+function validTimeZone(zone: string): boolean {
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: zone });
+    return zone.includes("/") || zone === "UTC";
+  } catch {
+    return false;
+  }
+}
+
+/** Name, time zone, status and contact details. Type and position stay with proposal 012. */
+export async function updateAccount(
+  sql: Sql,
+  staffId: string,
+  id: string,
+  input: {
+    name: string;
+    timezone: string;
+    status: string;
+    phone: string;
+    email: string;
+    websiteUrl: string;
+  },
+): Promise<void> {
+  await requireAdminStaff(sql, staffId);
+  const name = input.name.trim();
+  if (!name || name.length > 120) throw new AdminError("Enter a name.");
+  if (!validTimeZone(input.timezone))
+    throw new AdminError("Pick a time zone from the list.");
+  if (!(ACCOUNT_STATUSES as readonly string[]).includes(input.status))
+    throw new AdminError("Pick a status.");
+  const email = input.email.trim().toLowerCase();
+  if (email && !EMAIL_RE.test(email))
+    throw new AdminError("That email does not look right.");
+  const site = input.websiteUrl.trim();
+  if (site && !/^https?:\/\/\S+\.\S+$/i.test(site))
+    throw new AdminError("Start the website with https://");
+  await asStaff(sql, staffId, async (tx) => {
+    const [before] = await tx<Record<string, unknown>[]>`
+      select name, timezone, status, phone, email::text as email, website_url
+      from public.accounts where id = ${id} for update`;
+    if (!before) throw new AdminError("That account no longer exists.");
+    const after = {
+      name,
+      timezone: input.timezone,
+      status: input.status,
+      phone: input.phone.trim() || null,
+      email: email || null,
+      website_url: site || null,
+    };
+    await tx`
+      update public.accounts set name = ${after.name}, timezone = ${after.timezone},
+        status = ${after.status}, phone = ${after.phone}, email = ${after.email},
+        website_url = ${after.website_url}
+      where id = ${id}`;
+    const changed = Object.fromEntries(
+      Object.entries(after).filter(([k, v]) => (before[k] ?? null) !== v),
+    );
+    if (Object.keys(changed).length)
+      await audit(tx, {
+        accountId: id,
+        actorId: staffId,
+        action: "staff.account.updated",
+        targetType: "account",
+        targetId: id,
+        after: changed,
+      });
+  });
+}
+
+/** Role and broker-of-record flag. The database keeps at least one owner and audits it. */
+export async function setMembershipRole(
+  sql: Sql,
+  staffId: string,
+  membershipId: string,
+  input: { role: string; brokerOfRecord: boolean },
+): Promise<void> {
+  await requireAdminStaff(sql, staffId);
+  if (!(MEMBER_ROLES as readonly string[]).includes(input.role))
+    throw new AdminError("Pick Owner, Admin or Member.");
+  await asStaff(sql, staffId, async (tx) => {
+    try {
+      const done = await tx`
+        update public.account_memberships
+        set role = ${input.role}, is_broker_of_record = ${input.brokerOfRecord}
+        where id = ${membershipId} and status <> 'removed'`;
+      if (done.count !== 1)
+        throw new AdminError("That person is no longer here.");
+    } catch (err) {
+      if (err instanceof Error && /last owner/i.test(err.message))
+        throw new AdminError(
+          "This is the only owner. Make someone else an owner first.",
+        );
+      throw err;
+    }
+  });
+}

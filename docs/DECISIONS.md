@@ -211,3 +211,12 @@ Format: ID, status, date, the question in plain language, options, recommendatio
 ## D-023 Which apps are open: Pulse and Trakkt on, placeholders coming soon (UX-3)
 - **Status:** PENDING. Proposal: `docs/proposals/004-application-statuses.md`.
 - **What it does:** Pulse and Trakkt become available; Openly, ListVault and Curb become coming soon; Stash is added; switcher order follows the build order. The Daley Group gets Pulse and Trakkt turned on, free, until billing exists.
+
+## D-AD Admin and staff decisions (from docs/design/ADMIN-AND-STAFF.md)
+
+- **Status:** PENDING. Recorded 2026-12-16 from the AI Brain addendum; waiting for Joseph.
+- **D-AD-1** Make The Daley Group an independent team now, or keep it under KW Metro South until proposal 012 is done. Recommendation: move it with AD-5.
+- **D-AD-2** Only staff Owner and Superadmin may edit customer accounts. Recommendation: yes. (AD-2 is built this way already; it is the stricter choice.)
+- **D-AD-3** A team owner can see the brokerage's settings above them, read-only. Recommendation: yes.
+- **D-AD-4** Default staff seats: Owner 1, Superadmin 2, Support 3, Sales admin 1, Sales 4. Recommendation: start there; the Owner can change them.
+- **D-AD-5** Where sales rep commission is tracked. Recommendation: decide when the sales team is hired.

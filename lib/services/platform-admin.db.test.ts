@@ -14,12 +14,17 @@ const {
   AdminError,
   createAccount,
   deleteTestUser,
+  getAccountDetail,
+  listAccountTree,
+  setMembershipRole,
+  updateAccount,
   listAccounts,
   listUsers,
   requireAdminStaff,
   setSuspended,
   startTestSignIn,
 } = await import("./platform-admin");
+const { removeMembership } = await import("./offboarding");
 
 /**
  * D-016: the owner's admin panel. Proves who may use it, that "test user"
@@ -193,5 +198,125 @@ describe("deleting a genuine test user", () => {
   it("still lists every non-personal account", async () => {
     const accounts = await listAccounts(sql);
     expect(accounts.every((a) => a.accountType !== "individual")).toBe(true);
+  });
+});
+
+describe("staff console accounts (AD-1, AD-2)", () => {
+  let brokerageId: string;
+  let teamId: string;
+  let customerM: string;
+  let testerM: string;
+  const details = {
+    name: "Console Team Renamed",
+    timezone: "America/New_York",
+    status: "active",
+    phone: "",
+    email: "",
+    websiteUrl: "",
+  };
+
+  beforeAll(async () => {
+    brokerageId = await createAccount(sql, OWNER, {
+      name: "Console Brokerage",
+      accountType: "brokerage",
+      parentId: null,
+    });
+    teamId = await createAccount(sql, OWNER, {
+      name: "Console Team",
+      accountType: "team",
+      parentId: brokerageId,
+    });
+    [{ id: customerM }] = await sql<{ id: string }[]>`
+      insert into public.account_memberships (account_id, account_path, user_id, role, status)
+      values (${teamId}, '', ${CUSTOMER}, 'owner', 'active') returning id`;
+    [{ id: testerM }] = await sql<{ id: string }[]>`
+      insert into public.account_memberships (account_id, account_path, user_id, role, status)
+      values (${teamId}, '', ${TESTER}, 'member', 'active') returning id`;
+  });
+
+  it("lists the team under its brokerage in tree order", async () => {
+    const tree = await listAccountTree(sql);
+    const b = tree.findIndex((a) => a.id === brokerageId);
+    const t = tree.findIndex((a) => a.id === teamId);
+    expect(b).toBeGreaterThanOrEqual(0);
+    expect(t).toBeGreaterThan(b);
+    expect(tree[t].depth).toBe(tree[b].depth + 1);
+    expect(tree[t].members).toBe(2);
+  });
+
+  it("shows where an account sits and who is on it", async () => {
+    const d = await getAccountDetail(sql, teamId);
+    expect(d?.account.above.map((a) => a.id)).toEqual([brokerageId]);
+    expect(d?.people.map((p) => p.role).sort()).toEqual(["member", "owner"]);
+    expect(await getAccountDetail(sql, "not-a-uuid")).toBeNull();
+  });
+
+  it("lets only admin staff edit an account, and logs it", async () => {
+    await expect(
+      updateAccount(sql, SUPPORT, teamId, details),
+    ).rejects.toBeInstanceOf(AdminError);
+    await expect(
+      updateAccount(sql, OWNER, teamId, { ...details, timezone: "Mars/Base" }),
+    ).rejects.toBeInstanceOf(AdminError);
+    await updateAccount(sql, OWNER, teamId, details);
+    const [row] =
+      await sql`select name, timezone from public.accounts where id = ${teamId}`;
+    expect(row).toEqual({
+      name: "Console Team Renamed",
+      timezone: "America/New_York",
+    });
+    const logged = await sql`
+      select 1 from public.audit_logs
+      where action = 'staff.account.updated' and target_id = ${teamId}
+        and actor_user_id = ${OWNER}`;
+    expect(logged).toHaveLength(1);
+  });
+
+  it("never leaves an account without an owner", async () => {
+    await expect(
+      setMembershipRole(sql, OWNER, customerM, {
+        role: "member",
+        brokerOfRecord: false,
+      }),
+    ).rejects.toThrow(/only owner/);
+    await expect(
+      setMembershipRole(sql, SUPPORT, testerM, {
+        role: "owner",
+        brokerOfRecord: false,
+      }),
+    ).rejects.toBeInstanceOf(AdminError);
+    await setMembershipRole(sql, OWNER, testerM, {
+      role: "owner",
+      brokerOfRecord: true,
+    });
+    await setMembershipRole(sql, OWNER, customerM, {
+      role: "member",
+      brokerOfRecord: false,
+    });
+    const roles = await sql`
+      select role, is_broker_of_record from public.account_memberships
+      where account_id = ${teamId} order by role`;
+    expect(roles).toEqual([
+      { role: "member", is_broker_of_record: false },
+      { role: "owner", is_broker_of_record: true },
+    ]);
+  });
+
+  it("removes someone through offboarding as staff, keeping the last owner", async () => {
+    await expect(
+      removeMembership(sql, {
+        membershipId: testerM,
+        actorUserId: OWNER,
+        asStaff: true,
+      }),
+    ).rejects.toThrow(/last owner/);
+    await removeMembership(sql, {
+      membershipId: customerM,
+      actorUserId: OWNER,
+      asStaff: true,
+    });
+    const [m] = await sql`
+      select status, removed_by_user_id from public.account_memberships where id = ${customerM}`;
+    expect(m).toEqual({ status: "removed", removed_by_user_id: OWNER });
   });
 });

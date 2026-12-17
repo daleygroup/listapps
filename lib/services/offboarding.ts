@@ -29,11 +29,31 @@ export interface RemovalResult {
 
 export async function removeMembership(
   sql: Sql,
-  input: { membershipId: string; actorUserId: string; reason?: string },
+  input: {
+    membershipId: string;
+    actorUserId: string;
+    reason?: string;
+    /**
+     * ListApps staff (owner or superadmin, checked by the caller with
+     * requireAdminStaff) are not members of customer accounts, so the
+     * permission check is skipped and the update runs on the server
+     * connection with the staff member recorded as the actor. The "never the
+     * last owner" trigger still applies, and steps 2 to 4 are the same.
+     */
+    asStaff?: boolean;
+  },
 ): Promise<RemovalResult> {
   // 1. The removal itself runs as the actor, so RLS and the membership
   //    triggers (no role above your own, never the last owner) all apply.
-  const removed = await withUser(sql, input.actorUserId, async (tx) => {
+  const runStep1 = input.asStaff
+    ? <T>(fn: (tx: TransactionSql) => Promise<T>) =>
+        sql.begin(async (tx) => {
+          await tx`select set_config('request.jwt.claim.sub', ${input.actorUserId}, true)`;
+          return fn(tx);
+        }) as Promise<T>
+    : <T>(fn: (tx: TransactionSql) => Promise<T>) =>
+        withUser(sql, input.actorUserId, fn);
+  const removed = await runStep1(async (tx) => {
     const [m] = await tx<
       {
         id: string;
@@ -50,7 +70,9 @@ export async function removeMembership(
       throw new OffboardingError(
         "You cannot remove yourself. Ask someone above you to do it.",
       );
-    const [{ allowed }] = await tx<{ allowed: boolean }[]>`
+    const [{ allowed }] = input.asStaff
+      ? [{ allowed: true }]
+      : await tx<{ allowed: boolean }[]>`
       select app_private.has_permission(${m.account_id}, 'members.manage') as allowed`;
     if (!allowed)
       throw new OffboardingError(
