@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireSupabase } from "@/lib/auth/supabase-server";
+import { statusFromDates } from "@/lib/deal-status";
 
 type Supabase = Awaited<ReturnType<typeof requireSupabase>>;
 
@@ -254,6 +255,21 @@ export async function createDeal(form: FormData) {
 export async function updateDealDetails(form: FormData) {
   const id = String(form.get("id"));
   const supabase = await requireSupabase();
+  const { data: current } = await supabase
+    .from("transactions")
+    .select("status")
+    .eq("id", id)
+    .single();
+  const dates = {
+    lead_date: text(form, "lead_date"),
+    appointment_date: text(form, "appointment_date"),
+    signed_date: text(form, "signed_date"),
+    live_date: text(form, "live_date"),
+    under_contract_date: text(form, "under_contract_date"),
+    forecast_close_date: text(form, "forecast_close_date"),
+    closed_date: text(form, "closed_date"),
+    lost_date: text(form, "lost_date"),
+  };
   const { error } = await supabase
     .from("transactions")
     .update({
@@ -264,9 +280,8 @@ export async function updateDealDetails(form: FormData) {
       list_price: num(form, "list_price"),
       sale_price: num(form, "sale_price"),
       gci: num(form, "gci"),
-      under_contract_date: text(form, "under_contract_date"),
-      forecast_close_date: text(form, "forecast_close_date"),
-      closed_date: text(form, "closed_date"),
+      ...dates,
+      ...(current ? { status: statusFromDates(current.status, dates) } : {}),
     })
     .eq("id", id);
   if (error) throw new Error(error.message);
@@ -639,4 +654,41 @@ export async function removeRelationship(form: FormData) {
     .eq("id", id);
   if (error) throw new Error(error.message);
   revalidatePath(`/pulse/${contactId}`);
+}
+
+// ---------- Vendors on a deal ----------
+
+export async function addVendorToDeal(form: FormData) {
+  const transactionId = String(form.get("transaction_id"));
+  const vendorId = text(form, "vendor_id");
+  if (!vendorId) throw new Error("Pick a vendor.");
+  const supabase = await requireSupabase();
+  const { data: deal } = await supabase
+    .from("transactions")
+    .select("account_id")
+    .eq("id", transactionId)
+    .single();
+  if (!deal) throw new Error("Deal not found");
+  const { error } = await supabase.from("transaction_vendors").insert({
+    account_id: deal.account_id,
+    account_path: "",
+    transaction_id: transactionId,
+    vendor_id: vendorId,
+    role: text(form, "role"),
+  });
+  if (error) throw new Error(error.message);
+  revalidatePath(`/trakkt/${transactionId}`);
+}
+
+/** Takes a vendor off a deal. The vendor itself is kept. */
+export async function removeVendorFromDeal(form: FormData) {
+  const id = String(form.get("id"));
+  const transactionId = String(form.get("transaction_id"));
+  const supabase = await requireSupabase();
+  const { error } = await supabase
+    .from("transaction_vendors")
+    .delete()
+    .eq("id", id);
+  if (error) throw new Error(error.message);
+  revalidatePath(`/trakkt/${transactionId}`);
 }

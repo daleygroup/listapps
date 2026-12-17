@@ -8,6 +8,8 @@ import {
   applyTaskList,
   linkContactToDeal,
   updateDealDetails,
+  addVendorToDeal,
+  removeVendorFromDeal,
 } from "@/lib/services/crm-actions";
 import { Btn, In } from "@/components/apps/ui";
 import {
@@ -139,6 +141,8 @@ export default async function DealPage({
     { data: docs },
     { data: docTypes },
     { data: commission },
+    { data: dealVendors },
+    { data: vendorList },
   ] = await Promise.all([
     supabase
       .from("pipeline_stages")
@@ -219,6 +223,31 @@ export default async function DealPage({
       .select("id, payee_kind, payee_name, percent, amount, paid_on")
       .eq("transaction_id", id)
       .order("created_at"),
+    supabase
+      .from("transaction_vendors")
+      .select(
+        "id, role, vendor:vendors(company_name, contact_name, email, phone)",
+      )
+      .eq("transaction_id", id)
+      .order("created_at")
+      .returns<
+        {
+          id: string;
+          role: string | null;
+          vendor: {
+            company_name: string | null;
+            contact_name: string | null;
+            email: string | null;
+            phone: string | null;
+          } | null;
+        }[]
+      >(),
+    supabase
+      .from("vendors")
+      .select("id, company_name, contact_name")
+      .in("account_id", accountIds)
+      .eq("archived", false)
+      .order("company_name"),
   ]);
   const commissionTotal = (commission ?? []).reduce(
     (s, l) => s + Number(l.amount ?? 0),
@@ -292,6 +321,14 @@ export default async function DealPage({
         <Link href="/trakkt" className="text-sm text-ink-muted hover:text-ink">
           ← Deals
         </Link>
+        {typeof sp.error === "string" ? (
+          <p
+            role="alert"
+            className="mt-3 rounded-card border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-ink"
+          >
+            {sp.error}
+          </p>
+        ) : null}
         <div className="mt-2 flex flex-wrap items-start justify-between gap-3">
           <div>
             <h1 className="text-2xl font-semibold">
@@ -660,6 +697,12 @@ export default async function DealPage({
                   </option>
                 ))}
               </select>
+              {openTasks.length && stages?.length ? (
+                <p className="text-xs text-ink-muted">
+                  {stages[stages.length - 1].name} needs every task done or not
+                  needed ({openTasks.length} open).
+                </p>
+              ) : null}
               <button className="w-full rounded-control border border-primary px-4 py-2 text-sm font-medium text-primary hover:bg-surface-muted">
                 Update
               </button>
@@ -697,6 +740,30 @@ export default async function DealPage({
                 />
                 <In label="GCI" name="gci" defaultValue={deal.gci} />
                 <In
+                  label="Lead date"
+                  name="lead_date"
+                  type="date"
+                  defaultValue={deal.lead_date}
+                />
+                <In
+                  label="Appointment met"
+                  name="appointment_date"
+                  type="date"
+                  defaultValue={deal.appointment_date}
+                />
+                <In
+                  label="Signed"
+                  name="signed_date"
+                  type="date"
+                  defaultValue={deal.signed_date}
+                />
+                <In
+                  label="MLS live"
+                  name="live_date"
+                  type="date"
+                  defaultValue={deal.live_date}
+                />
+                <In
                   label="Under contract"
                   name="under_contract_date"
                   type="date"
@@ -714,8 +781,123 @@ export default async function DealPage({
                   type="date"
                   defaultValue={deal.closed_date}
                 />
+                <In
+                  label="Lost"
+                  name="lost_date"
+                  type="date"
+                  defaultValue={deal.lost_date}
+                />
               </div>
+              <p className="mt-2 text-xs text-ink-muted">
+                Entering a date moves the status forward to match (signed, live,
+                pending, closed or lost). It never moves it back.
+              </p>
               <Btn kind="ghost">Save details</Btn>
+            </form>
+          </section>
+
+          <section className="rounded-card border border-border bg-surface p-4">
+            <h2 className="mb-3 font-semibold">Vendors</h2>
+            {dealVendors?.length ? (
+              <ul className="mb-3 divide-y divide-border text-sm">
+                {dealVendors.map((v) => (
+                  <li key={v.id} className="py-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="font-medium text-ink">
+                          {v.vendor?.company_name || v.vendor?.contact_name}
+                        </div>
+                        <div className="text-xs text-ink-muted">
+                          {[
+                            v.role,
+                            v.vendor?.company_name
+                              ? v.vendor?.contact_name
+                              : null,
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </div>
+                        <div className="mt-0.5 flex flex-wrap gap-x-3 text-xs">
+                          {v.vendor?.phone ? (
+                            <a
+                              href={`tel:${v.vendor.phone}`}
+                              className="text-link"
+                            >
+                              {v.vendor.phone}
+                            </a>
+                          ) : null}
+                          {v.vendor?.email ? (
+                            <a
+                              href={`mailto:${v.vendor.email}`}
+                              className="truncate text-link"
+                            >
+                              {v.vendor.email}
+                            </a>
+                          ) : null}
+                        </div>
+                      </div>
+                      <form action={removeVendorFromDeal}>
+                        <input type="hidden" name="id" value={v.id} />
+                        <input
+                          type="hidden"
+                          name="transaction_id"
+                          value={deal.id}
+                        />
+                        <button className="text-xs text-ink-muted hover:text-danger">
+                          Remove
+                        </button>
+                      </form>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mb-3 text-sm text-ink-muted">No vendors yet.</p>
+            )}
+            <form action={addVendorToDeal} className="space-y-2">
+              <input type="hidden" name="transaction_id" value={deal.id} />
+              <select
+                name="vendor_id"
+                required
+                defaultValue=""
+                className="w-full rounded-control border border-border-strong bg-surface px-2 py-1.5 text-sm"
+              >
+                <option value="" disabled>
+                  Pick a vendor
+                </option>
+                {(vendorList ?? []).map((v) => (
+                  <option key={v.id} value={v.id}>
+                    {[v.company_name, v.contact_name]
+                      .filter(Boolean)
+                      .join(" - ")}
+                  </option>
+                ))}
+              </select>
+              <div className="flex gap-2">
+                <input
+                  name="role"
+                  list="vendor-roles"
+                  placeholder="Role, e.g. Lender"
+                  className="min-w-0 flex-1 rounded-control border border-border-strong bg-surface px-2 py-1.5 text-sm"
+                />
+                <datalist id="vendor-roles">
+                  {[
+                    "Lender",
+                    "Title",
+                    "Closing attorney",
+                    "Home inspector",
+                    "Termite",
+                    "Home warranty",
+                    "Insurance",
+                    "Appraiser",
+                    "Photographer",
+                    "Builder",
+                  ].map((r) => (
+                    <option key={r} value={r} />
+                  ))}
+                </datalist>
+                <Btn kind="ghost">Add</Btn>
+              </div>
             </form>
           </section>
 

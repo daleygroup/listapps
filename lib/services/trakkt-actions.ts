@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { requireSupabase } from "@/lib/auth/supabase-server";
 
 const STATUSES = [
@@ -20,6 +21,37 @@ export async function updateDeal(formData: FormData) {
   const stageId = String(formData.get("stage_id") || "") || null;
   if (!STATUSES.includes(status)) return;
   const supabase = await requireSupabase();
+
+  // Sisu rule (AI Brain doc 02): a deal reaches the final stage only when
+  // every task is done or marked not needed. "Final" is the last stage in
+  // the account's own order, never a hardcoded name.
+  if (stageId) {
+    const { data: deal } = await supabase
+      .from("transactions")
+      .select("account_id, stage_id")
+      .eq("id", id)
+      .single();
+    if (deal && deal.stage_id !== stageId) {
+      const { data: last } = await supabase
+        .from("pipeline_stages")
+        .select("id, name")
+        .eq("account_id", deal.account_id)
+        .order("sort_order", { ascending: false })
+        .limit(1);
+      if (last?.[0]?.id === stageId) {
+        const { count } = await supabase
+          .from("tasks")
+          .select("id", { count: "exact", head: true })
+          .eq("transaction_id", id)
+          .in("status", ["to_do", "waiting"]);
+        if (count) {
+          const msg = `This deal still has ${count} open task${count === 1 ? "" : "s"}. Mark each one done or not needed before moving it to ${last[0].name}.`;
+          redirect(`/trakkt/${id}?error=${encodeURIComponent(msg)}`);
+        }
+      }
+    }
+  }
+
   const { error } = await supabase
     .from("transactions")
     .update({ status, stage_id: stageId })
