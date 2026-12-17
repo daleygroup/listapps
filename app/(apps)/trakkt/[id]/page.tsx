@@ -9,6 +9,8 @@ import {
   linkContactToDeal,
   updateDealDetails,
 } from "@/lib/services/crm-actions";
+import { closeoutContact } from "@/lib/services/closeout-actions";
+import { closeoutTodo } from "@/lib/closeout";
 import { applyCommissionTemplate } from "@/lib/services/commission-template-actions";
 import { Btn, In } from "@/components/apps/ui";
 import {
@@ -78,6 +80,12 @@ type Contact = {
   last_name: string | null;
   email: string | null;
   contact_phones: { phone_e164: string }[];
+  address_line1: string | null;
+  address_line2: string | null;
+  city: string | null;
+  state: string | null;
+  postal_code: string | null;
+  tags: string[] | null;
 };
 
 type Deal = {
@@ -132,7 +140,7 @@ export default async function DealPage({
     .from("transactions")
     .select(
       `*, stage:pipeline_stages(name), lead_source:lead_sources(name), lost_reason:lost_reasons(name),
-       transaction_contacts(role, is_primary, contact:contacts(id, first_name, last_name, email, contact_phones(phone_e164))),
+       transaction_contacts(role, is_primary, contact:contacts(id, first_name, last_name, email, address_line1, address_line2, city, state, postal_code, tags, contact_phones(phone_e164))),
        transaction_tag_links(tag:transaction_tags(name))`,
     )
     .eq("id", id)
@@ -729,6 +737,10 @@ export default async function DealPage({
             zone={zone}
           />
 
+          {deal.status === "closed" ? (
+            <CloseoutPanel deal={deal} clients={clients} />
+          ) : null}
+
           <section className="rounded-card border border-border bg-surface p-4">
             <h2 className="mb-3 font-semibold">Status</h2>
             <form action={updateDeal} className="space-y-3">
@@ -1086,6 +1098,89 @@ function KeyDatesPanel({
           ))}
         </dl>
       )}
+    </section>
+  );
+}
+
+/** P18: offer the closeout updates for each client on a closed deal. */
+function CloseoutPanel({
+  deal,
+  clients,
+}: {
+  deal: Deal;
+  clients: Deal["transaction_contacts"];
+}) {
+  const rows = clients
+    .filter((c) => c.contact)
+    .map((c) => ({ c: c.contact!, todo: closeoutTodo(deal, c.contact!) }));
+  if (!rows.length) return null;
+  const home = [deal.address_line1, deal.city].filter(Boolean).join(", ");
+  return (
+    <section
+      id="closeout"
+      className="rounded-card border border-border bg-surface p-4"
+    >
+      <h2 className="mb-1 font-semibold">Closing out</h2>
+      <p className="mb-3 text-sm text-ink-soft">
+        Update your clients now that this deal is closed.
+      </p>
+      <ul className="space-y-3">
+        {rows.map(({ c, todo }) => {
+          const name =
+            [c.first_name, c.last_name].filter(Boolean).join(" ") || "Client";
+          const done = !todo.tags.length && !todo.address;
+          return (
+            <li key={c.id} className="rounded-control bg-surface-muted p-3">
+              <div className="mb-1 text-sm font-medium [overflow-wrap:anywhere]">
+                {name}
+              </div>
+              {done ? (
+                <p className="text-sm text-success">Up to date</p>
+              ) : (
+                <form action={closeoutContact} className="space-y-2 text-sm">
+                  <input type="hidden" name="transaction_id" value={deal.id} />
+                  <input type="hidden" name="contact_id" value={c.id} />
+                  {todo.address ? (
+                    <label className="flex items-start gap-2">
+                      <input
+                        type="checkbox"
+                        name="address"
+                        value="1"
+                        defaultChecked
+                        className="mt-1"
+                      />
+                      <span className="[overflow-wrap:anywhere]">
+                        Set their address to {home}
+                      </span>
+                    </label>
+                  ) : null}
+                  {todo.tags.length ? (
+                    <label className="flex items-start gap-2">
+                      <input
+                        type="checkbox"
+                        name="tags"
+                        value="1"
+                        defaultChecked
+                        className="mt-1"
+                      />
+                      <span>Add tags {todo.tags.join(", ")}</span>
+                    </label>
+                  ) : null}
+                  <Btn kind="ghost">Update</Btn>
+                </form>
+              )}
+              {deal.side === "seller" ? (
+                <Link
+                  href={`/pulse/${c.id}`}
+                  className="mt-2 inline-block text-sm font-medium text-link hover:text-link-hover"
+                >
+                  Add their new address
+                </Link>
+              ) : null}
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
 }

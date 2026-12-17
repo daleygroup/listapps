@@ -115,6 +115,7 @@
 - Written up as proposal 013 (D-024), parts A to H, 2026-12-17. T9, T11 and T14 are covered without a schema change; T13, T21 and P18 need no new table and are built now.
 - T4/T21 built 2026-12-17: task lists with a stage, status or field trigger start on their own when a deal newly reaches it. A list already on the deal is never added twice.
 - T13 built 2026-12-17: commission templates in Trakkt Customize > Commissions (lines as % of GCI, % of what is left, or a flat amount, in order), applied on a deal from the Commission box. The 3 Sisu templates came over with names only; their lines need filling in.
+- P18 built 2026-12-17: a Closing out box on closed deals offers, per client, the year tags (Closed, Buyer or Seller plus the closing year) and, for buyers, the home as their new address. Nothing changes until Update is clicked. Sellers get a link to add their new address.
 - P8 pipelines and stage history, P13 lead routing, P14 consent records, P15 departure export, P17 contact cap, P18 closeout fields
 - T9 TC forms, T11 required-document checklist, T13 commission templates, T14 earnest money, T20 goals and scorecards, T21 closeout checklist, T23 business rules
 
