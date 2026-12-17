@@ -1,10 +1,8 @@
--- Reverses 0011: the statuses and order from 0002, and no Stash row.
+-- Reverses 0011: the statuses and order from 0002. Rows are never deleted,
+-- so Stash is hidden instead of removed.
 set local search_path = public, extensions;
 
-delete from public.applications
-where slug = 'stash'
-  and not exists (select 1 from public.subscriptions s
-                  where s.application_id = public.applications.id);
+update public.applications set status = 'hidden' where slug = 'stash';
 
 update public.applications as a
 set status = v.status, sort_order = v.sort_order

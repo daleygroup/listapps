@@ -80,15 +80,16 @@ beforeAll(async () => {
     (${second}, ${OTHER_AGENT}, 'member', 'active', now()),
     (${second}, ${LAPSED_AGENT}, 'member', 'active', now())`;
 
-  const [listvault, curb, openly] = [
-    await appId("listvault"),
-    await appId("curb"),
+  // Pulse and Trakkt are the available apps since 0011 (D-023).
+  const [pulse, trakkt, openly] = [
+    await appId("pulse"),
+    await appId("trakkt"),
     await appId("openly"),
   ];
   await sql`insert into public.subscriptions
     (account_id, application_id, status, includes_descendants) values
-    (${brokerage}, ${listvault}, 'active', true),
-    (${individual}, ${curb}, 'active', false),
+    (${brokerage}, ${pulse}, 'active', true),
+    (${individual}, ${trakkt}, 'active', false),
     (${second}, ${openly}, 'lapsed', true)`;
 }, 120_000);
 
@@ -107,13 +108,13 @@ async function viewFor(userId: string) {
 describe("loadShellDataSource (real-data app switcher)", () => {
   it("a brokerage subscription with includes_descendants reaches the team admin", async () => {
     const view = await viewFor(TEAM_ADMIN);
-    expect(view?.apps.map((a) => a.slug)).toEqual(["listvault"]);
+    expect(view?.apps.map((a) => a.slug)).toEqual(["pulse"]);
     expect(view?.accountName).toBe("First Team");
   });
 
-  it("the team member gets the brokerage app plus their own Curb", async () => {
+  it("the team member gets the brokerage app plus their own Trakkt", async () => {
     const view = await viewFor(TEAM_MEMBER);
-    expect(view?.apps.map((a) => a.slug)).toEqual(["listvault", "curb"]);
+    expect(view?.apps.map((a) => a.slug)).toEqual(["pulse", "trakkt"]);
     expect(view?.userName).toBe("Morgan Member");
   });
 
@@ -180,7 +181,7 @@ describe("loadShellDataSource view-as (staff impersonation)", () => {
     const view = getShellView(source!, TEAM_MEMBER, NOW);
     expect(view.userName).toBe("Morgan Member");
     expect(view.accountName).toBe("First Team");
-    expect(view.apps.map((a) => a.slug)).toEqual(["listvault", "curb"]);
+    expect(view.apps.map((a) => a.slug)).toEqual(["pulse", "trakkt"]);
     // Nothing from the second brokerage leaks into the view.
     expect(source!.accounts.map((a) => a.name)).not.toContain(
       "Second Brokerage",

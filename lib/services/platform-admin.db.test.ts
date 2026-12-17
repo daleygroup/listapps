@@ -45,6 +45,7 @@ const RETIRED = uid(4); // platform staff, no longer active
 const CUSTOMER = uid(5); // a real person
 const SELF_FLAGGED = uid(6); // a real person who set listapps_test in user_metadata
 const TESTER = uid(7); // a genuine test user, flagged by the server
+const RETIREE = uid(8); // a genuine test user who is only a team member
 
 /** An admin client that must never be reached in these tests. */
 const noAdmin = new Proxy(
@@ -304,7 +305,48 @@ describe("staff console accounts (AD-1, AD-2)", () => {
 });
 
 describe("retiring a genuine test user (D-017)", () => {
+  it("refuses while they are a team's only owner, and changes nothing", async () => {
+    const teamId = await createAccount(sql, OWNER, {
+      name: "Retire Owner Team",
+      accountType: "team",
+      parentId: await createAccount(sql, OWNER, {
+        name: "Retire Owner Brokerage",
+        accountType: "brokerage",
+        parentId: null,
+      }),
+    });
+    await sql`
+      insert into public.account_memberships (account_id, account_path, user_id, role, status)
+      values (${teamId}, '', ${TESTER}, 'owner', 'active')`;
+    await expect(retireTestUser(sql, OWNER, TESTER)).rejects.toThrow(
+      /only owner of a team/,
+    );
+    const [u] = await sql`select status from public.users where id = ${TESTER}`;
+    expect(u.status).toBe("active");
+  });
+
   it("blocks sign-in, hides them, removes team memberships, keeps every record", async () => {
+    await addUser(
+      RETIREE,
+      "retiree@example.test",
+      { full_name: "Retiree" },
+      {
+        listapps_test: true,
+      },
+    );
+    const teamId = await createAccount(sql, OWNER, {
+      name: "Retire Member Team",
+      accountType: "team",
+      parentId: await createAccount(sql, OWNER, {
+        name: "Retire Member Brokerage",
+        accountType: "brokerage",
+        parentId: null,
+      }),
+    });
+    await sql`
+      insert into public.account_memberships (account_id, account_path, user_id, role, status)
+      values (${teamId}, '', ${RETIREE}, 'member', 'active')`;
+    const TESTER = RETIREE;
     await sql`insert into auth.sessions (user_id) values (${TESTER})`;
     await retireTestUser(sql, OWNER, TESTER);
     const [u] = await sql`select status from public.users where id = ${TESTER}`;
