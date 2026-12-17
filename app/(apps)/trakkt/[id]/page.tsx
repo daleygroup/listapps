@@ -9,6 +9,7 @@ import {
   linkContactToDeal,
   updateDealDetails,
 } from "@/lib/services/crm-actions";
+import { applyCommissionTemplate } from "@/lib/services/commission-template-actions";
 import { Btn, In } from "@/components/apps/ui";
 import {
   DealFormEditor,
@@ -152,6 +153,7 @@ export default async function DealPage({
     { data: leadSources },
     { data: lostReasons },
     { data: dateFields },
+    { data: commissionTemplates },
   ] = await Promise.all([
     supabase
       .from("pipeline_stages")
@@ -233,6 +235,7 @@ export default async function DealPage({
       .from("commission_lines")
       .select("id, payee_kind, payee_name, percent, amount, paid_on")
       .eq("transaction_id", id)
+      .order("sort_order")
       .order("created_at"),
     supabase
       .from("lead_sources")
@@ -251,6 +254,11 @@ export default async function DealPage({
       .eq("account_id", deal.account_id)
       .eq("applies_to", "transaction")
       .in("field_type", ["date", "datetime"]),
+    supabase
+      .from("commission_templates")
+      .select("id, name")
+      .eq("account_id", deal.account_id)
+      .order("name"),
   ]);
   const commissionTotal = (commission ?? []).reduce(
     (s, l) => s + Number(l.amount ?? 0),
@@ -617,6 +625,35 @@ export default async function DealPage({
                 </li>
               ))}
             </ul>
+            {commissionTemplates?.length ? (
+              <form
+                action={applyCommissionTemplate}
+                className="mb-3 flex flex-wrap items-end gap-2"
+              >
+                <input type="hidden" name="transaction_id" value={deal.id} />
+                <label className="min-w-0 flex-1 text-sm">
+                  <span className="mb-1 block text-xs font-medium text-ink-soft">
+                    Add lines from a template
+                  </span>
+                  <select
+                    name="template_id"
+                    required
+                    defaultValue=""
+                    className="w-full rounded-control border border-border bg-surface px-2 py-2 text-sm"
+                  >
+                    <option value="" disabled>
+                      Pick a template
+                    </option>
+                    {commissionTemplates.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <Btn kind="ghost">Apply</Btn>
+              </form>
+            ) : null}
             <form
               action={addCommissionLine}
               className="grid gap-2 sm:grid-cols-[8rem_minmax(0,1fr)_6rem_7rem_auto]"

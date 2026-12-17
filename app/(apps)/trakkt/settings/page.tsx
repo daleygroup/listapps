@@ -82,6 +82,7 @@ export default async function TrakktSettings({
             count: fields?.length ?? 0,
           },
           { href: "/trakkt/settings/lists", label: "Lists" },
+          { href: "/trakkt/settings/commissions", label: "Commissions" },
           { href: "/trakkt/settings/vendors/offices", label: "Vendor offices" },
           { href: "/trakkt/settings/vendors", label: "Vendor people" },
           { href: "/trakkt/settings/vendors/roles", label: "Vendor roles" },
