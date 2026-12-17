@@ -11,7 +11,9 @@ import {
   money,
   phone,
   shortDate,
+  dateTime,
 } from "@/lib/format";
+import { accountZone } from "@/lib/services/account-zone";
 import { addContactNote } from "@/lib/services/pulse-actions";
 import {
   addRelationship,
@@ -26,6 +28,7 @@ import { Btn, CONTACT_STAGES, In, Pick } from "@/components/apps/ui";
 
 type Contact = {
   id: string;
+  account_id: string;
   first_name: string | null;
   last_name: string | null;
   email: string | null;
@@ -70,11 +73,12 @@ export default async function ContactPage({
   const { data: c } = await supabase
     .from("contacts")
     .select(
-      "id, first_name, last_name, email, company, status, lead_source_id, stage, tags, address_line1, city, state, postal_code, birthday, owner_user_id, owner:users!contacts_owner_user_id_fkey(full_name, email), contact_shares(id, user:users!contact_shares_shared_with_user_id_fkey(id, full_name, email)), lead_source:lead_sources(name), contact_phones(phone_e164, label), transaction_contacts(role, transaction:transactions(id, side, status, address_line1, city, sale_price, list_price))",
+      "id, account_id, first_name, last_name, email, company, status, lead_source_id, stage, tags, address_line1, city, state, postal_code, birthday, owner_user_id, owner:users!contacts_owner_user_id_fkey(full_name, email), contact_shares(id, user:users!contact_shares_shared_with_user_id_fkey(id, full_name, email)), lead_source:lead_sources(name), contact_phones(phone_e164, label), transaction_contacts(role, transaction:transactions(id, side, status, address_line1, city, sale_price, list_price))",
     )
     .eq("id", id)
     .maybeSingle<Contact>();
   if (!c) notFound();
+  const zone = await accountZone(supabase, c.account_id);
   const deals = c.transaction_contacts
     .map((x) => x.transaction)
     .filter((t): t is NonNullable<typeof t> => !!t);
@@ -536,7 +540,7 @@ export default async function ContactPage({
                 className="rounded-control bg-surface-muted p-3 text-sm"
               >
                 <div className="mb-1 text-xs capitalize text-ink-muted">
-                  {n.kind.replace("_", " ")} · {shortDate(n.occurred_at)}
+                  {n.kind.replace("_", " ")} · {dateTime(n.occurred_at, zone)}
                   {n.user ? ` · ${n.user.full_name || n.user.email}` : ""}
                 </div>
                 <div className="whitespace-pre-wrap">{n.body}</div>

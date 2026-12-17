@@ -31,7 +31,9 @@ import {
   money,
   phone,
   shortDate,
+  dateTime,
 } from "@/lib/format";
+import { accountZone } from "@/lib/services/account-zone";
 import {
   addNote,
   setTaskStatus,
@@ -62,7 +64,7 @@ const STANDARD: Record<string, (d: Deal) => string> = {
   closed_settlement_date: (d) => shortDate(d.closed_date),
   lost_date: (d) => shortDate(d.lost_date),
   lost_reason: (d) => d.lost_reason?.name ?? "",
-  created_date: (d) => shortDate(d.created_at),
+  created_date: (d) => shortDate(d.created_at, null),
 };
 
 type Contact = {
@@ -75,6 +77,7 @@ type Contact = {
 
 type Deal = {
   id: string;
+  account_id: string;
   side: string;
   status: string;
   stage_id: string | null;
@@ -128,6 +131,7 @@ export default async function DealPage({
     .eq("id", id)
     .maybeSingle<Deal>();
   if (!deal) notFound();
+  const zone = await accountZone(supabase, deal.account_id);
 
   const [
     { data: stages },
@@ -631,7 +635,7 @@ export default async function DealPage({
                   className="rounded-control bg-surface-muted p-3 text-sm"
                 >
                   <div className="mb-1 text-xs text-ink-muted">
-                    {shortDate(n.occurred_at)}
+                    {dateTime(n.occurred_at, zone)}
                   </div>
                   <div className="whitespace-pre-wrap">{n.body}</div>
                 </li>
