@@ -35,13 +35,13 @@ export function ShellHeader({
   isStaff?: boolean;
 }) {
   return (
-    <header className="flex h-14 items-center justify-between gap-3 border-b border-border bg-surface px-gutter">
+    <header className="flex h-14 items-center justify-between gap-3 bg-nav px-gutter text-nav-ink">
       <div className="min-w-0">
         <Link href="/trakkt" className="block leading-tight">
           <Logo className="!text-base" />
         </Link>
         {view.accountName ? (
-          <p className="truncate text-xs text-ink-muted">{view.accountName}</p>
+          <p className="truncate text-xs text-nav-ink/70">{view.accountName}</p>
         ) : null}
       </div>
       <div className="flex items-center gap-2">
@@ -54,7 +54,7 @@ export function ShellHeader({
           aria-label={
             view.userName ? `Settings for ${view.userName}` : "Settings"
           }
-          className="flex h-tap w-tap items-center justify-center rounded-pill bg-surface-muted text-sm font-semibold"
+          className="flex h-9 w-9 items-center justify-center rounded-pill bg-nav-active text-sm font-semibold text-nav-ink"
         >
           {initials(view.userName)}
         </Link>

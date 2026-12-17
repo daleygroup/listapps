@@ -7,17 +7,31 @@
  * at runtime (see CLAUDE.md section 4, Theming). Keep names stable.
  */
 :root {
-  /* Color */
-  --la-color-surface: #ffffff;
-  --la-color-surface-muted: #f8f9fa;
-  --la-color-ink: #141517;
-  --la-color-ink-muted: #5b6170;
-  --la-color-border: #dde0e6;
-  --la-color-primary: #2563eb;
+  /* Color. Starting values from the DaleyOS CRM design spec (v1.0, Dec 2026),
+   * supplied by Joseph as the reference look. Each applet can override these
+   * (see [data-app] below); colors are expected to change per applet. */
+  --la-color-canvas: #f9fafb; /* app background behind content */
+  --la-color-surface: #ffffff; /* cards, tables, rails */
+  --la-color-surface-muted: #f9fafb;
+  --la-color-ink: #111827; /* headings, names, primary values */
+  --la-color-ink-body: #4b5563;
+  --la-color-ink-muted: #6b7280; /* table headers, captions, metadata */
+  --la-color-ink-faint: #9ca3af; /* placeholders, empty values */
+  --la-color-border: #e5e7eb;
+  --la-color-border-strong: #d1d5db; /* input outlines */
+  --la-color-nav: #3a4854; /* dark top bar */
+  --la-color-nav-active: #2d3940;
+  --la-color-nav-ink: #ffffff;
+  --la-color-primary: #b40101; /* the one primary action per view */
+  --la-color-primary-hover: #900101;
   --la-color-primary-ink: #ffffff;
-  --la-color-danger: #b42318;
-  --la-color-success: #067647;
-  --la-color-warning: #b54708;
+  --la-color-link: #2563eb; /* links, table actions, active tab */
+  --la-color-link-hover: #1d4ed8;
+  --la-color-link-wash: #eff6ff; /* selected row, active filter */
+  --la-color-info: #3b82f6;
+  --la-color-danger: #ef4444;
+  --la-color-success: #22c55e;
+  --la-color-warning: #f59e0b;
 
   /* Font */
   --la-font-sans:
@@ -26,8 +40,9 @@
   --la-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* Radius */
-  --la-radius-control: 0.5rem;
-  --la-radius-card: 0.75rem;
+  --la-radius-chip: 0.25rem; /* badges, chips */
+  --la-radius-control: 0.375rem; /* buttons, inputs, nav items */
+  --la-radius-card: 0.5rem; /* cards, panels, modals */
   --la-radius-pill: 9999px;
 
   /* Spacing (layout rhythm; Tailwind's numeric scale still applies) */
@@ -36,14 +51,6 @@
   --la-space-tap: 2.75rem; /* minimum one-thumb tap target */
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --la-color-surface: #0f1115;
-    --la-color-surface-muted: #181b21;
-    --la-color-ink: #eceef2;
-    --la-color-ink-muted: #a0a6b3;
-    --la-color-border: #2a2f38;
-    --la-color-primary: #6d8ff0;
-    --la-color-primary-ink: #0f1115;
-  }
-}
+/* Per-applet overrides go here, e.g.
+ * [data-app="trakkt"] { --la-color-primary: ...; }
+ * Values will later come from platform_theme.app_accents. */

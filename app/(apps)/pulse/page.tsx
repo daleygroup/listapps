@@ -3,6 +3,7 @@ import { requireSupabase } from "@/lib/auth/supabase-server";
 import { myAccountIds } from "@/lib/services/my-accounts";
 import { fullName, phone } from "@/lib/format";
 import { CONTACT_STAGES } from "@/components/apps/ui";
+import { SubTabs } from "@/components/apps/crm-nav";
 
 export const metadata = { title: "Pulse" };
 
@@ -77,9 +78,26 @@ export default async function PulsePage({ searchParams }: PageProps<"/pulse">) {
 
   return (
     <div className="space-y-5">
+      <SubTabs
+        current={
+          archived
+            ? "/pulse?show=archived"
+            : stage
+              ? `/pulse?stage=${stage}`
+              : "/pulse"
+        }
+        tabs={[
+          { href: "/pulse", label: "All People" },
+          ...CONTACT_STAGES.map((o) => ({
+            href: `/pulse?stage=${o.value}`,
+            label: o.label,
+          })),
+          { href: "/pulse?show=archived", label: "Archived" },
+        ]}
+      />
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">Contacts</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">All People</h1>
           <p className="text-sm text-ink-muted">{data?.length ?? 0} contacts</p>
         </div>
         <div className="flex w-full items-center gap-2 sm:w-auto">
@@ -100,49 +118,69 @@ export default async function PulsePage({ searchParams }: PageProps<"/pulse">) {
           </Link>
         </div>
       </div>
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
-        {[{ value: "", label: "All" }, ...CONTACT_STAGES].map((o) => (
-          <Link
-            key={o.value}
-            href={`/pulse?${new URLSearchParams({ ...(o.value ? { stage: o.value } : {}), ...(q ? { q } : {}) })}`}
-            className={`whitespace-nowrap rounded-full border px-3 py-1 text-sm ${!archived && stage === o.value ? "border-primary bg-primary text-primary-ink" : "border-border bg-surface text-ink-muted hover:text-ink"}`}
-          >
-            {o.label}
-          </Link>
-        ))}
-        <Link
-          href="/pulse?show=archived"
-          className={`whitespace-nowrap rounded-full border px-3 py-1 text-sm ${archived ? "border-primary bg-primary text-primary-ink" : "border-border bg-surface text-ink-muted hover:text-ink"}`}
-        >
-          Archived
-        </Link>
-      </div>
       {error ? <p className="text-sm text-danger">{error.message}</p> : null}
-      <ul className="divide-y divide-border overflow-hidden rounded-card border border-border bg-surface">
-        {(data ?? []).map((c) => {
-          const p =
-            c.contact_phones.find((x) => x.is_primary) ?? c.contact_phones[0];
-          return (
-            <li key={c.id}>
-              <Link
-                href={`/pulse/${c.id}`}
-                className="grid gap-0.5 px-4 py-3 hover:bg-surface-muted sm:grid-cols-[1fr_12rem_14rem_8rem] sm:items-center"
-              >
-                <div className="font-medium">{fullName(c) || "Unnamed"}</div>
-                <div className="text-sm text-ink-muted">
-                  {p ? phone(p.phone_e164) : ""}
-                </div>
-                <div className="truncate text-sm text-ink-muted">
-                  {c.email ?? ""}
-                </div>
-                <div className="truncate text-xs text-ink-muted sm:text-right">
-                  {c.lead_source?.name ?? ""}
-                </div>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+      <div className="overflow-x-auto rounded-card border border-border bg-surface">
+        <table className="w-full text-left text-sm">
+          <thead className="bg-surface-muted text-xs font-medium uppercase tracking-wide text-ink-muted">
+            <tr>
+              <th className="px-4 py-3">Name</th>
+              <th className="px-4 py-3">Phone</th>
+              <th className="px-4 py-3">Email</th>
+              <th className="hidden px-4 py-3 md:table-cell">Stage</th>
+              <th className="hidden px-4 py-3 lg:table-cell">Source</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-border">
+            {(data ?? []).map((c) => {
+              const p =
+                c.contact_phones.find((x) => x.is_primary) ??
+                c.contact_phones[0];
+              return (
+                <tr key={c.id} className="hover:bg-link-wash">
+                  <td className="px-4 py-3">
+                    <Link
+                      href={`/pulse/${c.id}`}
+                      className="font-medium text-ink hover:text-link"
+                    >
+                      {fullName(c) || "Unnamed"}
+                    </Link>
+                  </td>
+                  <td className="whitespace-nowrap px-4 py-3 text-ink-body">
+                    {p ? (
+                      <a
+                        href={`tel:${p.phone_e164}`}
+                        className="hover:text-link"
+                      >
+                        {phone(p.phone_e164)}
+                      </a>
+                    ) : (
+                      <span className="text-ink-faint">None</span>
+                    )}
+                  </td>
+                  <td className="max-w-56 truncate px-4 py-3">
+                    {c.email ? (
+                      <a
+                        href={`mailto:${c.email}`}
+                        className="text-link hover:text-link-hover"
+                      >
+                        {c.email}
+                      </a>
+                    ) : (
+                      <span className="text-ink-faint">None</span>
+                    )}
+                  </td>
+                  <td className="hidden px-4 py-3 capitalize text-ink-body md:table-cell">
+                    {c.stage.replace("_", " ")}
+                  </td>
+                  <td className="hidden max-w-48 truncate px-4 py-3 text-ink-muted lg:table-cell">
+                    {c.lead_source?.name ?? ""}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

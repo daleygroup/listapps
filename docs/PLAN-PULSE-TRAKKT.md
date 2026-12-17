@@ -35,11 +35,27 @@
 | P21 | Contact Sync rules: never merge same-name people; review queue for conflicts | Master Spec | Not built |
 | P22 | Reach add-on (drips, bulk email, texting, Gmail sync) | Export 9.1 | Separate paid app, after Pulse |
 
+### Added from the DaleyOS design spec (Joseph, 2026-12-16)
+
+| # | Feature | Source | Status |
+|---|---|---|---|
+| P23 | Two-tier navigation and the spec look (dark module bar, tab strip, tables, red primary, blue links) | Design spec 01 to 07 | Partly (tokens, module bar, People table) |
+| P24 | Saved filters / smart lists in a left rail, with live counts | Design spec 02, 03 | Not built |
+| P25 | Person record in three columns: identity, composer plus timeline, widget rail (tasks, files, deals, collaborators) | Design spec 07, 09 | Partly (sections exist, not the layout) |
+| P26 | Composer: note, email, text, log call with outcome chips | Design spec 09 | Partly (log only; sending is Reach) |
+| P27 | Inbox: all, email, text, calls, voicemail, starred | Design spec 03 | Not built (needs Twilio and email sync) |
+| P28 | Calendar: day, week, month, agenda | Design spec 03 | Not built |
+| P29 | Dashboard KPIs: new leads, contact attempts, speed to action, appointments next 30 days, deals next 30 days, with deltas | Design spec 09 | Not built |
+| P30 | Reporting: agent activity, properties, lead sources, calls, texts, batch emails, marketing | Design spec 03 | Partly (lead sources on dashboard) |
+| P31 | Admin: lead flow, groups, team, action plans, automations, ponds, email and text templates | Design spec 03 | Not built |
+| P32 | Collaborators on a person | Design spec 09 | Built as sharing (D-018) |
+
 ## Trakkt (replaces Sisu)
 
 | # | Feature | Source | Status |
 |---|---|---|---|
 | T1 | Deal list, new deal, deal page, edit details, people on the deal | Export 9.1 | Built |
+| T1b | Deals as a Kanban by stage, count and dollar total per column; tabs per record type | Design spec 03, 09 | Not built |
 | T2 | Tasks on deals, task lists and 419 task templates, apply a task list | Sisu import | Built |
 | T3 | Task due dates calculated from contract dates (template offset + anchor) | Sisu templates (`due_offset_days`, `due_anchor`) | Check, likely partly |
 | T4 | Stage progression: Under Contract, Hurdle 1, Awaiting Inspection, Hurdle 2, Awaiting Appraisal, Hurdle 3, Closing Scheduled, Clear to Close, Closed, Complete | Doc 02 | Partly (stages imported, moved by hand) |

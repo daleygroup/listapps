@@ -20,14 +20,14 @@ export function AppSwitcher({ apps }: { apps: ShellApp[] }) {
   return (
     <details ref={ref} className="group relative">
       <summary
-        className="flex min-h-tap cursor-pointer list-none items-center gap-2 rounded-control border border-border px-3 text-sm font-medium [&::-webkit-details-marker]:hidden"
+        className="flex h-9 cursor-pointer list-none items-center gap-2 rounded-control bg-nav-active px-3 text-sm font-medium text-nav-ink [&::-webkit-details-marker]:hidden"
         aria-label="Switch app"
       >
         <span aria-hidden className="grid grid-cols-2 gap-0.5">
           {Array.from({ length: 4 }).map((_, i) => (
             <span
               key={i}
-              className="block h-1.5 w-1.5 rounded-pill bg-ink-muted"
+              className="block h-1.5 w-1.5 rounded-pill bg-nav-ink/70"
             />
           ))}
         </span>
@@ -36,7 +36,7 @@ export function AppSwitcher({ apps }: { apps: ShellApp[] }) {
 
       <nav
         aria-label="Applications"
-        className="fixed inset-x-0 top-14 z-20 border-b border-border bg-surface p-gutter shadow-lg sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-72 sm:rounded-card sm:border"
+        className="text-ink fixed inset-x-0 top-14 z-20 border-b border-border bg-surface p-gutter shadow-lg sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-72 sm:rounded-card sm:border"
       >
         {apps.length === 0 ? (
           <p className="text-sm text-ink-muted">

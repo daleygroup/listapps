@@ -13,10 +13,10 @@ const ITEMS = [
 export function StaffMenu() {
   return (
     <details className="relative">
-      <summary className="flex h-tap cursor-pointer list-none items-center rounded-pill bg-primary px-3 text-sm font-semibold text-primary-ink">
+      <summary className="flex h-9 cursor-pointer list-none items-center rounded-control bg-nav-active px-3 text-sm font-semibold text-nav-ink">
         Staff
       </summary>
-      <nav className="absolute right-0 z-20 mt-2 flex w-56 flex-col rounded-card border border-border bg-surface p-1 shadow-lg">
+      <nav className="absolute right-0 z-20 mt-2 flex w-56 text-ink flex-col rounded-card border border-border bg-surface p-1 shadow-lg">
         {ITEMS.map((i) => (
           <Link
             key={i.href}
