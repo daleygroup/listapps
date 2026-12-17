@@ -41,7 +41,10 @@ export function ShellHeader({
         <Link href="/home" aria-label="ListApps home" className="shrink-0">
           <Logo className="!text-lg max-sm:[&>span:last-child]:hidden" />
         </Link>
-        <span aria-hidden className="h-6 w-px shrink-0 bg-border" />
+        <span
+          aria-hidden
+          className="h-6 w-px shrink-0 bg-border max-sm:hidden"
+        />
         <Suspense fallback={null}>
           <CurrentAppChip />
         </Suspense>
@@ -67,11 +70,11 @@ export function ShellHeader({
           className="h-10 w-full rounded-control border border-border-strong bg-surface-muted px-3 text-sm text-ink placeholder:text-ink-muted outline-none focus:border-brand-600 focus:bg-surface"
         />
       </form>
-      <div className="flex shrink-0 items-center gap-1">
+      <div className="flex shrink-0 items-center sm:gap-1">
         <Link
           href="/search"
           aria-label="Search"
-          className="flex h-11 w-11 items-center justify-center rounded-control text-ink-soft hover:bg-surface-muted lg:hidden"
+          className="flex h-11 w-10 items-center justify-center rounded-control text-ink-soft hover:bg-surface-muted sm:w-11 lg:hidden"
         >
           <svg
             aria-hidden

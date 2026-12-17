@@ -23,7 +23,7 @@ export function AppSwitcher() {
   return (
     <details ref={ref} className="group relative" data-app={current?.slug}>
       <summary
-        className="flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-control text-ink-soft hover:bg-surface-muted group-open:bg-app-tint group-open:text-app-ink [&::-webkit-details-marker]:hidden"
+        className="flex h-11 w-10 cursor-pointer sm:w-11 list-none items-center justify-center rounded-control text-ink-soft hover:bg-surface-muted group-open:bg-app-tint group-open:text-app-ink [&::-webkit-details-marker]:hidden"
         aria-label="Apps"
       >
         <span aria-hidden className="grid grid-cols-3 gap-[3px]">

@@ -35,7 +35,7 @@ import {
 } from "@/lib/format";
 import { accountZone } from "@/lib/services/account-zone";
 import { DueChip } from "@/components/apps/due-chip";
-import { keyDates } from "@/lib/key-dates";
+import { keyDates, type KeyDate } from "@/lib/key-dates";
 import { dueAgo, dueState } from "@/lib/due";
 import { docChecklist, type DocType } from "@/lib/doc-checklist";
 import {
@@ -373,6 +373,13 @@ export default async function DealPage({
         </div>
       </div>
 
+      {/* On phones and tablets Key dates comes right after the deal header. */}
+      <KeyDatesPanel
+        id="key-dates-top"
+        className="lg:hidden"
+        dates={dates}
+        zone={zone}
+      />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="space-y-6">
           <section className="rounded-card border border-border bg-surface">
@@ -678,42 +685,12 @@ export default async function DealPage({
         </div>
 
         <aside className="space-y-6">
-          <section
+          <KeyDatesPanel
             id="key-dates"
-            className="rounded-card border border-border bg-surface p-4"
-          >
-            <h2 className="mb-3 font-semibold">Key dates</h2>
-            {dates.length === 0 ? (
-              <p className="text-sm text-ink-soft">
-                No dates yet. Add them in Details or on a form.
-              </p>
-            ) : (
-              <dl className="divide-y divide-border/60 text-sm">
-                {dates.map((k) => (
-                  <div
-                    key={`${k.label}-${k.date}`}
-                    className="flex items-center justify-between gap-3 py-1.5"
-                  >
-                    <dt className="min-w-0 text-ink-body">{k.label}</dt>
-                    <dd className="shrink-0">
-                      {dueState(k.date, zone) === "late" ? (
-                        <span className="text-right">
-                          <span className="block font-semibold text-danger">
-                            {dueAgo(k.date, zone)}
-                          </span>
-                          <span className="block text-xs text-ink-soft">
-                            {shortDate(k.date)}
-                          </span>
-                        </span>
-                      ) : (
-                        <DueChip date={k.date} zone={zone} />
-                      )}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-          </section>
+            className="hidden lg:block"
+            dates={dates}
+            zone={zone}
+          />
 
           <section className="rounded-card border border-border bg-surface p-4">
             <h2 className="mb-3 font-semibold">Status</h2>
@@ -1021,5 +998,57 @@ function Pick({
         ))}
       </select>
     </label>
+  );
+}
+
+/** D-UX-20: every date on the deal, soonest first; past dates say how long ago. */
+function KeyDatesPanel({
+  id,
+  className,
+  dates,
+  zone,
+}: {
+  id: string;
+  className: string;
+  dates: KeyDate[];
+  zone: string | null;
+}) {
+  return (
+    <section
+      id={id}
+      className={`rounded-card border border-border bg-surface p-4 ${className}`}
+    >
+      <h2 className="mb-3 font-semibold">Key dates</h2>
+      {dates.length === 0 ? (
+        <p className="text-sm text-ink-soft">
+          No dates yet. Add them in Details or on a form.
+        </p>
+      ) : (
+        <dl className="divide-y divide-border/60 text-sm">
+          {dates.map((k) => (
+            <div
+              key={`${k.label}-${k.date}`}
+              className="flex items-center justify-between gap-3 py-1.5"
+            >
+              <dt className="min-w-0 text-ink-body">{k.label}</dt>
+              <dd className="shrink-0">
+                {dueState(k.date, zone) === "late" ? (
+                  <span className="text-right">
+                    <span className="block font-semibold text-danger">
+                      {dueAgo(k.date, zone)}
+                    </span>
+                    <span className="block text-xs text-ink-soft">
+                      {shortDate(k.date)}
+                    </span>
+                  </span>
+                ) : (
+                  <DueChip date={k.date} zone={zone} />
+                )}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </section>
   );
 }
