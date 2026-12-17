@@ -18,7 +18,7 @@
 | P4 | Tasks on a contact, on a deal, or both, with assignee; Mine/Everyone task list | Joseph, export 9.1 | Built |
 | P5 | Notes on a contact | Export 9.1 | Built |
 | P6 | Search contacts by name, phone, email | FUB parity | Not built |
-| P7 | Log a call, text, email, meeting or showing that happened (communications log), shown as a timeline | Export 9.3 "Log a call, text or email that happened: Pulse" | Partly (table exists, only notes in the UI) |
+| P7 | Log a call, text, email, meeting or showing that happened (communications log), shown as a timeline | Export 9.3 "Log a call, text or email that happened: Pulse" | Mostly (log a note, call, text, email, meeting or showing with when it happened; timeline filters by type. Call outcome chips wait on P26) |
 | P8 | Contact pipelines with stages, and stage history | Export 9.1 (`contact_pipelines`, `contact_stage_history`) | Partly (one fixed stage field, no history) |
 | P9 | Lead sources and lost reasons | Sisu import | Partly (lead sources only) |
 | P10 | Relationships between contacts (spouse, co-buyer, referred by) | Sisu import (40 rows) | Not built in UI |

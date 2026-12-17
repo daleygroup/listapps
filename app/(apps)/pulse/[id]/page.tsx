@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { localInputValue } from "@/lib/logged-at";
 import { notFound } from "next/navigation";
 import { requireSupabase } from "@/lib/auth/supabase-server";
 import { myAccountIds, myTeamMembers } from "@/lib/services/my-accounts";
@@ -64,10 +65,25 @@ type Contact = {
   }[];
 };
 
+const LOG_FILTERS = [
+  ["", "All"],
+  ["note", "Notes"],
+  ["call", "Calls"],
+  ["text", "Texts"],
+  ["email", "Emails"],
+  ["meeting", "Meetings"],
+  ["showing", "Showings"],
+] as const;
+
 export default async function ContactPage({
   params,
+  searchParams,
 }: PageProps<"/pulse/[id]">) {
   const { id } = await params;
+  const sp = await searchParams;
+  const logFilter = LOG_FILTERS.some(([k]) => k === sp.log)
+    ? String(sp.log)
+    : "";
   const supabase = await requireSupabase();
   const accountIds = await myAccountIds(supabase);
   const { data: c } = await supabase
@@ -526,9 +542,23 @@ export default async function ContactPage({
               placeholder="What happened? e.g. Called, left voicemail about Saturday showing"
               className="w-full rounded-control border border-border bg-surface-muted p-3 text-sm outline-none focus:border-primary"
             />
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap items-end gap-2">
+              <label className="flex flex-col text-xs font-semibold text-ink-soft">
+                When
+                <input
+                  type="datetime-local"
+                  name="when"
+                  defaultValue={localInputValue(
+                    new Date(),
+                    zone ?? "America/Chicago",
+                  )}
+                  max={localInputValue(new Date(), zone ?? "America/Chicago")}
+                  className="h-tap rounded-control border border-border bg-surface-muted px-2 text-base sm:text-sm"
+                />
+              </label>
               <select
                 name="kind"
+                aria-label="What kind"
                 defaultValue="note"
                 className="rounded-control border border-border bg-surface-muted px-3 py-2 text-sm"
               >
@@ -544,19 +574,43 @@ export default async function ContactPage({
               </button>
             </div>
           </form>
+          <div
+            className="mb-3 flex flex-wrap gap-1 text-sm"
+            role="group"
+            aria-label="Show only"
+          >
+            {LOG_FILTERS.map(([k, label]) => {
+              const n = k
+                ? (notes ?? []).filter((x) => x.kind === k).length
+                : (notes ?? []).length;
+              if (k && !n) return null;
+              return (
+                <Link
+                  key={k}
+                  href={`/pulse/${c.id}${k ? `?log=${k}` : ""}#activity`}
+                  aria-current={logFilter === k ? "true" : undefined}
+                  className={`rounded-full border px-3 py-1 ${logFilter === k ? "border-primary bg-primary text-primary-ink" : "border-border bg-surface text-ink-soft hover:text-ink"}`}
+                >
+                  {label} ({n})
+                </Link>
+              );
+            })}
+          </div>
           <ul className="space-y-3">
-            {(notes ?? []).map((n) => (
-              <li
-                key={n.id}
-                className="rounded-control bg-surface-muted p-3 text-sm"
-              >
-                <div className="mb-1 text-xs capitalize text-ink-muted">
-                  {n.kind.replace("_", " ")} · {dateTime(n.occurred_at, zone)}
-                  {n.user ? ` · ${n.user.full_name || n.user.email}` : ""}
-                </div>
-                <div className="whitespace-pre-wrap">{n.body}</div>
-              </li>
-            ))}
+            {(notes ?? [])
+              .filter((x) => !logFilter || x.kind === logFilter)
+              .map((n) => (
+                <li
+                  key={n.id}
+                  className="rounded-control bg-surface-muted p-3 text-sm"
+                >
+                  <div className="mb-1 text-xs capitalize text-ink-muted">
+                    {n.kind.replace("_", " ")} · {dateTime(n.occurred_at, zone)}
+                    {n.user ? ` · ${n.user.full_name || n.user.email}` : ""}
+                  </div>
+                  <div className="whitespace-pre-wrap">{n.body}</div>
+                </li>
+              ))}
           </ul>
         </section>
       </div>
