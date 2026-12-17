@@ -14,6 +14,7 @@ export function AdminTabs({
       tabs={[
         { href: "/trakkt/settings", label: "Deal forms" },
         { href: "/trakkt/settings?tab=fields", label: "Custom fields" },
+        { href: "/trakkt/settings/stages", label: "Stages" },
         { href: "/trakkt/settings/lists", label: "Lists" },
         { href: "/trakkt/settings/commissions", label: "Commissions" },
         {
