@@ -110,7 +110,7 @@ async function Results({ q }: { q: string }) {
   const peopleQ = supabase
     .from("contacts")
     .select(
-      "id, first_name, last_name, email, company, stage, status, contact_phones(phone_e164, is_primary), tasks(status), transaction_contacts(transaction:transactions(id, status, address_line1, forecast_close_date, closed_date))",
+      "id, first_name, last_name, email, company, stage, status, contact_phones(phone_e164, is_primary), tasks(status), transaction_contacts(transaction:transactions(id, status, address_line1, forecast_close_date, closed_date, tasks(status)))",
     )
     .or(scope)
     .or(
@@ -141,6 +141,7 @@ async function Results({ q }: { q: string }) {
           address_line1: string | null;
           forecast_close_date: string | null;
           closed_date: string | null;
+          tasks: { status: string }[];
         } | null;
       }[];
     })[]
@@ -276,10 +277,16 @@ async function Results({ q }: { q: string }) {
           {people.map((p) => {
             const ph =
               p.contact_phones.find((x) => x.is_primary) ?? p.contact_phones[0];
-            const open = p.tasks.filter((t) => OPEN.includes(t.status)).length;
             const pDeals = p.transaction_contacts
               .map((l) => l.transaction)
               .filter((d): d is NonNullable<typeof d> => !!d);
+            const isOpen = (t: { status: string }) => OPEN.includes(t.status);
+            const openOnContact = p.tasks.filter(isOpen).length;
+            const openOnDeals = pDeals.reduce(
+              (n, d) => n + (d.tasks ?? []).filter(isOpen).length,
+              0,
+            );
+            const open = openOnContact + openOnDeals;
             return (
               <li key={p.id} className="px-4 py-3 hover:bg-link-wash">
                 <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -313,6 +320,7 @@ async function Results({ q }: { q: string }) {
                 <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-muted">
                   <span>
                     {open} open task{open === 1 ? "" : "s"}
+                    {openOnDeals ? ` (${openOnDeals} on deals)` : ""}
                   </span>
                   <span>
                     {pDeals.length} deal{pDeals.length === 1 ? "" : "s"}
@@ -333,6 +341,11 @@ async function Results({ q }: { q: string }) {
                           {d.address_line1 || "No address"}
                         </Link>
                         <CloseDate d={d} />
+                        {(d.tasks ?? []).filter(isOpen).length ? (
+                          <span className="text-xs text-ink-muted">
+                            {(d.tasks ?? []).filter(isOpen).length} open tasks
+                          </span>
+                        ) : null}
                       </li>
                     ))}
                   </ul>
