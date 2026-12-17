@@ -82,6 +82,7 @@ export default async function TrakktSettings({
             count: fields?.length ?? 0,
           },
           { href: "/trakkt/settings/stages", label: "Stages" },
+          { href: "/trakkt/settings/tasks", label: "Task lists" },
           { href: "/trakkt/settings/lists", label: "Lists" },
           { href: "/trakkt/settings/documents", label: "Documents" },
           { href: "/trakkt/settings/tags", label: "Tags" },
