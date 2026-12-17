@@ -169,16 +169,21 @@ export default async function DashboardPage({
 
       <section className="rounded-card border border-border bg-surface p-4">
         <h2 className="mb-4 font-semibold">GCI by month</h2>
-        <div className="flex h-48 items-end gap-2">
+        <div className="flex h-48 items-end gap-1 sm:gap-2">
           {byMonth.map((x) => (
-            <div key={x.m} className="flex flex-1 flex-col items-center gap-1">
-              <div className="text-[10px] text-ink-muted">{x.units || ""}</div>
+            <div
+              key={x.m}
+              className="flex min-w-0 flex-1 flex-col items-center gap-1"
+            >
+              <div className="text-xs font-semibold text-ink-soft">
+                {x.units || ""}
+              </div>
               <div
                 className="w-full rounded-t bg-primary"
                 style={{ height: `${(x.gci / maxGci) * 140}px` }}
                 title={`${x.m}: ${x.units} closed, ${money(x.gci)} GCI, ${money(x.volume)} volume`}
               />
-              <div className="text-xs text-ink-muted">{x.m}</div>
+              <div className="text-xs text-ink-soft">{x.m}</div>
             </div>
           ))}
         </div>
