@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pulse contact profile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f8f9fa}
+a{color:#b91c1c;text-decoration:none}a:hover{color:#991b1b}
+.due-today{animation:duepulse 1.6s ease-in-out infinite}
+@keyframes duepulse{0%,100%{box-shadow:0 0 0 0 rgba(185,28,28,0.55)}50%{box-shadow:0 0 0 5px rgba(185,28,28,0)}}
+@media (prefers-reduced-motion: reduce){.due-today{animation:none;outline:2px solid #fca5a5;outline-offset:1px}}
+
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #141517; background: #f8f9fa; width: 100%; min-height: 1350px">
+<header style="height: 60px; border-bottom: 1px solid #dde0e6; background: #ffffff; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 20px">
+<div style="display: flex; align-items: center; gap: 14px; min-width: 0">
+<a href="Launchpad.dc.html" aria-label="ListApps home" style="display: flex; align-items: center"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"></path><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"></path><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"></path></svg></a>
+<span style="width: 1px; height: 24px; background: #dde0e6"></span>
+<a href="{{cur.href}}" style="display: flex; align-items: center; gap: 8px; color: #141517; font-weight: 700; font-size: 16px"><span style="width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: {{cur.bg}}; border: 1px solid {{cur.bd}}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="{{cur.c}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{cur.p0}}"></path><path d="{{cur.p1}}"></path><path d="{{cur.p2}}"></path><path d="{{cur.p3}}"></path><path d="{{cur.p4}}"></path></svg></span>{{cur.name}}</a>
+<button type="button" style="display: flex; align-items: center; gap: 6px; font: inherit; font-size: 13px; color: #4a5060; background: #f8f9fa; border: 1px solid #e6e8ec; border-radius: 999px; padding: 6px 12px; cursor: pointer">The Daley Group<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+</div>
+<div style="display: flex; align-items: center; gap: 8px">
+<label style="display: flex; align-items: center; gap: 8px; width: 300px; height: 38px; padding: 0 12px; border: 1px solid #dde0e6; border-radius: 8px; color: #4a5060; font-size: 14px"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z"></path><path d="m21 21-4.3-4.3"></path></svg><input aria-label="Search everything" placeholder="Search people, listings, deals" style="border: 0; outline: 0; font: inherit; color: #141517; flex: 1; min-width: 0; background: transparent"><span style="font-size: 12px; border: 1px solid #dde0e6; border-radius: 4px; padding: 1px 5px">⌘K</span></label>
+<button type="button" aria-label="Switch app" style="width: 44px; height: 44px; border-radius: 8px; border: 1px solid {{launcherBd}}; background: {{launcherBg}}; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg viewBox="0 0 24 24" width="20" height="20" fill="#3d4250" aria-hidden="true"><circle cx="5" cy="5" r="2"></circle><circle cx="12" cy="5" r="2"></circle><circle cx="19" cy="5" r="2"></circle><circle cx="5" cy="12" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="19" cy="12" r="2"></circle><circle cx="5" cy="19" r="2"></circle><circle cx="12" cy="19" r="2"></circle><circle cx="19" cy="19" r="2"></circle></svg></button>
+<button type="button" aria-label="Notifications" style="width: 44px; height: 44px; border-radius: 8px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#3d4250" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg></button>
+<a href="ComingSoon.dc.html" aria-label="Your profile and settings" style="width: 38px; height: 38px; border-radius: 999px; background: #1d4ed8; color: #ffffff; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center">JD</a>
+</div>
+</header>
+
+<nav aria-label="{{cur.name}} menu" style="background: {{cur.bg}}; border-bottom: 1px solid {{cur.bd}}; padding: 0 20px; display: flex; align-items: center; gap: 2px; overflow-x: auto">
+<sc-for list="{{tabs}}" as="b" hint-placeholder-count="6">
+<a href="{{b.href}}" style="padding: 13px 12px 10px; font-size: 14px; font-weight: {{b.w}}; color: {{b.ink}}; border-bottom: 3px solid {{b.line}}; white-space: nowrap">{{b.label}}</a>
+</sc-for>
+<span style="flex: 1 1 auto"></span>
+<a href="Customize.dc.html" style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: {{cur.t}}; padding: 8px 10px; border-radius: 8px; white-space: nowrap"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"></path></svg>Customize</a>
+</nav>
+
+<main style="max-width: 1400px; margin: 0 auto; padding: 18px 20px 48px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+
+<aside aria-label="Profile" style="flex: 1 1 300px; max-width: 340px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<section style="background: #ffffff; border: 1px solid #e6e8ec; border-radius: 12px; padding: 18px">
+<div style="display: flex; gap: 12px; align-items: center">
+<span style="width: 56px; height: 56px; flex: none; border-radius: 999px; background: #fef2f2; color: #b91c1c; font-size: 20px; font-weight: 800; display: flex; align-items: center; justify-content: center">SB</span>
+<div><h1 style="margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em">Sam Brooks</h1><p style="margin: 2px 0 0; font-size: 13px; color: #4a5060">Added Nov 30 · Last contact today</p></div>
+</div>
+<div style="margin-top: 14px; display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{picks}}" as="k" hint-placeholder-count="5">
+<label style="display: grid; grid-template-columns: 92px 1fr; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #3d4250">{{k.label}}<select style="height: 36px; border: 1px solid #c9cdd6; border-radius: 8px; padding: 0 8px; font: inherit; font-weight: 600; color: #141517; background: {{k.bg}}"><option>{{k.value}}</option></select></label>
+</sc-for>
+</div>
+<p style="margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{tags}}" as="g" hint-placeholder-count="3"><span style="font-size: 12px; font-weight: 600; padding: 4px 9px; border-radius: 999px; background: #f1f3f5; color: #343a40">{{g}}</span></sc-for><button type="button" style="font: inherit; font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 999px; border: 1px dashed #c9cdd6; background: #ffffff; color: #3d4250; cursor: pointer">+ Tag</button></p>
+</section>
+<section style="background: #ffffff; border: 1px solid #e6e8ec; border-radius: 12px; padding: 18px">
+<h2 style="margin: 0 0 8px; font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase">Contact info</h2>
+<sc-for list="{{info}}" as="i" hint-placeholder-count="4">
+<p style="margin: 0; padding: 7px 0; border-top: 1px solid #f1f3f5; display: flex; justify-content: space-between; gap: 8px; font-size: 14px"><span style="color: #3d4250; font-size: 12px; font-weight: 600; width: 64px; flex: none">{{i.k}}</span><span style="flex: 1">{{i.v}}</span></p>
+</sc-for>
+</section>
+<section style="background: #ffffff; border: 1px solid #e6e8ec; border-radius: 12px; padding: 18px">
+<div style="display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase">Custom fields</h2><a href="Customize.dc.html" style="font-size: 12px; font-weight: 600">Manage</a></div>
+<sc-for list="{{custom}}" as="c" hint-placeholder-count="4">
+<p style="margin: 0; padding: 7px 0; border-top: 1px solid #f1f3f5; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px"><span style="color: #3d4250; font-size: 12px; font-weight: 600">{{c.k}}</span><span style="display: flex; align-items: center; gap: 6px">{{c.v}}<button type="button" aria-label="Edit {{c.k}}" style="width: 28px; height: 28px; border: 0; border-radius: 6px; background: #f8f9fa; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#3d4250" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg></button></span></p>
+</sc-for>
+</section>
+</aside>
+
+<section aria-label="Timeline" style="flex: 999 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<div style="background: #ffffff; border: 1px solid #e6e8ec; border-radius: 12px; overflow: hidden">
+<div role="tablist" aria-label="Log or send" style="display: flex; gap: 2px; padding: 0 10px; border-bottom: 1px solid #e6e8ec">
+<sc-for list="{{composer}}" as="t" hint-placeholder-count="5"><button type="button" role="tab" aria-selected="{{t.sel}}" style="font: inherit; font-size: 13px; font-weight: {{t.w}}; color: {{t.ink}}; border: 0; border-bottom: 3px solid {{t.line}}; background: transparent; padding: 12px 10px 9px; cursor: pointer">{{t.name}}</button></sc-for>
+</div>
+<div style="padding: 14px">
+<div style="min-height: 76px; border: 1px solid #c9cdd6; border-radius: 8px; padding: 10px; font-size: 14px; color: #22252c">Spoke with Sam. Inspection is set for tomorrow at 10. They want to ask for the HVAC to be serviced.</div>
+<div role="status" style="margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: #fff7ed; border: 1px solid #fed7aa; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px"><span style="flex: 1 1 240px">Send this update to <strong>[Referring agent]</strong>, who referred Sam to you?</span><button type="button" style="font: inherit; font-size: 13px; font-weight: 700; padding: 7px 10px; border-radius: 8px; border: 0; background: #c2410c; color: #ffffff; cursor: pointer">Yes, email them</button><button type="button" style="font: inherit; font-size: 13px; font-weight: 600; padding: 7px 10px; border-radius: 8px; border: 1px solid #c9cdd6; background: #ffffff; cursor: pointer">Not this time</button></div>
+<div style="margin-top: 10px; display: flex; justify-content: flex-end"><button type="button" style="font: inherit; font-size: 14px; font-weight: 700; padding: 9px 16px; border-radius: 8px; border: 0; background: #b91c1c; color: #ffffff; cursor: pointer">Save note</button></div>
+</div>
+</div>
+<div style="background: #ffffff; border: 1px solid #e6e8ec; border-radius: 12px; padding: 6px 18px">
+<sc-for list="{{timeline}}" as="e" hint-placeholder-count="5">
+<div style="display: flex; gap: 12px; padding: 14px 0; border-top: 1px solid #f1f3f5">
+<span style="width: 34px; height: 34px; flex: none; border-radius: 999px; background: {{e.bg}}; color: {{e.ink}}; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center">{{e.kind}}</span>
+<div style="flex: 1; min-width: 0"><p style="margin: 0; font-size: 14px"><strong>{{e.title}}</strong></p><p style="margin: 3px 0 0; font-size: 14px; line-height: 1.5; color: #22252c">{{e.body}}</p><p style="margin: 4px 0 0; font-size: 12px; color: #4a5060">{{e.when}}</p></div>
+</div>
+</sc-for>
+</div>
+</section>
+
+<aside aria-label="Work on this contact" style="flex: 1 1 320px; max-width: 360px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<section style="background: #ffffff; border: 1px solid #e6e8ec; border-radius: 12px; padding: 16px">
+<div style="display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-size: 15px; font-weight: 800">Tasks</h2><button type="button" style="font: inherit; font-size: 13px; font-weight: 700; padding: 7px 10px; border-radius: 8px; border: 1px solid #fecaca; background: #fef2f2; color: #b91c1c; cursor: pointer">+ Add task</button></div>
+<div style="margin-top: 10px; padding: 10px; border-radius: 10px; background: #f8f9fa; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: #3d4250">Type<select style="height: 34px; border: 1px solid #c9cdd6; border-radius: 8px; padding: 0 6px; font: inherit; color: #141517"><option>Call</option><option>Text</option><option>Email</option><option>Follow up</option><option>Showing</option><option>Closing</option></select></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: #3d4250">Due<input value="Dec 18" style="height: 34px; border: 1px solid #c9cdd6; border-radius: 8px; padding: 0 8px; font: inherit"></label>
+</div>
+<p style="margin: 10px 0 6px; font-size: 12px; font-weight: 700; color: #3d4250">Quick follow-up</p>
+<div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{quick}}" as="q" hint-placeholder-count="4"><button type="button" style="font: inherit; font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 999px; border: 1px solid #c9cdd6; background: #ffffff; cursor: pointer">{{q}}</button></sc-for></div>
+<ul style="list-style: none; margin: 12px 0 0; padding: 0">
+<sc-for list="{{tasks}}" as="t" hint-placeholder-count="3">
+<li style="display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid #f1f3f5; font-size: 14px"><input type="checkbox" aria-label="{{t.name}}" style="width: 18px; height: 18px"><span style="flex: 1; min-width: 0"><span style="display: block; font-size: 11px; font-weight: 700; color: #3d4250">{{t.type}}</span>{{t.name}}</span><span class="{{t.due.cls}}" style="font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: {{t.due.bg}}; color: {{t.due.ink}}; border: 1px solid {{t.due.bd}}; white-space: nowrap">{{t.due.label}}</span></li>
+</sc-for>
+</ul>
+</section>
+<section style="background: #ffffff; border: 1px solid #e6e8ec; border-radius: 12px; padding: 16px">
+<div style="display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-size: 15px; font-weight: 800">Action plans</h2><button type="button" style="font: inherit; font-size: 13px; font-weight: 700; padding: 7px 10px; border-radius: 8px; border: 1px solid #fecaca; background: #fef2f2; color: #b91c1c; cursor: pointer">+ Add action plan</button></div>
+<p style="margin: 10px 0 0; font-size: 14px"><strong>Under Contract Buyer Updates</strong><span style="display: block; font-size: 12px; color: #4a5060">Step 2 of 6 · next: email Fri, Dec 18 · <a href="PulseContact.dc.html" style="font-weight: 600">Pause</a></span></p>
+</section>
+<section style="background: #ffffff; border: 1px solid #e6e8ec; border-radius: 12px; padding: 16px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 800">Deals</h2>
+<sc-for list="{{deals}}" as="d" hint-placeholder-count="3">
+<a href="TrakktDeal.dc.html" style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 0; border-top: 1px solid #f1f3f5; color: #141517; font-size: 14px"><span><strong>{{d.addr}}</strong><span style="display: block; font-size: 12px; color: #4a5060">{{d.meta}}</span></span><span style="font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: {{d.roleBg}}; color: {{d.roleInk}}">{{d.role}}</span></a>
+</sc-for>
+<a href="NewDeal.dc.html" style="display: inline-block; margin-top: 8px; font-size: 13px; font-weight: 700; color: #0e7490">+ New deal for Sam</a>
+</section>
+<section style="background: #ffffff; border: 1px solid #e6e8ec; border-radius: 12px; padding: 16px">
+<div style="display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-size: 15px; font-weight: 800">Collaborators</h2><button type="button" style="font: inherit; font-size: 13px; font-weight: 700; padding: 7px 10px; border-radius: 8px; border: 1px solid #c9cdd6; background: #ffffff; cursor: pointer">+ Add</button></div>
+<sc-for list="{{collab}}" as="c" hint-placeholder-count="4">
+<p style="margin: 0; padding: 9px 0; border-top: 1px solid #f1f3f5; display: flex; justify-content: space-between; gap: 8px; font-size: 14px"><span><strong>{{c.name}}</strong><span style="display: block; font-size: 12px; color: #4a5060">{{c.note}}</span></span><span style="font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: #f1f3f5; color: #343a40; height: fit-content; white-space: nowrap">{{c.role}}</span></p>
+</sc-for>
+</section>
+<section style="background: #ffffff; border: 1px dashed #c9cdd6; border-radius: 12px; padding: 16px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 800">Website activity</h2>
+<p style="margin: 6px 0 10px; font-size: 13px; line-height: 1.5; color: #3d4250">Homes Sam viewed and saved on your AgentFire site will show here once connected.</p>
+<button type="button" style="font: inherit; font-size: 13px; font-weight: 700; padding: 8px 12px; border-radius: 8px; border: 1px solid #c9cdd6; background: #ffffff; cursor: pointer">Connect AgentFire</button>
+</section>
+</aside>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1350}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const A = {
+  openly:{h:'#ffedd5',name:'Openly',c:'#ea580c',bg:'#fff7ed',bd:'#fed7aa',t:'#c2410c',p:['M13 4h3a2 2 0 0 1 2 2v14','M2 20h3','M13 20h9','M10 12v.01','M13 4.562v16.157a1 1 0 0 1-1.242.97L5 20V5.562a2 2 0 0 1 1.515-1.94l4-1A2 2 0 0 1 13 4.561Z']},
+  listvault:{h:'#fce7f3',name:'ListVault',c:'#db2777',bg:'#fdf2f8',bd:'#fbcfe8',t:'#be185d',p:['M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z','M13.5 6.5h.01','M17.5 10.5h.01','M8.5 7.5h.01','M6.5 12.5h.01']},
+  curb:{h:'#dcfce7',name:'Curb',c:'#16a34a',bg:'#f0fdf4',bd:'#bbf7d0',t:'#15803d',p:['M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71','M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71']},
+  pulse:{h:'#fee2e2',name:'Pulse',c:'#dc2626',bg:'#fef2f2',bd:'#fecaca',t:'#b91c1c',p:['M22 12h-4l-3 9L9 3l-3 9H2']},
+  reach:{h:'#e0f2fe',name:'Reach',c:'#0284c7',bg:'#f0f9ff',bd:'#bae6fd',t:'#0369a1',p:['m22 2-7 20-4-9-9-4Z','M22 2 11 13']},
+  trakkt:{h:'#cffafe',name:'Trakkt',c:'#0891b2',bg:'#ecfeff',bd:'#a5f3fc',t:'#0e7490',p:['M9 2h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z','M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2','m9 14 2 2 4-4']},
+  ops:{h:'#e9ecef',name:'Ops',c:'#343a40',bg:'#f1f3f5',bd:'#e9ecef',t:'#343a40',p:['M4 3h5a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z','M15 3h5a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z','M15 12h5a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1z','M4 16h5a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1z']},
+  stash:{h:'#fef9c3',name:'Stash',c:'#ca8a04',bg:'#fefce8',bd:'#fef08a',t:'#a16207',p:['m7.5 4.27 9 5.15','M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z','m3.3 7 8.7 5 8.7-5','M12 22V12']},
+  atlas:{h:'#ede9fe',name:'Atlas',c:'#7c3aed',bg:'#f5f3ff',bd:'#ddd6fe',t:'#6d28d9',p:['M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z','M22 10v6','M6 12.5V16a6 3 0 0 0 12 0v-3.5']}
+};
+const TABS = (k, labels, active, hrefs) => labels.map((l, i) => ({ label: l, href: (hrefs && hrefs[i]) || '#', w: l === active ? '700' : '500', ink: l === active ? A[k].t : '#3d4250', line: l === active ? A[k].c : 'transparent' }));
+const IC = (k, extra) => { const a = A[k]; const p = a.p.concat(['','','','','']); return Object.assign({ name: a.name, c: a.c, bg: a.bg, bd: a.bd, t: a.t, p0: p[0], p1: p[1], p2: p[2], p3: p[3], p4: p[4] }, extra || {}); };
+const TRAKKT_TABS = ['Dashboard','Deals','Tasks','Documents','Sign Desk','Vendors','Reports'];
+const TRAKKT_HREFS = ['TrakktDeals.dc.html','TrakktDeals.dc.html','TrakktDeals.dc.html','TrakktDeal.dc.html','TrakktDeal.dc.html','TrakktDeals.dc.html','TrakktDeals.dc.html'];
+const DUE = (state, label) => ({
+  late:     { label, chip: 'Late',     bg: '#fef2f2', ink: '#b91c1c', bd: '#fecaca', cls: '' },
+  today:    { label, chip: 'Today',    bg: '#b91c1c', ink: '#ffffff', bd: '#b91c1c', cls: 'due-today' },
+  tomorrow: { label, chip: 'Tomorrow', bg: '#ffedd5', ink: '#9a3412', bd: '#fdba74', cls: '' },
+  week:     { label, chip: 'This week', bg: '#fef3c7', ink: '#854d0e', bd: '#fde68a', cls: '' },
+  later:    { label, chip: '',         bg: 'transparent', ink: '#22252c', bd: 'transparent', cls: '' }
+}[state]);
+
+    return {
+      cur: IC('pulse', { href: 'PulseContact.dc.html' }), launcherBg: '#ffffff', launcherBd: '#dde0e6',
+      tabs: TABS('pulse', ['Contacts', 'Pipeline', 'Tasks', 'Smart lists', 'Action plans', 'Imports'], 'Contacts', ['PulseContact.dc.html']),
+      picks: [
+        { label: 'Stage', value: 'Client: under contract', bg: '#fef2f2' }, { label: 'Source', value: 'Open house sign-in', bg: '#ffffff' },
+        { label: 'Assigned to', value: 'Joseph Daley', bg: '#ffffff' }, { label: 'Lender', value: '[Loan officer]', bg: '#ffffff' },
+        { label: 'Price range', value: '$275K to $325K', bg: '#ffffff' }
+      ],
+      tags: ['Buyer', 'FHA', 'Referral'],
+      info: [{ k: 'Mobile', v: '(205) 555-0181' }, { k: 'Email', v: 'sam@example.com' }, { k: 'Address', v: '88 Oak Street, Pelham' }, { k: 'Spouse', v: 'Alex Brooks' }],
+      custom: [{ k: 'Closing anniversary', v: 'Jan 22' }, { k: 'Preferred contact', v: 'Text' }, { k: 'Pets', v: 'Two dogs' }, { k: 'Move timeline', v: 'Before Feb 1' }],
+      composer: ['Note', 'Email', 'Text', 'Call', 'Appointment'].map((n, i) => ({ name: n, sel: i === 0 ? 'true' : 'false', w: i === 0 ? '700' : '500', ink: i === 0 ? '#b91c1c' : '#3d4250', line: i === 0 ? '#dc2626' : 'transparent' })),
+      timeline: [
+        { kind: 'EM', title: 'Email sent from Trakkt', body: 'Under contract: here is what happens next', when: 'Today, 9:12 AM · from agent@example.com', bg: '#eff6ff', ink: '#1d4ed8' },
+        { kind: 'TX', title: 'Text from Sam', body: 'Thanks! Does 10 tomorrow work for the inspector?', when: 'Yesterday, 6:40 PM', bg: '#f0fdf4', ink: '#15803d' },
+        { kind: 'NT', title: 'Note by Joseph', body: 'Offer accepted at $298K with $3K earnest money. FHA, 10 day inspection.', when: 'Dec 14', bg: '#fef2f2', ink: '#b91c1c' },
+        { kind: 'DL', title: 'Added as Buyer on a deal', body: '215 Lake Forest Parkway, Calera', when: 'Dec 14', bg: '#ecfeff', ink: '#0e7490' },
+        { kind: 'OH', title: 'Signed in at an open house', body: '215 Lake Forest Parkway, hosted by Joseph', when: 'Nov 30', bg: '#fff7ed', ink: '#9a3412' }
+      ],
+      quick: ['Tomorrow', 'In 3 days', 'In 1 week', 'In 2 weeks'],
+      tasks: [
+        { type: 'Call', name: 'Confirm inspection time', due: DUE('today', 'Today') },
+        { type: 'Follow up', name: 'Send inspection summary', due: DUE('tomorrow', 'Tomorrow') },
+        { type: 'Email', name: 'Appraisal ordered update', due: DUE('week', 'Mon, Dec 21') }
+      ],
+      deals: [
+        { addr: '215 Lake Forest Pkwy', meta: 'Under contract · Calera', role: 'Buyer', roleBg: '#dbeafe', roleInk: '#1d4ed8' },
+        { addr: '88 Oak Street', meta: 'Closed 2023 · Pelham', role: 'Seller', roleBg: '#ecfeff', roleInk: '#0e7490' }
+      ],
+      collab: [
+        { name: '[Referring agent]', note: 'Out of state · asked to update on new notes', role: 'Referring agent' },
+        { name: '[Loan officer]', note: '[Lender company]', role: 'Lender' },
+        { name: 'Kirsten Wilson', note: 'Transaction coordinator', role: 'TC' },
+        { name: '[Processor]', note: '[Lender company]', role: 'Processor' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+/*
+ * ListApps design tokens, v1 (December 16, 2026).
+ * Drop-in replacement for app/tokens.css. Every existing --la-* name is kept.
+ * Rule: no hardcoded colors in components. Components use the Tailwind
+ * utilities mapped in theme.css, which read these variables.
+ * platform_theme and account_theme overrides set these same variables at runtime.
+ */
+:root {
+  /* ---------- Surfaces and text (existing names, unchanged values) ---------- */
+  --la-color-surface: #ffffff;
+  --la-color-surface-muted: #f8f9fa;
+  --la-color-surface-sunken: #eef0f3; /* board columns, editor background */
+  --la-color-ink: #141517;
+  --la-color-ink-muted: #4a5060; /* darkened Dec 16 for readability: 8:1 on white */
+  --la-color-ink-soft: #3d4250; /* inactive tab text */
+  --la-color-border: #dde0e6;
+  --la-color-border-strong: #c9cdd6; /* secondary buttons, inputs */
+  --la-color-primary: #2563eb;
+  --la-color-primary-ink: #ffffff;
+  --la-color-danger: #b42318;
+  --la-color-success: #067647;
+  --la-color-warning: #b54708;
+  --la-color-focus: #93c5fd; /* 3px focus ring, 2px offset */
+  --la-color-scrim: rgba(20, 21, 23, 0.45);
+
+  /* ---------- Platform brand ramp ---------- */
+  --la-brand-50: #eff6ff;
+  --la-brand-100: #dbeafe;
+  --la-brand-200: #bfdbfe;
+  --la-brand-400: #60a5fa; /* logo on dark backgrounds */
+  --la-brand-600: #2563eb; /* logo, platform primary */
+  --la-brand-700: #1d4ed8; /* platform text links, hover */
+
+  /*
+   * ---------- App kits ----------
+   * icon   = 600: icons, active tab underline, bars, lines. Never text on white below 18px.
+   * ink    = 700: text, filled buttons (white text passes AA).
+   * tint   = 50:  the app's menu bar background, selected tiles, soft buttons.
+   * hover  = 100: hover on menu tabs, tiles and soft buttons.
+   * border = 200: chip borders, menu bar bottom border.
+   */
+  --la-app-pulse-icon: #dc2626;     --la-app-pulse-ink: #b91c1c;     --la-app-pulse-tint: #fef2f2;     --la-app-pulse-hover: #fee2e2;     --la-app-pulse-border: #fecaca;
+  --la-app-reach-icon: #0284c7;     --la-app-reach-ink: #0369a1;     --la-app-reach-tint: #f0f9ff;     --la-app-reach-hover: #e0f2fe;     --la-app-reach-border: #bae6fd;
+  --la-app-trakkt-icon: #0891b2;    --la-app-trakkt-ink: #0e7490;    --la-app-trakkt-tint: #ecfeff;    --la-app-trakkt-hover: #cffafe;    --la-app-trakkt-border: #a5f3fc;
+  --la-app-listvault-icon: #db2777; --la-app-listvault-ink: #be185d; --la-app-listvault-tint: #fdf2f8; --la-app-listvault-hover: #fce7f3; --la-app-listvault-border: #fbcfe8;
+  --la-app-curb-icon: #16a34a;      --la-app-curb-ink: #15803d;      --la-app-curb-tint: #f0fdf4;      --la-app-curb-hover: #dcfce7;      --la-app-curb-border: #bbf7d0;
+  --la-app-openly-icon: #ea580c;    --la-app-openly-ink: #c2410c;    --la-app-openly-tint: #fff7ed;    --la-app-openly-hover: #ffedd5;    --la-app-openly-border: #fed7aa;
+  --la-app-ops-icon: #343a40;       --la-app-ops-ink: #343a40;       --la-app-ops-tint: #f1f3f5;       --la-app-ops-hover: #e9ecef;       --la-app-ops-border: #dee2e6;
+  --la-app-stash-icon: #ca8a04;     --la-app-stash-ink: #a16207;     --la-app-stash-tint: #fefce8;     --la-app-stash-hover: #fef9c3;     --la-app-stash-border: #fef08a;
+  --la-app-atlas-icon: #7c3aed;     --la-app-atlas-ink: #6d28d9;     --la-app-atlas-tint: #f5f3ff;     --la-app-atlas-hover: #ede9fe;     --la-app-atlas-border: #ddd6fe;
+
+  /* ListVault silver option (Decision D-UX-10). Not active. To switch, point the five
+     --la-app-listvault-* variables at these. */
+  --la-app-listvault-silver-icon: #4b5563;
+  --la-app-listvault-silver-ink: #374151;
+  --la-app-listvault-silver-tint: #f4f5f7;
+  --la-app-listvault-silver-hover: #e5e7eb;
+  --la-app-listvault-silver-border: #c9ced6;
+
+  /* ---------- Deal people roles (badges) ---------- */
+  --la-role-buyer-bg: #dbeafe;    --la-role-buyer-ink: #1d4ed8;
+  --la-role-seller-bg: #ecfeff;   --la-role-seller-ink: #0e7490;
+  --la-role-landlord-bg: #f5f3ff; --la-role-landlord-ink: #6d28d9;
+  --la-role-tenant-bg: #f0fdf4;   --la-role-tenant-ink: #15803d;
+  --la-role-partner-bg: #f1f3f5;  --la-role-partner-ink: #343a40; /* lender, attorney, inspector, etc. */
+  --la-role-coop-bg: #fff7ed;     --la-role-coop-ink: #9a3412;    /* other side's agent and TC */
+
+  /* ---------- Type ---------- */
+  --la-font-sans: var(--font-inter), Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --la-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --la-text-display: 3.75rem;  /* 60, weight 800, tracking -0.035em */
+  --la-text-h1: 2rem;          /* 32, weight 800, tracking -0.025em */
+  --la-text-h2: 1.5rem;        /* 24, weight 800, tracking -0.02em */
+  --la-text-h3: 1.125rem;      /* 18, weight 700 */
+  --la-text-body: 1rem;        /* 16, weight 400, line height 1.6 */
+  --la-text-ui: 0.875rem;      /* 14, weight 500 to 700 */
+  --la-text-caption: 0.75rem;  /* 12, weight 600 */
+
+  /* ---------- Radius, spacing, size ---------- */
+  --la-radius-control: 0.5rem;
+  --la-radius-card: 0.75rem;
+  --la-radius-panel: 0.875rem;
+  --la-radius-pill: 9999px;
+  --la-space-gutter: 1rem;
+  --la-space-section: 1.5rem;
+  --la-space-tap: 2.75rem; /* 44px minimum tap target */
+  --la-header-height: 3.75rem; /* 60px */
+  --la-shadow-popover: 0 16px 40px rgba(20, 21, 23, 0.16);
+  --la-shadow-dialog: 0 24px 60px rgba(20, 21, 23, 0.3);
+}
+
+/* Light only until dark mode is designed (Decision D-UX-4). The old
+   prefers-color-scheme block is removed on purpose. */
+:root {
+  /* Due-date chips (v3) */
+  --la-due-late-bg: #fef2f2; --la-due-late-ink: #b91c1c; --la-due-late-border: #fecaca;
+  --la-due-today-bg: #b91c1c; --la-due-today-ink: #ffffff; --la-due-today-border: #b91c1c;
+  --la-due-tomorrow-bg: #ffedd5; --la-due-tomorrow-ink: #9a3412; --la-due-tomorrow-border: #fdba74;
+  --la-due-week-bg: #fef3c7; --la-due-week-ink: #854d0e; --la-due-week-border: #fde68a;
+}

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Openly for offices</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#fff}
+a{color:#c2410c;text-decoration:none}a:hover{color:#9a3412}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #141517; background: #ffffff; width: 100%">
+<header style="border-bottom: 1px solid #dde0e6; background: #ffffff">
+<div style="max-width: 1200px; margin: 0 auto; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 8px; color: #141517; font-weight: 800; font-size: 22px; letter-spacing: -0.02em">
+<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"></path><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"></path><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"></path></svg>
+<span>List<span style="color: #2563eb">Apps</span></span>
+</a>
+<nav aria-label="Main" style="display: flex; gap: 28px; font-size: 15px; font-weight: 500; flex-wrap: wrap">
+<a href="Main.dc.html#apps" style="color: #3d4250">Apps</a>
+<a href="AppOpenly.dc.html" style="color: #141517; font-weight: 700">For offices</a>
+<a href="Main.dc.html#agents" style="color: #3d4250">For agents</a>
+<a href="Pricing.dc.html" style="color: #3d4250">Pricing</a>
+</nav>
+<div style="display: flex; gap: 10px; align-items: center">
+<a href="SignIn.dc.html" style="font-size: 15px; font-weight: 600; color: #141517; padding: 10px 14px">Sign in</a>
+<a href="Main.dc.html#demo" style="font-size: 15px; font-weight: 600; color: #ffffff; background: #2563eb; padding: 11px 18px; border-radius: 8px">Book an office demo</a>
+</div>
+</div>
+</header>
+<section style="background: #fff7ed; border-bottom: 1px solid #fed7aa">
+<div style="max-width: 1200px; margin: 0 auto; padding: 72px 24px; display: flex; flex-wrap: wrap; gap: 48px; align-items: center">
+<div style="flex: 1 1 520px; min-width: 0">
+<p style="margin: 0; display: inline-flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 700; color: #c2410c"><span style="width: 36px; height: 36px; border-radius: 9px; background: #ffffff; border: 1px solid #fed7aa; display: flex; align-items: center; justify-content: center"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#ea580c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 4h3a2 2 0 0 1 2 2v14"></path><path d="M2 20h3"></path><path d="M13 20h9"></path><path d="M10 12v.01"></path><path d="M13 4.562v16.157a1 1 0 0 1-1.242.97L5 20V5.562a2 2 0 0 1 1.515-1.94l4-1A2 2 0 0 1 13 4.561Z"></path></svg></span>Openly</p>
+<h1 style="margin: 18px 0 0; font-size: 54px; line-height: 1.05; font-weight: 800; letter-spacing: -0.035em">Every open house covered. Every visitor in the right database.</h1>
+<p style="margin: 20px 0 0; font-size: 19px; line-height: 1.6; color: #4a5060; max-width: 580px">Listing agents post open houses, showings and floor time. Agents across the office claim them in one tap and walk in with branded materials and a sign-in that feeds their own CRM.</p>
+<div style="display: flex; gap: 12px; margin-top: 30px; flex-wrap: wrap">
+<a href="Main.dc.html#demo" style="font-size: 16px; font-weight: 600; color: #ffffff; background: #c2410c; padding: 14px 22px; border-radius: 8px">Book an office demo</a>
+<a href="Pricing.dc.html" style="font-size: 16px; font-weight: 600; color: #141517; background: #ffffff; border: 1px solid #c9cdd6; padding: 13px 22px; border-radius: 8px">Office pricing</a>
+</div>
+</div>
+<div style="flex: 1 1 420px; min-width: 0; background: #ffffff; border: 1px solid #fed7aa; border-radius: 16px; padding: 20px; box-shadow: 0 10px 30px rgba(194,65,12,0.10)">
+<p style="margin: 0 0 12px; font-size: 14px; font-weight: 700">Office report · last 30 days · Sample data</p>
+<table style="width: 100%; border-collapse: collapse; font-size: 14px">
+<thead><tr style="text-align: left; color: #4a5060; font-size: 12px"><th scope="col" style="padding: 8px 6px">Agent</th><th scope="col" style="padding: 8px 6px">Hosted</th><th scope="col" style="padding: 8px 6px">Sign-ins</th><th scope="col" style="padding: 8px 6px">Per open house</th></tr></thead>
+<tbody>
+<sc-for list="{{report}}" as="r" hint-placeholder-count="5"><tr style="border-top: 1px solid #f1f3f5"><td style="padding: 10px 6px; font-weight: 600">{{r.a}}</td><td style="padding: 10px 6px">{{r.h}}</td><td style="padding: 10px 6px">{{r.s}}</td><td style="padding: 10px 6px"><span style="display: inline-block; height: 8px; width: {{r.w}}; background: #ea580c; border-radius: 4px; vertical-align: middle"></span> {{r.p}}</td></tr></sc-for>
+</tbody>
+</table>
+<p style="margin: 12px 0 0; font-size: 13px; color: #4a5060">94 percent of posted open houses covered</p>
+</div>
+</div>
+</section>
+
+<section style="max-width: 1200px; margin: 0 auto; padding: 80px 24px 32px">
+<h2 style="margin: 0; font-size: 36px; line-height: 1.12; font-weight: 800; letter-spacing: -0.03em; max-width: 760px">From posted to covered to followed up, in one loop</h2>
+<ol style="list-style: none; margin: 36px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="5">
+<li style="padding: 20px; border-radius: 14px; border: 1px solid #fed7aa; background: #ffffff">
+<span style="width: 32px; height: 32px; border-radius: 999px; background: #c2410c; color: #ffffff; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{s.n}}</span>
+<p style="margin: 14px 0 0; font-size: 17px; font-weight: 700">{{s.head}}</p>
+<p style="margin: 6px 0 0; font-size: 15px; line-height: 1.55; color: #3d4250">{{s.body}}</p>
+</li>
+</sc-for>
+</ol>
+</section>
+
+<section style="max-width: 1200px; margin: 0 auto; padding: 48px 24px 80px">
+<h2 style="margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.02em">Why offices switch</h2>
+<div style="margin-top: 24px; overflow-x: auto; border: 1px solid #dde0e6; border-radius: 14px">
+<table style="width: 100%; min-width: 700px; border-collapse: collapse; font-size: 15px">
+<thead><tr style="background: #f8f9fa; text-align: left"><th scope="col" style="padding: 14px 18px">&#160;</th><th scope="col" style="padding: 14px 18px; color: #4a5060">A standalone open house calendar</th><th scope="col" style="padding: 14px 18px; color: #c2410c">Openly</th></tr></thead>
+<tbody>
+<sc-for list="{{compare}}" as="c" hint-placeholder-count="6"><tr style="border-top: 1px solid #e6e8ec"><th scope="row" style="padding: 14px 18px; text-align: left; font-weight: 700">{{c.k}}</th><td style="padding: 14px 18px; color: #4a5060">{{c.them}}</td><td style="padding: 14px 18px; font-weight: 600">{{c.us}}</td></tr></sc-for>
+</tbody>
+</table>
+</div>
+</section>
+<section id="demo" style="background: #141517; color: #ffffff">
+<div style="max-width: 1200px; margin: 0 auto; padding: 80px 24px; display: flex; flex-wrap: wrap; gap: 32px; align-items: center; justify-content: space-between">
+<div style="flex: 1 1 520px; min-width: 0">
+<h2 style="margin: 0; font-size: 40px; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em">See it on your own listings.</h2>
+<p style="margin: 14px 0 0; font-size: 18px; line-height: 1.6; color: #c9ccd4">We set up a live demo with your office's listings and branding, then walk your leadership through the whole open house loop in 30 minutes.</p>
+</div>
+<a href="Main.dc.html#demo" style="font-size: 17px; font-weight: 700; color: #141517; background: #ffffff; padding: 16px 26px; border-radius: 8px">Book an office demo</a>
+</div>
+<div style="border-top: 1px solid #2a2f38">
+<div style="max-width: 1200px; margin: 0 auto; padding: 28px 24px; display: flex; flex-wrap: wrap; gap: 16px 32px; justify-content: space-between; font-size: 14px; color: #a0a6b3">
+<span>© ListApps.co. Built in Birmingham, Alabama.</span>
+<span style="display: flex; gap: 24px; flex-wrap: wrap"><a href="Pricing.dc.html" style="color: #c9ccd4">Pricing</a><a href="SignIn.dc.html" style="color: #c9ccd4">Sign in</a><a href="Main.dc.html#demo" style="color: #c9ccd4">Privacy</a><a href="Main.dc.html#demo" style="color: #c9ccd4">Terms</a></span>
+</div>
+</div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      report: [
+        { a: '[Agent A]', h: '6', s: '41', p: '6.8', w: '68px' },
+        { a: '[Agent B]', h: '5', s: '29', p: '5.8', w: '58px' },
+        { a: '[Agent C]', h: '4', s: '18', p: '4.5', w: '45px' },
+        { a: '[Agent D]', h: '3', s: '11', p: '3.7', w: '37px' },
+        { a: '[Agent E]', h: '2', s: '5', p: '2.5', w: '25px' }
+      ],
+      steps: [
+        { n: '1', head: 'Post', body: 'Pick the listing. Date, time, access notes and photos are already there.' },
+        { n: '2', head: 'Claim', body: 'Eligible agents get notified. The first tap wins, guaranteed by the database.' },
+        { n: '3', head: 'Show up branded', body: 'Flyer and social cards say Listed By and Hosted By, both brokerages correct.' },
+        { n: '4', head: 'Capture every visitor', body: 'A printed sheet with a QR code, or the phone sign-in. Leads go to the host.' },
+        { n: '5', head: 'Report', body: 'Leadership sees coverage and sign-ins by agent, for any date range.' }
+      ],
+      compare: [
+        { k: 'Listing details', them: 'Typed in by hand for every posting', us: 'Pulled from the listing already in ListApps' },
+        { k: 'Claiming', them: 'First come, sorted out by text', us: 'One tap, one winner, no double booking' },
+        { k: 'Marketing for the host', them: 'Not included', us: 'Branded flyer and social cards, ready on claim' },
+        { k: 'Two brokerages', them: 'Not handled', us: 'Listed By and Hosted By shown correctly' },
+        { k: 'Visitor sign-in', them: 'Paper sheet, typed up later', us: 'QR and printed sheet, straight into the host’s CRM' },
+        { k: 'Office reporting', them: 'Who claimed what', us: 'Coverage and sign-ins by agent' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

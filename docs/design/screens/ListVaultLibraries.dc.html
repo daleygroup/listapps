@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ListVault template libraries</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f8f9fa}
+a{color:#be185d;text-decoration:none}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #141517; background: #f8f9fa; width: 100%; min-height: 1100px">
+<header style="height: 60px; border-bottom: 1px solid #dde0e6; background: #ffffff; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 20px">
+<div style="display: flex; align-items: center; gap: 14px; min-width: 0">
+<a href="Launchpad.dc.html" aria-label="ListApps home" style="display: flex; align-items: center"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"></path><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"></path><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"></path></svg></a>
+<span style="width: 1px; height: 24px; background: #dde0e6"></span>
+<a href="{{cur.href}}" style="display: flex; align-items: center; gap: 8px; color: #141517; font-weight: 700; font-size: 16px"><span style="width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: {{cur.bg}}; border: 1px solid {{cur.bd}}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="{{cur.c}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{cur.p0}}"></path><path d="{{cur.p1}}"></path><path d="{{cur.p2}}"></path><path d="{{cur.p3}}"></path><path d="{{cur.p4}}"></path></svg></span>{{cur.name}}</a>
+<button type="button" style="display: flex; align-items: center; gap: 6px; font: inherit; font-size: 13px; color: #4a5060; background: #f8f9fa; border: 1px solid #e6e8ec; border-radius: 999px; padding: 6px 12px; cursor: pointer">The Daley Group<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+</div>
+<div style="display: flex; align-items: center; gap: 8px">
+<label style="display: flex; align-items: center; gap: 8px; width: 300px; height: 38px; padding: 0 12px; border: 1px solid #dde0e6; border-radius: 8px; color: #4a5060; font-size: 14px"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z"></path><path d="m21 21-4.3-4.3"></path></svg><input aria-label="Search everything" placeholder="Search people, listings, deals" style="border: 0; outline: 0; font: inherit; color: #141517; flex: 1; min-width: 0; background: transparent"><span style="font-size: 12px; border: 1px solid #dde0e6; border-radius: 4px; padding: 1px 5px">⌘K</span></label>
+<button type="button" aria-label="Switch app" style="width: 44px; height: 44px; border-radius: 8px; border: 1px solid {{launcherBd}}; background: {{launcherBg}}; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg viewBox="0 0 24 24" width="20" height="20" fill="#3d4250" aria-hidden="true"><circle cx="5" cy="5" r="2"></circle><circle cx="12" cy="5" r="2"></circle><circle cx="19" cy="5" r="2"></circle><circle cx="5" cy="12" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="19" cy="12" r="2"></circle><circle cx="5" cy="19" r="2"></circle><circle cx="12" cy="19" r="2"></circle><circle cx="19" cy="19" r="2"></circle></svg></button>
+<button type="button" aria-label="Notifications" style="width: 44px; height: 44px; border-radius: 8px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#3d4250" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg></button>
+<a href="ComingSoon.dc.html" aria-label="Your profile and settings" style="width: 38px; height: 38px; border-radius: 999px; background: #1d4ed8; color: #ffffff; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center">JD</a>
+</div>
+</header>
+
+<nav aria-label="{{cur.name}} menu" style="background: {{cur.bg}}; border-bottom: 1px solid {{cur.bd}}; padding: 0 20px; display: flex; align-items: center; gap: 2px; overflow-x: auto">
+<sc-for list="{{tabs}}" as="b" hint-placeholder-count="6">
+<a href="{{b.href}}" style="padding: 13px 12px 10px; font-size: 14px; font-weight: {{b.w}}; color: {{b.ink}}; border-bottom: 3px solid {{b.line}}; white-space: nowrap">{{b.label}}</a>
+</sc-for>
+<span style="flex: 1 1 auto"></span>
+<a href="Customize.dc.html" style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: {{cur.t}}; padding: 8px 10px; border-radius: 8px; white-space: nowrap"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"></path></svg>Customize</a>
+</nav>
+
+<main style="max-width: 1320px; margin: 0 auto; padding: 24px 20px 48px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
+<div>
+<h1 style="margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.02em">Collections</h1>
+<p style="margin: 4px 0 0; font-size: 14px; color: #4a5060">A collection is a full matching set. Pick one per listing and every piece is made from it.</p>
+</div>
+<a href="ListVaultDesigner.dc.html" style="font-size: 14px; font-weight: 700; color: #ffffff; background: #be185d; padding: 10px 16px; border-radius: 8px">+ New collection</a>
+</div>
+
+<div style="margin-top: 18px; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px">
+<sc-for list="{{libs}}" as="l" hint-placeholder-count="5">
+<a href="ListVaultDesigner.dc.html" style="display: flex; flex-direction: column; background: #ffffff; border: {{l.border}}; border-radius: 14px; overflow: hidden; color: #141517">
+<span style="height: 150px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 12px; background: {{l.wash}}"><span style="background: {{l.c1}}; border-radius: 4px"></span><span style="background: {{l.c2}}; border-radius: 4px"></span><span style="background: {{l.c3}}; border-radius: 4px"></span></span>
+<span style="padding: 14px; display: flex; flex-direction: column; gap: 4px">
+<span style="display: flex; justify-content: space-between; gap: 8px; align-items: center"><strong style="font-size: 16px">{{l.name}}</strong><span style="font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: {{l.badgeBg}}; color: {{l.badgeInk}}">{{l.badge}}</span></span>
+<span style="font-size: 13px; color: #4a5060">{{l.meta}}</span>
+</span>
+</a>
+</sc-for>
+</div>
+
+<section aria-labelledby="apply-h" style="margin-top: 24px; background: #ffffff; border: 1px solid #fbcfe8; border-radius: 14px; padding: 20px">
+<div style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center">
+<div>
+<h2 id="apply-h" style="margin: 0; font-size: 18px; font-weight: 700">Marketing for 1840 Ridgecrest Lane</h2>
+<p style="margin: 4px 0 0; font-size: 14px; color: #4a5060">Collection: <strong>Luxury Collection</strong> · <a href="ListVaultLibraries.dc.html" style="font-weight: 600">Change collection</a> · Sample data</p>
+</div>
+<button type="button" style="font: inherit; font-size: 14px; font-weight: 700; padding: 11px 18px; border-radius: 8px; border: 0; background: #be185d; color: #ffffff; cursor: pointer">Make all 15 pieces</button>
+</div>
+<div style="margin-top: 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px">
+<sc-for list="{{pieces}}" as="p" hint-placeholder-count="8">
+<div style="border: 1px solid #e6e8ec; border-radius: 10px; overflow: hidden"><span style="display: block; height: 90px; background: #2a251e"></span><span style="display: block; padding: 8px 10px; font-size: 12px; font-weight: 600">{{p.name}}<span style="display: block; font-weight: 500; color: #4a5060">{{p.fmt}}</span></span></div>
+</sc-for>
+</div>
+<p style="margin: 14px 0 0; font-size: 13px; color: #4a5060">Missing a photo or a price? The piece is still made and the empty slot is listed under Waiting on.</p>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const A = {
+  openly:{h:'#ffedd5',name:'Openly',c:'#ea580c',bg:'#fff7ed',bd:'#fed7aa',t:'#c2410c',p:['M13 4h3a2 2 0 0 1 2 2v14','M2 20h3','M13 20h9','M10 12v.01','M13 4.562v16.157a1 1 0 0 1-1.242.97L5 20V5.562a2 2 0 0 1 1.515-1.94l4-1A2 2 0 0 1 13 4.561Z']},
+  listvault:{h:'#fce7f3',name:'ListVault',c:'#db2777',bg:'#fdf2f8',bd:'#fbcfe8',t:'#be185d',p:['M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z','M13.5 6.5h.01','M17.5 10.5h.01','M8.5 7.5h.01','M6.5 12.5h.01']},
+  curb:{h:'#dcfce7',name:'Curb',c:'#16a34a',bg:'#f0fdf4',bd:'#bbf7d0',t:'#15803d',p:['M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71','M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71']},
+  pulse:{h:'#fee2e2',name:'Pulse',c:'#dc2626',bg:'#fef2f2',bd:'#fecaca',t:'#b91c1c',p:['M22 12h-4l-3 9L9 3l-3 9H2']},
+  reach:{h:'#e0f2fe',name:'Reach',c:'#0284c7',bg:'#f0f9ff',bd:'#bae6fd',t:'#0369a1',p:['m22 2-7 20-4-9-9-4Z','M22 2 11 13']},
+  trakkt:{h:'#cffafe',name:'Trakkt',c:'#0891b2',bg:'#ecfeff',bd:'#a5f3fc',t:'#0e7490',p:['M9 2h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z','M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2','m9 14 2 2 4-4']},
+  ops:{h:'#e9ecef',name:'Ops',c:'#343a40',bg:'#f1f3f5',bd:'#e9ecef',t:'#343a40',p:['M4 3h5a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z','M15 3h5a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z','M15 12h5a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1z','M4 16h5a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1z']},
+  stash:{h:'#fef9c3',name:'Stash',c:'#ca8a04',bg:'#fefce8',bd:'#fef08a',t:'#a16207',p:['m7.5 4.27 9 5.15','M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z','m3.3 7 8.7 5 8.7-5','M12 22V12']},
+  atlas:{h:'#ede9fe',name:'Atlas',c:'#7c3aed',bg:'#f5f3ff',bd:'#ddd6fe',t:'#6d28d9',p:['M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z','M22 10v6','M6 12.5V16a6 3 0 0 0 12 0v-3.5']}
+};
+const TABS = (k, labels, active, hrefs) => labels.map((l, i) => ({ label: l, href: (hrefs && hrefs[i]) || '#', w: l === active ? '700' : '500', ink: l === active ? A[k].t : '#3d4250', line: l === active ? A[k].c : 'transparent' }));
+const IC = (k, extra) => { const a = A[k]; const p = a.p.concat(['','','','','']); return Object.assign({ name: a.name, c: a.c, bg: a.bg, bd: a.bd, t: a.t, p0: p[0], p1: p[1], p2: p[2], p3: p[3], p4: p[4] }, extra || {}); };
+const TRAKKT_TABS = ['Dashboard','Deals','Tasks','Documents','Sign Desk','Vendors','Reports'];
+const TRAKKT_HREFS = ['TrakktDeals.dc.html','TrakktDeals.dc.html','TrakktDeals.dc.html','TrakktDeal.dc.html','TrakktDeal.dc.html','TrakktDeals.dc.html','TrakktDeals.dc.html'];
+const DUE = (state, label) => ({
+  late:     { label, chip: 'Late',     bg: '#fef2f2', ink: '#b91c1c', bd: '#fecaca', cls: '' },
+  today:    { label, chip: 'Today',    bg: '#b91c1c', ink: '#ffffff', bd: '#b91c1c', cls: 'due-today' },
+  tomorrow: { label, chip: 'Tomorrow', bg: '#ffedd5', ink: '#9a3412', bd: '#fdba74', cls: '' },
+  week:     { label, chip: 'This week', bg: '#fef3c7', ink: '#854d0e', bd: '#fde68a', cls: '' },
+  later:    { label, chip: '',         bg: 'transparent', ink: '#22252c', bd: 'transparent', cls: '' }
+}[state]);
+
+    const b = (badge, bg, ink) => ({ badge, badgeBg: bg, badgeInk: ink });
+    return {
+      cur: IC('listvault', { href: 'ListVaultLibraries.dc.html' }), launcherBg: '#ffffff', launcherBd: '#dde0e6',
+      tabs: TABS('listvault', ['Listings', 'Collections', 'Templates', 'Designer', 'Brand kit', 'Assets'], 'Collections', ['ListVaultLibraries.dc.html', 'ListVaultLibraries.dc.html', 'ListVaultLibraries.dc.html', 'ListVaultDesigner.dc.html']),
+      libs: [
+        Object.assign({ name: 'Standard', meta: '15 pieces · The Daley Group default', wash: '#f8f9fa', c1: '#ffffff', c2: '#e6e8ec', c3: '#ffffff', border: '1px solid #e6e8ec' }, b('Team default', '#f1f3f5', '#343a40')),
+        Object.assign({ name: 'Luxury Collection', meta: '15 pieces · listings $750K and up', wash: '#15130f', c1: '#2a251e', c2: '#c9a96e', c3: '#2a251e', border: '2px solid #db2777' }, b('In use', '#fdf2f8', '#be185d')),
+        Object.assign({ name: 'New Construction', meta: '12 pieces · builder co-branding', wash: '#eff6ff', c1: '#ffffff', c2: '#bfdbfe', c3: '#ffffff', border: '1px solid #e6e8ec' }, b('Team', '#f1f3f5', '#343a40')),
+        Object.assign({ name: 'My Templates', meta: '9 pieces · built by Joseph', wash: '#fdf2f8', c1: '#ffffff', c2: '#fbcfe8', c3: '#ffffff', border: '1px solid #e6e8ec' }, b('Mine', '#f1f3f5', '#343a40')),
+        Object.assign({ name: 'Brokerage Required', meta: '4 pieces · locked by the brokerage', wash: '#f1f3f5', c1: '#ffffff', c2: '#dde0e6', c3: '#ffffff', border: '1px solid #e6e8ec' }, b('Locked', '#fef2f2', '#b91c1c'))
+      ],
+      pieces: [
+        { name: 'Property flyer', fmt: 'PDF · Letter' }, { name: 'Binder cover', fmt: 'PDF · Letter' }, { name: 'Open house flyer', fmt: 'PDF · Letter' },
+        { name: 'Sign-in sheet', fmt: 'PDF · Letter' }, { name: 'Just listed card', fmt: 'PNG · 1080' }, { name: 'Instagram story', fmt: 'PNG · 1080 x 1920' },
+        { name: 'Facebook event cover', fmt: 'PNG · 1920 x 1005' }, { name: 'YouTube thumbnail', fmt: 'PNG · 1280 x 720' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

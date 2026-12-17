@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./tokens.css";
+@import "./theme.css";
 
 /* Map design tokens into Tailwind so utilities read from the tokens. */
 @theme inline {

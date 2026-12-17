@@ -1,0 +1,108 @@
+/*
+ * ListApps Tailwind v4 theme mapping and app scoping.
+ * Replace the body of app/globals.css with:
+ *   @import "tailwindcss";
+ *   @import "./tokens.css";
+ *   @import "./theme.css";
+ */
+
+@theme inline {
+  --color-surface: var(--la-color-surface);
+  --color-surface-muted: var(--la-color-surface-muted);
+  --color-surface-sunken: var(--la-color-surface-sunken);
+  --color-ink: var(--la-color-ink);
+  --color-ink-muted: var(--la-color-ink-muted);
+  --color-ink-soft: var(--la-color-ink-soft);
+  --color-border: var(--la-color-border);
+  --color-border-strong: var(--la-color-border-strong);
+  --color-primary: var(--la-color-primary);
+  --color-primary-ink: var(--la-color-primary-ink);
+  --color-danger: var(--la-color-danger);
+  --color-success: var(--la-color-success);
+  --color-warning: var(--la-color-warning);
+  --color-focus: var(--la-color-focus);
+  --color-brand-50: var(--la-brand-50);
+  --color-brand-600: var(--la-brand-600);
+  --color-brand-700: var(--la-brand-700);
+
+  /* The current app's kit. Set by [data-app] below. */
+  --color-app-icon: var(--la-app-icon);
+  --color-app-ink: var(--la-app-ink);
+  --color-app-tint: var(--la-app-tint);
+  --color-app-hover: var(--la-app-hover);
+  --color-app-border: var(--la-app-border);
+
+  --color-role-buyer: var(--la-role-buyer-ink);
+  --color-role-buyer-bg: var(--la-role-buyer-bg);
+  --color-role-seller: var(--la-role-seller-ink);
+  --color-role-seller-bg: var(--la-role-seller-bg);
+  --color-role-landlord: var(--la-role-landlord-ink);
+  --color-role-landlord-bg: var(--la-role-landlord-bg);
+  --color-role-tenant: var(--la-role-tenant-ink);
+  --color-role-tenant-bg: var(--la-role-tenant-bg);
+  --color-role-partner: var(--la-role-partner-ink);
+  --color-role-partner-bg: var(--la-role-partner-bg);
+  --color-role-coop: var(--la-role-coop-ink);
+  --color-role-coop-bg: var(--la-role-coop-bg);
+
+  --font-sans: var(--la-font-sans);
+  --font-mono: var(--la-font-mono);
+
+  --radius-control: var(--la-radius-control);
+  --radius-card: var(--la-radius-card);
+  --radius-panel: var(--la-radius-panel);
+  --radius-pill: var(--la-radius-pill);
+
+  --spacing-gutter: var(--la-space-gutter);
+  --spacing-section: var(--la-space-section);
+  --spacing-tap: var(--la-space-tap);
+  --spacing-header: var(--la-header-height);
+
+  --shadow-popover: var(--la-shadow-popover);
+  --shadow-dialog: var(--la-shadow-dialog);
+}
+
+/* Platform pages (home, settings) use brand blue as their "app". */
+:root, [data-app="home"], [data-app="settings"] {
+  --la-app-icon: var(--la-brand-600); --la-app-ink: var(--la-brand-700); --la-app-tint: var(--la-brand-50); --la-app-hover: var(--la-brand-100); --la-app-border: var(--la-brand-200);
+}
+[data-app="pulse"]     { --la-app-icon: var(--la-app-pulse-icon);     --la-app-ink: var(--la-app-pulse-ink);     --la-app-tint: var(--la-app-pulse-tint);     --la-app-hover: var(--la-app-pulse-hover);     --la-app-border: var(--la-app-pulse-border); }
+[data-app="reach"]     { --la-app-icon: var(--la-app-reach-icon);     --la-app-ink: var(--la-app-reach-ink);     --la-app-tint: var(--la-app-reach-tint);     --la-app-hover: var(--la-app-reach-hover);     --la-app-border: var(--la-app-reach-border); }
+[data-app="trakkt"]    { --la-app-icon: var(--la-app-trakkt-icon);    --la-app-ink: var(--la-app-trakkt-ink);    --la-app-tint: var(--la-app-trakkt-tint);    --la-app-hover: var(--la-app-trakkt-hover);    --la-app-border: var(--la-app-trakkt-border); }
+[data-app="listvault"] { --la-app-icon: var(--la-app-listvault-icon); --la-app-ink: var(--la-app-listvault-ink); --la-app-tint: var(--la-app-listvault-tint); --la-app-hover: var(--la-app-listvault-hover); --la-app-border: var(--la-app-listvault-border); }
+[data-app="curb"]      { --la-app-icon: var(--la-app-curb-icon);      --la-app-ink: var(--la-app-curb-ink);      --la-app-tint: var(--la-app-curb-tint);      --la-app-hover: var(--la-app-curb-hover);      --la-app-border: var(--la-app-curb-border); }
+[data-app="openly"]    { --la-app-icon: var(--la-app-openly-icon);    --la-app-ink: var(--la-app-openly-ink);    --la-app-tint: var(--la-app-openly-tint);    --la-app-hover: var(--la-app-openly-hover);    --la-app-border: var(--la-app-openly-border); }
+[data-app="ops"]       { --la-app-icon: var(--la-app-ops-icon);       --la-app-ink: var(--la-app-ops-ink);       --la-app-tint: var(--la-app-ops-tint);       --la-app-hover: var(--la-app-ops-hover);       --la-app-border: var(--la-app-ops-border); }
+[data-app="stash"]     { --la-app-icon: var(--la-app-stash-icon);     --la-app-ink: var(--la-app-stash-ink);     --la-app-tint: var(--la-app-stash-tint);     --la-app-hover: var(--la-app-stash-hover);     --la-app-border: var(--la-app-stash-border); }
+[data-app="atlas"]     { --la-app-icon: var(--la-app-atlas-icon);     --la-app-ink: var(--la-app-atlas-ink);     --la-app-tint: var(--la-app-atlas-tint);     --la-app-hover: var(--la-app-atlas-hover);     --la-app-border: var(--la-app-atlas-border); }
+
+body {
+  background: var(--la-color-surface);
+  color: var(--la-color-ink);
+  font-family: var(--la-font-sans);
+}
+
+:focus-visible {
+  outline: 3px solid var(--la-color-focus);
+  outline-offset: 2px;
+}
+
+/* App menu bar (second bar under the header). Markup: <nav class="app-menu"><a aria-current="page">...</a></nav> */
+.app-menu { background: var(--la-app-tint); border-bottom: 1px solid var(--la-app-border); }
+.app-menu a { color: var(--la-color-ink-soft); border-bottom: 3px solid transparent; }
+.app-menu a:hover { background: var(--la-app-hover); }
+.app-menu a[aria-current="page"] { color: var(--la-app-ink); font-weight: 700; border-bottom-color: var(--la-app-icon); }
+
+/* ListVault shimmer: a light sweep across the ListVault chip, once on load and on hover. */
+.lv-shine { position: relative; overflow: hidden; }
+.lv-shine::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.75) 50%, transparent 70%);
+  transform: translateX(100%);
+  animation: lv-sheen 1.6s ease-in-out 0.3s 1 both;
+}
+.lv-shine:hover::after { animation: lv-sheen 1.6s ease-in-out 1 both; }
+@keyframes lv-sheen { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) {
+  .lv-shine::after, .lv-shine:hover::after { animation: none; transform: translateX(100%); }
+}

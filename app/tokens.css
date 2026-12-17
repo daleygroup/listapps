@@ -15,7 +15,7 @@
   --la-color-surface-muted: #f9fafb;
   --la-color-ink: #111827; /* headings, names, primary values */
   --la-color-ink-body: #4b5563;
-  --la-color-ink-muted: #6b7280; /* table headers, captions, metadata */
+  --la-color-ink-muted: #4a5060; /* table headers, captions, metadata. Darkened Dec 16 for readability (D-UX-34): 8:1 on white */
   --la-color-ink-faint: #9ca3af; /* placeholders, empty values */
   --la-color-border: #e5e7eb;
   --la-color-border-strong: #d1d5db; /* input outlines */
@@ -35,8 +35,8 @@
 
   /* Font */
   --la-font-sans:
-    Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, sans-serif;
+    var(--font-inter), Inter, ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --la-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* Radius */
@@ -51,6 +51,113 @@
   --la-space-tap: 2.75rem; /* minimum one-thumb tap target */
 }
 
-/* Per-applet overrides go here, e.g.
- * [data-app="trakkt"] { --la-color-primary: ...; }
- * Values will later come from platform_theme.app_accents. */
+/*
+ * Design system v1 (docs/design/design-system, Dec 16, 2026). Added on top of
+ * the tokens above; the existing names keep their values until the header and
+ * menu bar rework (UX-4, UX-5) moves screens onto the app kits.
+ */
+:root {
+  --la-color-surface-sunken: #eef0f3; /* board columns, editor background */
+  --la-color-ink-soft: #3d4250; /* inactive tab text */
+  --la-color-focus: #93c5fd; /* 3px focus ring, 2px offset */
+  --la-color-scrim: rgba(20, 21, 23, 0.45);
+
+  /* Platform brand ramp */
+  --la-brand-50: #eff6ff;
+  --la-brand-100: #dbeafe;
+  --la-brand-200: #bfdbfe;
+  --la-brand-400: #60a5fa; /* logo on dark backgrounds */
+  --la-brand-600: #2563eb; /* logo, platform primary */
+  --la-brand-700: #1d4ed8; /* platform text links, hover */
+
+  /*
+   * App kits. icon = 600: icons, active tab underline, bars, lines; never text
+   * on white below 18px. ink = 700: text and filled buttons. tint = 50: menu
+   * bar, selected tiles, soft buttons. hover = 100. border = 200.
+   */
+  --la-app-pulse-icon: #dc2626;
+  --la-app-pulse-ink: #b91c1c;
+  --la-app-pulse-tint: #fef2f2;
+  --la-app-pulse-hover: #fee2e2;
+  --la-app-pulse-border: #fecaca;
+  --la-app-reach-icon: #0284c7;
+  --la-app-reach-ink: #0369a1;
+  --la-app-reach-tint: #f0f9ff;
+  --la-app-reach-hover: #e0f2fe;
+  --la-app-reach-border: #bae6fd;
+  --la-app-trakkt-icon: #0891b2;
+  --la-app-trakkt-ink: #0e7490;
+  --la-app-trakkt-tint: #ecfeff;
+  --la-app-trakkt-hover: #cffafe;
+  --la-app-trakkt-border: #a5f3fc;
+  --la-app-listvault-icon: #db2777;
+  --la-app-listvault-ink: #be185d;
+  --la-app-listvault-tint: #fdf2f8;
+  --la-app-listvault-hover: #fce7f3;
+  --la-app-listvault-border: #fbcfe8;
+  --la-app-curb-icon: #16a34a;
+  --la-app-curb-ink: #15803d;
+  --la-app-curb-tint: #f0fdf4;
+  --la-app-curb-hover: #dcfce7;
+  --la-app-curb-border: #bbf7d0;
+  --la-app-openly-icon: #ea580c;
+  --la-app-openly-ink: #c2410c;
+  --la-app-openly-tint: #fff7ed;
+  --la-app-openly-hover: #ffedd5;
+  --la-app-openly-border: #fed7aa;
+  --la-app-ops-icon: #343a40;
+  --la-app-ops-ink: #343a40;
+  --la-app-ops-tint: #f1f3f5;
+  --la-app-ops-hover: #e9ecef;
+  --la-app-ops-border: #dee2e6;
+  --la-app-stash-icon: #ca8a04;
+  --la-app-stash-ink: #a16207;
+  --la-app-stash-tint: #fefce8;
+  --la-app-stash-hover: #fef9c3;
+  --la-app-stash-border: #fef08a;
+  --la-app-atlas-icon: #7c3aed;
+  --la-app-atlas-ink: #6d28d9;
+  --la-app-atlas-tint: #f5f3ff;
+  --la-app-atlas-hover: #ede9fe;
+  --la-app-atlas-border: #ddd6fe;
+
+  /* ListVault silver option (D-UX-10, pending). Not active. */
+  --la-app-listvault-silver-icon: #4b5563;
+  --la-app-listvault-silver-ink: #374151;
+  --la-app-listvault-silver-tint: #f4f5f7;
+  --la-app-listvault-silver-hover: #e5e7eb;
+  --la-app-listvault-silver-border: #c9ced6;
+
+  /* Deal people role badges */
+  --la-role-buyer-bg: #dbeafe;
+  --la-role-buyer-ink: #1d4ed8;
+  --la-role-seller-bg: #ecfeff;
+  --la-role-seller-ink: #0e7490;
+  --la-role-landlord-bg: #f5f3ff;
+  --la-role-landlord-ink: #6d28d9;
+  --la-role-tenant-bg: #f0fdf4;
+  --la-role-tenant-ink: #15803d;
+  --la-role-partner-bg: #f1f3f5;
+  --la-role-partner-ink: #343a40;
+  --la-role-coop-bg: #fff7ed;
+  --la-role-coop-ink: #9a3412;
+
+  /* Due-date chips (D-UX-21) */
+  --la-due-late-bg: #fef2f2;
+  --la-due-late-ink: #b91c1c;
+  --la-due-late-border: #fecaca;
+  --la-due-today-bg: #b91c1c;
+  --la-due-today-ink: #ffffff;
+  --la-due-today-border: #b91c1c;
+  --la-due-tomorrow-bg: #ffedd5;
+  --la-due-tomorrow-ink: #9a3412;
+  --la-due-tomorrow-border: #fdba74;
+  --la-due-week-bg: #fef3c7;
+  --la-due-week-ink: #854d0e;
+  --la-due-week-border: #fde68a;
+
+  --la-radius-panel: 0.875rem;
+  --la-header-height: 3.75rem;
+  --la-shadow-popover: 0 16px 40px rgba(20, 21, 23, 0.16);
+  --la-shadow-dialog: 0 24px 60px rgba(20, 21, 23, 0.3);
+}

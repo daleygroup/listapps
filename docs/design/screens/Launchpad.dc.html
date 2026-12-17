@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ListApps home after sign in</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f8f9fa}
+a{color:#2563eb;text-decoration:none}a:hover{color:#1d4ed8}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #141517; background: #f8f9fa; width: 100%; min-height: 1000px">
+<header style="height: 60px; border-bottom: 1px solid #dde0e6; background: #ffffff; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 20px">
+<div style="display: flex; align-items: center; gap: 14px; min-width: 0">
+<a href="Launchpad.dc.html" aria-label="ListApps home" style="display: flex; align-items: center"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"></path><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"></path><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"></path></svg></a>
+<span style="width: 1px; height: 24px; background: #dde0e6"></span>
+<a href="{{cur.href}}" style="display: flex; align-items: center; gap: 8px; color: #141517; font-weight: 700; font-size: 16px"><span style="width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: {{cur.bg}}; border: 1px solid {{cur.bd}}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="{{cur.c}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{cur.p0}}"></path><path d="{{cur.p1}}"></path><path d="{{cur.p2}}"></path><path d="{{cur.p3}}"></path><path d="{{cur.p4}}"></path></svg></span>{{cur.name}}</a>
+<button type="button" style="display: flex; align-items: center; gap: 6px; font: inherit; font-size: 13px; color: #4a5060; background: #f8f9fa; border: 1px solid #e6e8ec; border-radius: 999px; padding: 6px 12px; cursor: pointer">The Daley Group<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+</div>
+<div style="display: flex; align-items: center; gap: 8px">
+<label style="display: flex; align-items: center; gap: 8px; width: 300px; height: 38px; padding: 0 12px; border: 1px solid #dde0e6; border-radius: 8px; color: #4a5060; font-size: 14px"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z"></path><path d="m21 21-4.3-4.3"></path></svg><input aria-label="Search everything" placeholder="Search people, listings, deals" style="border: 0; outline: 0; font: inherit; color: #141517; flex: 1; min-width: 0; background: transparent"><span style="font-size: 12px; border: 1px solid #dde0e6; border-radius: 4px; padding: 1px 5px">⌘K</span></label>
+<button type="button" aria-label="Switch app" style="width: 44px; height: 44px; border-radius: 8px; border: 1px solid {{launcherBd}}; background: {{launcherBg}}; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg viewBox="0 0 24 24" width="20" height="20" fill="#3d4250" aria-hidden="true"><circle cx="5" cy="5" r="2"></circle><circle cx="12" cy="5" r="2"></circle><circle cx="19" cy="5" r="2"></circle><circle cx="5" cy="12" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="19" cy="12" r="2"></circle><circle cx="5" cy="19" r="2"></circle><circle cx="12" cy="19" r="2"></circle><circle cx="19" cy="19" r="2"></circle></svg></button>
+<button type="button" aria-label="Notifications" style="width: 44px; height: 44px; border-radius: 8px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#3d4250" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg></button>
+<a href="ComingSoon.dc.html" aria-label="Your profile and settings" style="width: 38px; height: 38px; border-radius: 999px; background: #1d4ed8; color: #ffffff; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center">JD</a>
+</div>
+</header>
+
+<main style="max-width: 1240px; margin: 0 auto; padding: 32px 24px 56px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px">
+<div>
+<p style="margin: 0; font-size: 14px; color: #4a5060">Tuesday, December 15 · Sample data</p>
+<h1 style="margin: 4px 0 0; font-size: 32px; font-weight: 800; letter-spacing: -0.025em">Good morning, Joseph</h1>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<a href="TrakktDeals.dc.html" style="font-size: 14px; font-weight: 600; color: #141517; background: #ffffff; border: 1px solid #c9cdd6; padding: 10px 14px; border-radius: 8px">+ Add a listing</a>
+<a href="TrakktDeals.dc.html" style="font-size: 14px; font-weight: 600; color: #ffffff; background: #2563eb; padding: 11px 16px; border-radius: 8px">+ New deal</a>
+</div>
+</div>
+
+<section aria-label="Today" style="margin-top: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px">
+<sc-for list="{{today}}" as="t" hint-placeholder-count="4">
+<a href="{{t.href}}" style="display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: 12px; background: #ffffff; border: 1px solid #e6e8ec; color: #141517">
+<span style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: {{t.t}}"><span style="width: 26px; height: 26px; border-radius: 7px; display: flex; align-items: center; justify-content: center; background: {{t.bg}}"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="{{t.c}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{t.p0}}"></path><path d="{{t.p1}}"></path><path d="{{t.p2}}"></path><path d="{{t.p3}}"></path><path d="{{t.p4}}"></path></svg></span>{{t.name}}</span>
+<span style="font-size: 30px; font-weight: 800; letter-spacing: -0.02em">{{t.num}}</span>
+<span style="font-size: 14px; color: #3d4250">{{t.label}}</span>
+</a>
+</sc-for>
+</section>
+
+<div style="margin-top: 28px; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<section aria-labelledby="apps-h" style="flex: 999 1 560px; min-width: 0">
+<h2 id="apps-h" style="margin: 0 0 14px; font-size: 18px; font-weight: 700">Your apps</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px">
+<sc-for list="{{apps}}" as="a" hint-placeholder-count="9">
+<a href="{{a.href}}" style="display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 12px; background: #ffffff; border: 1px solid #e6e8ec; color: #141517; opacity: {{a.op}}">
+<span style="width: 44px; height: 44px; border-radius: 11px; display: flex; align-items: center; justify-content: center; background: {{a.bg}}; border: 1px solid {{a.bd}}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="{{a.c}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{a.p0}}"></path><path d="{{a.p1}}"></path><path d="{{a.p2}}"></path><path d="{{a.p3}}"></path><path d="{{a.p4}}"></path></svg></span>
+<span><span style="display: block; font-size: 16px; font-weight: 700">{{a.name}}</span><span style="display: block; margin-top: 2px; font-size: 13px; line-height: 1.4; color: #4a5060">{{a.job}}</span></span>
+<span style="margin-top: auto; font-size: 12px; font-weight: 600; color: {{a.stateInk}}">{{a.state}}</span>
+</a>
+</sc-for>
+</div>
+</section>
+
+<aside aria-labelledby="wait-h" style="flex: 1 1 320px; min-width: 0; background: #ffffff; border: 1px solid #e6e8ec; border-radius: 12px; padding: 20px">
+<h2 id="wait-h" style="margin: 0; font-size: 18px; font-weight: 700">Listings waiting on something</h2>
+<p style="margin: 4px 0 14px; font-size: 13px; color: #4a5060">What is missing, and what it blocks.</p>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{waiting}}" as="w" hint-placeholder-count="4">
+<li style="padding: 12px; border-radius: 10px; border: 1px solid #e6e8ec">
+<p style="margin: 0; font-size: 14px; font-weight: 700">{{w.addr}}</p>
+<p style="margin: 6px 0 0; display: flex; flex-wrap: wrap; gap: 6px"><span style="font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: #fff7ed; color: #9a3412">Waiting on {{w.on}}</span></p>
+<p style="margin: 6px 0 0; font-size: 13px; color: #4a5060">Blocks: {{w.blocks}}</p>
+</li>
+</sc-for>
+</ul>
+</aside>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const A = {
+  openly:{h:'#ffedd5',name:'Openly',c:'#ea580c',bg:'#fff7ed',bd:'#fed7aa',t:'#c2410c',p:['M13 4h3a2 2 0 0 1 2 2v14','M2 20h3','M13 20h9','M10 12v.01','M13 4.562v16.157a1 1 0 0 1-1.242.97L5 20V5.562a2 2 0 0 1 1.515-1.94l4-1A2 2 0 0 1 13 4.561Z']},
+  listvault:{h:'#fce7f3',name:'ListVault',c:'#db2777',bg:'#fdf2f8',bd:'#fbcfe8',t:'#be185d',p:['M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z','M13.5 6.5h.01','M17.5 10.5h.01','M8.5 7.5h.01','M6.5 12.5h.01']},
+  curb:{h:'#dcfce7',name:'Curb',c:'#16a34a',bg:'#f0fdf4',bd:'#bbf7d0',t:'#15803d',p:['M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71','M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71']},
+  pulse:{h:'#fee2e2',name:'Pulse',c:'#dc2626',bg:'#fef2f2',bd:'#fecaca',t:'#b91c1c',p:['M22 12h-4l-3 9L9 3l-3 9H2']},
+  reach:{h:'#e0f2fe',name:'Reach',c:'#0284c7',bg:'#f0f9ff',bd:'#bae6fd',t:'#0369a1',p:['m22 2-7 20-4-9-9-4Z','M22 2 11 13']},
+  trakkt:{h:'#cffafe',name:'Trakkt',c:'#0891b2',bg:'#ecfeff',bd:'#a5f3fc',t:'#0e7490',p:['M9 2h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z','M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2','m9 14 2 2 4-4']},
+  ops:{h:'#e9ecef',name:'Ops',c:'#343a40',bg:'#f1f3f5',bd:'#e9ecef',t:'#343a40',p:['M4 3h5a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z','M15 3h5a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z','M15 12h5a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1z','M4 16h5a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1z']},
+  stash:{h:'#fef9c3',name:'Stash',c:'#ca8a04',bg:'#fefce8',bd:'#fef08a',t:'#a16207',p:['m7.5 4.27 9 5.15','M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z','m3.3 7 8.7 5 8.7-5','M12 22V12']},
+  atlas:{h:'#ede9fe',name:'Atlas',c:'#7c3aed',bg:'#f5f3ff',bd:'#ddd6fe',t:'#6d28d9',p:['M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z','M22 10v6','M6 12.5V16a6 3 0 0 0 12 0v-3.5']}
+};
+const TABS = (k, labels, active, hrefs) => labels.map((l, i) => ({ label: l, href: (hrefs && hrefs[i]) || '#', w: l === active ? '700' : '500', ink: l === active ? A[k].t : '#3d4250', line: l === active ? A[k].c : 'transparent' }));
+const IC = (k, extra) => { const a = A[k]; const p = a.p.concat(['','','','','']); return Object.assign({ name: a.name, c: a.c, bg: a.bg, bd: a.bd, t: a.t, p0: p[0], p1: p[1], p2: p[2], p3: p[3], p4: p[4] }, extra || {}); };
+const TRAKKT_TABS = ['Dashboard','Deals','Tasks','Documents','Sign Desk','Vendors','Reports'];
+const TRAKKT_HREFS = ['TrakktDeals.dc.html','TrakktDeals.dc.html','TrakktDeals.dc.html','TrakktDeal.dc.html','TrakktDeal.dc.html','TrakktDeals.dc.html','TrakktDeals.dc.html'];
+const DUE = (state, label) => ({
+  late:     { label, chip: 'Late',     bg: '#fef2f2', ink: '#b91c1c', bd: '#fecaca', cls: '' },
+  today:    { label, chip: 'Today',    bg: '#b91c1c', ink: '#ffffff', bd: '#b91c1c', cls: 'due-today' },
+  tomorrow: { label, chip: 'Tomorrow', bg: '#ffedd5', ink: '#9a3412', bd: '#fdba74', cls: '' },
+  week:     { label, chip: 'This week', bg: '#fef3c7', ink: '#854d0e', bd: '#fde68a', cls: '' },
+  later:    { label, chip: '',         bg: 'transparent', ink: '#22252c', bd: 'transparent', cls: '' }
+}[state]);
+
+    const ic = (k, extra) => { const a = A[k]; const p = a.p.concat(['','','','','']); return Object.assign({ name: a.name, c: a.c, bg: a.bg, bd: a.bd, t: a.t, p0: p[0], p1: p[1], p2: p[2], p3: p[3], p4: p[4] }, extra || {}); };
+    const on = { state: 'Open', stateInk: '#15803d', op: '1' };
+    const add = { state: 'Add to my account', stateInk: '#1d4ed8', op: '1' };
+    const soon = { state: 'Coming soon', stateInk: '#4a5060', op: '0.7' };
+    return {
+      cur: { name: 'Home', href: 'Launchpad.dc.html', c: '#2563eb', bg: '#eff6ff', bd: '#bfdbfe', p0: 'm3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z', p1: 'M9 22V12h6v10', p2: '', p3: '', p4: '' },
+      launcherBg: '#ffffff', launcherBd: '#dde0e6',
+      today: [
+        ic('trakkt', { num: '6', label: 'tasks due today across 4 deals', href: 'TrakktDeals.dc.html' }),
+        ic('pulse', { num: '3', label: 'new leads from open house sign-ins', href: 'ComingSoon.dc.html' }),
+        ic('openly', { num: '2', label: 'open houses this weekend still need a host', href: 'OpenlyBoard.dc.html' }),
+        ic('trakkt', { name: 'Closings', num: '2', label: 'closings scheduled this week', href: 'TrakktDeals.dc.html' })
+      ],
+      apps: [
+        ic('pulse', Object.assign({ href: 'ComingSoon.dc.html', job: 'Contacts, pipeline and tasks' }, on)),
+        ic('trakkt', Object.assign({ href: 'TrakktDeals.dc.html', job: 'Contract to close' }, on)),
+        ic('openly', Object.assign({ href: 'OpenlyBoard.dc.html', job: 'Open house coverage' }, on)),
+        ic('listvault', Object.assign({ href: 'ComingSoon.dc.html', job: 'Listing marketing' }, soon)),
+        ic('curb', Object.assign({ href: 'ComingSoon.dc.html', job: 'Listing link pages' }, soon)),
+        ic('reach', Object.assign({ href: 'ComingSoon.dc.html', job: 'Email campaigns' }, add)),
+        ic('ops', Object.assign({ href: 'ComingSoon.dc.html', job: 'Operations panel' }, soon)),
+        ic('stash', Object.assign({ href: 'ComingSoon.dc.html', job: 'Signs, lockboxes, supplies' }, soon)),
+        ic('atlas', Object.assign({ href: 'ComingSoon.dc.html', job: 'Training library' }, soon))
+      ],
+      waiting: [
+        { addr: '1840 Ridgecrest Lane', on: 'photos', blocks: 'marketing, link page' },
+        { addr: '512 Willow Bend Court', on: 'signed listing agreement', blocks: 'publishing' },
+        { addr: '77 Cahaba Ridge Drive', on: 'price decision', blocks: 'marketing' },
+        { addr: '3021 Stonegate Way', on: 'seller disclosure', blocks: 'publishing' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

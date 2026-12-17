@@ -10,7 +10,6 @@ import {
   fullName,
   money,
   phone,
-  shortDate,
   dateTime,
 } from "@/lib/format";
 import { accountZone } from "@/lib/services/account-zone";
@@ -24,6 +23,7 @@ import {
   updateContact,
 } from "@/lib/services/crm-actions";
 import { setTaskStatus } from "@/lib/services/trakkt-actions";
+import { DueChip } from "@/components/apps/due-chip";
 import { Btn, CONTACT_STAGES, In, Pick } from "@/components/apps/ui";
 
 type Contact = {
@@ -354,8 +354,16 @@ export default async function ContactPage({
                 <div className="text-sm">
                   <div>{t.name}</div>
                   <div className="text-xs text-ink-muted">
+                    {t.due_on ? (
+                      <>
+                        <DueChip
+                          date={t.due_on}
+                          zone={zone}
+                          prefix="Due "
+                        />{" "}
+                      </>
+                    ) : null}
                     {[
-                      t.due_on ? `Due ${shortDate(t.due_on)}` : null,
                       t.transaction ? address(t.transaction) : null,
                       t.assignee
                         ? `Assigned to ${t.assignee.full_name || t.assignee.email}`

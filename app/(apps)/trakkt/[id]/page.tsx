@@ -34,6 +34,7 @@ import {
   dateTime,
 } from "@/lib/format";
 import { accountZone } from "@/lib/services/account-zone";
+import { DueChip } from "@/components/apps/due-chip";
 import {
   addNote,
   setTaskStatus,
@@ -467,8 +468,16 @@ export default async function DealPage({
                   <div className="text-sm">
                     <div>{t.name}</div>
                     <div className="text-xs text-ink-muted">
+                      {t.due_on ? (
+                        <>
+                          <DueChip
+                            date={t.due_on}
+                            zone={zone}
+                            prefix="Due "
+                          />{" "}
+                        </>
+                      ) : null}
                       {[
-                        t.due_on ? `Due ${shortDate(t.due_on)}` : null,
                         t.contact ? fullName(t.contact) : null,
                         t.assignee
                           ? `Assigned to ${t.assignee.full_name || t.assignee.email}`

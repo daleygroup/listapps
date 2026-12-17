@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { requireSupabase } from "@/lib/auth/supabase-server";
 import { myAccountIds, myTeamMembers } from "@/lib/services/my-accounts";
-import { address, fullName, shortDate } from "@/lib/format";
+import { address, fullName } from "@/lib/format";
 import { setTaskStatus } from "@/lib/services/trakkt-actions";
+import { DueChip } from "@/components/apps/due-chip";
+import { todayIn } from "@/lib/due";
+import { accountZone } from "@/lib/services/account-zone";
 import { TaskForm } from "@/components/apps/task-form";
 
 export const metadata = { title: "Tasks" };
@@ -38,7 +41,8 @@ export default async function TasksPage({
   const supabase = await requireSupabase();
   const accountIds = await myAccountIds(supabase);
   const meId = (await supabase.auth.getUser()).data.user?.id;
-  const today = new Date().toISOString().slice(0, 10);
+  const zone = await accountZone(supabase, accountIds[0] ?? "");
+  const today = todayIn(zone);
 
   let query = supabase
     .from("tasks")
@@ -181,13 +185,7 @@ export default async function TasksPage({
                       Not needed
                     </button>
                   </form>
-                  {t.due_on ? (
-                    <span
-                      className={`text-xs ${t.due_on < today ? "font-medium text-danger" : "text-ink-muted"}`}
-                    >
-                      {shortDate(t.due_on)}
-                    </span>
-                  ) : null}
+                  {t.due_on ? <DueChip date={t.due_on} zone={zone} /> : null}
                 </li>
               ))}
             </ul>

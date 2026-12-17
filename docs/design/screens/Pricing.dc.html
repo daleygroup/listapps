@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ListApps pricing</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#fff}
+a{color:#2563eb;text-decoration:none}a:hover{color:#1d4ed8}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #141517; background: #ffffff; width: 100%">
+
+<header style="border-bottom: 1px solid #dde0e6">
+<div style="max-width: 1200px; margin: 0 auto; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 8px; color: #141517; font-weight: 800; font-size: 22px; letter-spacing: -0.02em">
+<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"></path><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"></path><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"></path></svg>
+<span>List<span style="color: #2563eb">Apps</span></span>
+</a>
+<nav aria-label="Main" style="display: flex; gap: 28px; font-size: 15px; font-weight: 500; flex-wrap: wrap">
+<a href="Main.dc.html#apps" style="color: #3d4250">Apps</a>
+<a href="AppOpenly.dc.html" style="color: #3d4250">For offices</a>
+<a href="Main.dc.html#agents" style="color: #3d4250">For agents</a>
+<a href="Pricing.dc.html" style="color: #141517; font-weight: 700">Pricing</a>
+</nav>
+<div style="display: flex; gap: 10px; align-items: center">
+<a href="SignIn.dc.html" style="font-size: 15px; font-weight: 600; color: #141517; padding: 10px 14px">Sign in</a>
+<a href="Main.dc.html#demo" style="font-size: 15px; font-weight: 600; color: #ffffff; background: #2563eb; padding: 11px 18px; border-radius: 8px">Book an office demo</a>
+</div>
+</div>
+</header>
+
+<section style="max-width: 1200px; margin: 0 auto; padding: 64px 24px 24px; text-align: center">
+<h1 style="margin: 0 auto; max-width: 820px; font-size: 50px; line-height: 1.08; font-weight: 800; letter-spacing: -0.035em">Start free. Pay for the apps you use.</h1>
+<p style="margin: 18px auto 0; max-width: 640px; font-size: 19px; line-height: 1.6; color: #4a5060">Every account gets Pulse CRM free. Agents add apps one at a time. Offices buy for everyone at once and agents can still add more on their own.</p>
+</section>
+
+<section style="max-width: 1200px; margin: 0 auto; padding: 32px 24px 56px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; align-items: stretch">
+<sc-for list="{{plans}}" as="p" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; padding: 30px; border-radius: 16px; border: {{p.border}}; background: #ffffff">
+<p style="margin: 0; font-size: 14px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: {{p.ink}}">{{p.tag}}</p>
+<p style="margin: 10px 0 0; font-size: 26px; font-weight: 800; letter-spacing: -0.02em">{{p.name}}</p>
+<p style="margin: 14px 0 0; display: flex; align-items: baseline; gap: 6px"><span style="font-size: 44px; font-weight: 800; letter-spacing: -0.03em">{{p.price}}</span><span style="font-size: 15px; color: #4a5060">{{p.per}}</span></p>
+<p style="margin: 10px 0 0; font-size: 15px; line-height: 1.55; color: #3d4250">{{p.blurb}}</p>
+<ul style="margin: 20px 0 0; padding-left: 20px; font-size: 15px; line-height: 1.9; color: #22252c">
+<sc-for list="{{p.items}}" as="i" hint-placeholder-count="4"><li>{{i}}</li></sc-for>
+</ul>
+<a href="{{p.href}}" style="margin-top: auto; padding-top: 26px; display: block"><span style="display: block; text-align: center; font-size: 16px; font-weight: 600; color: {{p.btnInk}}; background: {{p.btnBg}}; border: 1px solid {{p.btnBd}}; padding: 13px 18px; border-radius: 8px">{{p.cta}}</span></a>
+</div>
+</sc-for>
+</section>
+
+<section style="max-width: 1200px; margin: 0 auto; padding: 24px 24px 64px">
+<h2 style="margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.02em">App by app</h2>
+<p style="margin: 8px 0 0; font-size: 16px; color: #4a5060">Add any app to your own account, even if your office has not bought it.</p>
+<div style="margin-top: 24px; overflow-x: auto; border: 1px solid #dde0e6; border-radius: 14px">
+<table style="width: 100%; min-width: 760px; border-collapse: collapse; font-size: 15px">
+<thead>
+<tr style="background: #f8f9fa; text-align: left">
+<th scope="col" style="padding: 14px 18px; font-weight: 700">App</th>
+<th scope="col" style="padding: 14px 18px; font-weight: 700">What it does</th>
+<th scope="col" style="padding: 14px 18px; font-weight: 700">Agent</th>
+<th scope="col" style="padding: 14px 18px; font-weight: 700">Office</th>
+</tr>
+</thead>
+<tbody>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="9">
+<tr style="border-top: 1px solid #e6e8ec">
+<td style="padding: 14px 18px; white-space: nowrap"><span style="display: inline-flex; align-items: center; gap: 10px; font-weight: 700"><span style="width: 30px; height: 30px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; background: {{r.bg}}; border: 1px solid {{r.bd}}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="{{r.c}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{r.p0}}"></path><path d="{{r.p1}}"></path><path d="{{r.p2}}"></path><path d="{{r.p3}}"></path><path d="{{r.p4}}"></path></svg></span>{{r.name}}</span></td>
+<td style="padding: 14px 18px; color: #3d4250">{{r.job}}</td>
+<td style="padding: 14px 18px; font-weight: 600; white-space: nowrap">{{r.agent}}</td>
+<td style="padding: 14px 18px; font-weight: 600; white-space: nowrap">{{r.office}}</td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</section>
+
+<section style="background: #f8f9fa; border-top: 1px solid #e6e8ec">
+<div style="max-width: 1200px; margin: 0 auto; padding: 64px 24px">
+<h2 style="margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.02em">Questions offices ask</h2>
+<div style="margin-top: 28px; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px">
+<sc-for list="{{faq}}" as="q" hint-placeholder-count="6">
+<div style="padding: 22px; border-radius: 12px; background: #ffffff; border: 1px solid #e6e8ec">
+<p style="margin: 0; font-size: 17px; font-weight: 700">{{q.q}}</p>
+<p style="margin: 8px 0 0; font-size: 15px; line-height: 1.6; color: #3d4250">{{q.a}}</p>
+</div>
+</sc-for>
+</div>
+</div>
+</section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2110}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const A = {
+  openly:{h:'#ffedd5',name:'Openly',c:'#ea580c',bg:'#fff7ed',bd:'#fed7aa',t:'#c2410c',p:['M13 4h3a2 2 0 0 1 2 2v14','M2 20h3','M13 20h9','M10 12v.01','M13 4.562v16.157a1 1 0 0 1-1.242.97L5 20V5.562a2 2 0 0 1 1.515-1.94l4-1A2 2 0 0 1 13 4.561Z']},
+  listvault:{h:'#fce7f3',name:'ListVault',c:'#db2777',bg:'#fdf2f8',bd:'#fbcfe8',t:'#be185d',p:['M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z','M13.5 6.5h.01','M17.5 10.5h.01','M8.5 7.5h.01','M6.5 12.5h.01']},
+  curb:{h:'#dcfce7',name:'Curb',c:'#16a34a',bg:'#f0fdf4',bd:'#bbf7d0',t:'#15803d',p:['M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71','M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71']},
+  pulse:{h:'#fee2e2',name:'Pulse',c:'#dc2626',bg:'#fef2f2',bd:'#fecaca',t:'#b91c1c',p:['M22 12h-4l-3 9L9 3l-3 9H2']},
+  reach:{h:'#e0f2fe',name:'Reach',c:'#0284c7',bg:'#f0f9ff',bd:'#bae6fd',t:'#0369a1',p:['m22 2-7 20-4-9-9-4Z','M22 2 11 13']},
+  trakkt:{h:'#cffafe',name:'Trakkt',c:'#0891b2',bg:'#ecfeff',bd:'#a5f3fc',t:'#0e7490',p:['M9 2h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z','M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2','m9 14 2 2 4-4']},
+  ops:{h:'#e9ecef',name:'Ops',c:'#343a40',bg:'#f1f3f5',bd:'#e9ecef',t:'#343a40',p:['M4 3h5a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z','M15 3h5a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z','M15 12h5a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1z','M4 16h5a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1z']},
+  stash:{h:'#fef9c3',name:'Stash',c:'#ca8a04',bg:'#fefce8',bd:'#fef08a',t:'#a16207',p:['m7.5 4.27 9 5.15','M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z','m3.3 7 8.7 5 8.7-5','M12 22V12']},
+  atlas:{h:'#ede9fe',name:'Atlas',c:'#7c3aed',bg:'#f5f3ff',bd:'#ddd6fe',t:'#6d28d9',p:['M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z','M22 10v6','M6 12.5V16a6 3 0 0 0 12 0v-3.5']}
+};
+const TABS = (k, labels, active, hrefs) => labels.map((l, i) => ({ label: l, href: (hrefs && hrefs[i]) || '#', w: l === active ? '700' : '500', ink: l === active ? A[k].t : '#3d4250', line: l === active ? A[k].c : 'transparent' }));
+const IC = (k, extra) => { const a = A[k]; const p = a.p.concat(['','','','','']); return Object.assign({ name: a.name, c: a.c, bg: a.bg, bd: a.bd, t: a.t, p0: p[0], p1: p[1], p2: p[2], p3: p[3], p4: p[4] }, extra || {}); };
+const TRAKKT_TABS = ['Dashboard','Deals','Tasks','Documents','Sign Desk','Vendors','Reports'];
+const TRAKKT_HREFS = ['TrakktDeals.dc.html','TrakktDeals.dc.html','TrakktDeals.dc.html','TrakktDeal.dc.html','TrakktDeal.dc.html','TrakktDeals.dc.html','TrakktDeals.dc.html'];
+const DUE = (state, label) => ({
+  late:     { label, chip: 'Late',     bg: '#fef2f2', ink: '#b91c1c', bd: '#fecaca', cls: '' },
+  today:    { label, chip: 'Today',    bg: '#b91c1c', ink: '#ffffff', bd: '#b91c1c', cls: 'due-today' },
+  tomorrow: { label, chip: 'Tomorrow', bg: '#ffedd5', ink: '#9a3412', bd: '#fdba74', cls: '' },
+  week:     { label, chip: 'This week', bg: '#fef3c7', ink: '#854d0e', bd: '#fde68a', cls: '' },
+  later:    { label, chip: '',         bg: 'transparent', ink: '#22252c', bd: 'transparent', cls: '' }
+}[state]);
+
+    const ic = (k, extra) => { const a = A[k]; const p = a.p.concat(['','','','','']); return Object.assign({ name: a.name, c: a.c, bg: a.bg, bd: a.bd, t: a.t, p0: p[0], p1: p[1], p2: p[2], p3: p[3], p4: p[4] }, extra || {}); };
+    return {
+      plans: [
+        { tag: 'Every account', name: 'Pulse Free', price: '$0', per: 'forever', blurb: 'The CRM every agent gets the day they join. Your contacts, your pipeline, your tasks.', items: ['Contacts, pipeline stages and tasks', 'Notes and activity history', 'Google sign-in', 'Contact limit: [CAP]'], cta: 'Request early access', href: 'Main.dc.html#demo', border: '1px solid #dde0e6', ink: '#b91c1c', btnBg: '#ffffff', btnInk: '#141517', btnBd: '#c9cdd6' },
+        { tag: 'Agents and teams', name: 'Add apps', price: '[PRICE]', per: 'per app, per month', blurb: 'Pick the apps you need. Turn them on from your own account in a minute.', items: ['ListVault listing marketing', 'Curb link pages', 'Reach email campaigns', 'Trakkt contract to close'], cta: 'See the apps', href: 'Main.dc.html#apps', border: '1px solid #dde0e6', ink: '#1d4ed8', btnBg: '#ffffff', btnInk: '#141517', btnBd: '#c9cdd6' },
+        { tag: 'Offices and brokerages', name: 'Office package', price: '[PRICE]', per: 'per office, per month', blurb: 'One contract covers every agent in the office, with Openly at the center.', items: ['Openly open house coverage', 'Apps for every agent you choose', 'Brokerage branding locked in', 'Coverage and sign-in reports'], cta: 'Book an office demo', href: 'Main.dc.html#demo', border: '2px solid #2563eb', ink: '#1d4ed8', btnBg: '#2563eb', btnInk: '#ffffff', btnBd: '#2563eb' }
+      ],
+      rows: [
+        ic('pulse', { job: 'CRM: contacts, pipeline, tasks', agent: 'Free', office: 'Free' }),
+        ic('reach', { job: 'Email campaigns and drips for Pulse', agent: '[PRICE]', office: 'Included or [PRICE]' }),
+        ic('openly', { job: 'Open house and showing coverage', agent: 'Through your office', office: 'Office package' }),
+        ic('listvault', { job: 'Print and digital listing marketing', agent: '[PRICE]', office: 'Included or [PRICE]' }),
+        ic('curb', { job: 'Self-building listing link pages', agent: '[PRICE]', office: 'Included or [PRICE]' }),
+        ic('trakkt', { job: 'Contract to close and production', agent: '[PRICE]', office: '[PRICE]' }),
+        ic('ops', { job: 'Operations panel with Stash inventory', agent: 'Team admins', office: '[PRICE]' }),
+        ic('atlas', { job: 'Training library and coaching', agent: '[PRICE]', office: '[PRICE]' })
+      ],
+      faq: [
+        { q: 'Do we need an MLS feed?', a: 'No. Agents add a listing with three fields and finish the rest when they have it. Drafts can be marketed before the listing ever hits the MLS.' },
+        { q: 'What happens to an agent\u2019s contacts if they leave?', a: 'They go with the agent. Contacts always belong to the person who brought them in.' },
+        { q: 'What happens to listings if an agent leaves?', a: 'The office owns the listing. Leadership can reassign it, and everything attached moves with it.' },
+        { q: 'What if we stop paying?', a: 'Nothing is deleted. The app goes read-only and every record stays exportable.' },
+        { q: 'Can an agent buy an app our office did not?', a: 'Yes. Agents can add any app to their own account at any time.' },
+        { q: 'How do people sign in?', a: 'With their Google account or an email and password. During early access, accounts are by invitation.' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
