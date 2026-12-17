@@ -44,7 +44,41 @@ export function ShellHeader({
           <p className="truncate text-xs text-nav-ink/70">{view.accountName}</p>
         ) : null}
       </div>
+      <form
+        action="/search"
+        role="search"
+        className="hidden max-w-xl flex-1 md:block"
+      >
+        <label className="sr-only" htmlFor="global-search">
+          Search everything
+        </label>
+        <input
+          id="global-search"
+          name="q"
+          type="search"
+          placeholder="Search people, deals, tasks, documents..."
+          className="h-9 w-full rounded-control border border-transparent bg-nav-active px-3 text-sm text-nav-ink placeholder:text-nav-ink/60 outline-none focus:border-link focus:bg-[#212a31]"
+        />
+      </form>
       <div className="flex items-center gap-2">
+        <Link
+          href="/search"
+          aria-label="Search"
+          className="flex h-9 w-9 items-center justify-center rounded-control bg-nav-active text-nav-ink md:hidden"
+        >
+          <svg
+            aria-hidden
+            viewBox="0 0 24 24"
+            className="h-4 w-4"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+        </Link>
         {isStaff ? <StaffMenu /> : null}
         <Suspense fallback={null}>
           <AppSwitcher apps={view.apps} />
