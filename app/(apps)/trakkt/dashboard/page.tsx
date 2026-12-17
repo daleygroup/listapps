@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireSupabase } from "@/lib/auth/supabase-server";
 import { myAccountIds } from "@/lib/services/my-accounts";
 import { money } from "@/lib/format";
+import { SubTabs } from "@/components/apps/crm-nav";
 
 export const metadata = { title: "Production" };
 
@@ -120,6 +121,13 @@ export default async function DashboardPage({
 
   return (
     <div className="space-y-6">
+      <SubTabs
+        current="/trakkt/dashboard"
+        tabs={[
+          { href: "/trakkt/dashboard", label: "Production" },
+          { href: "/trakkt/dashboard/income", label: "Pending income" },
+        ]}
+      />
       <div className="flex flex-wrap items-end justify-between gap-3">
         <h1 className="text-2xl font-semibold">Production {year}</h1>
         <div className="flex flex-wrap gap-2">

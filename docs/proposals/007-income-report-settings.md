@@ -1,6 +1,6 @@
 # Proposal 007: Pending income report and the settings behind it (Trakkt T19)
 
-**Status:** PENDING Joseph's approval (decision D-022 in `docs/DECISIONS.md`)
+**Status:** APPROVED by Joseph 2026-12-16 (D-022). Migration `0010_income_settings`.
 **Written:** 2026-12-16, live session
 **Scope:** one small new table for each account's income settings. Nothing dropped or renamed.
 

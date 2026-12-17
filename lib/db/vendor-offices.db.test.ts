@@ -149,3 +149,30 @@ describe("vendor roles", () => {
     expect(made).toHaveLength(1);
   });
 });
+
+describe("income settings (D-022)", () => {
+  it("only owners and admins can save, and a second brokerage cannot see them", async () => {
+    await expect(
+      asUser(
+        sql,
+        U.agent,
+        (tx) =>
+          tx`insert into public.income_settings (account_id, account_path, default_buyer_percent)
+             values (${A["team-a1"]}, '', 2.75)`,
+      ),
+    ).rejects.toThrow(/row-level security/);
+    await asUser(
+      sql,
+      U.brkAdmin,
+      (tx) =>
+        tx`insert into public.income_settings (account_id, account_path, default_buyer_percent)
+           values (${A["brk-a"]}, '', 3)`,
+    );
+    const seen = await asUser(
+      sql,
+      U.bOwner,
+      (tx) => tx`select id from public.income_settings`,
+    );
+    expect(seen).toHaveLength(0);
+  });
+});

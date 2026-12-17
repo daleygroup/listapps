@@ -25,6 +25,7 @@ export function AdminTabs({
           count: counts.vendors,
         },
         { href: "/trakkt/settings/vendors/roles", label: "Vendor roles" },
+        { href: "/trakkt/settings/income", label: "Income" },
       ]}
     />
   );

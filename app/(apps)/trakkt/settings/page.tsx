@@ -84,6 +84,7 @@ export default async function TrakktSettings({
           { href: "/trakkt/settings/vendors/offices", label: "Vendor offices" },
           { href: "/trakkt/settings/vendors", label: "Vendor people" },
           { href: "/trakkt/settings/vendors/roles", label: "Vendor roles" },
+          { href: "/trakkt/settings/income", label: "Income" },
         ]}
       />
 

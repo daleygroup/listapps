@@ -199,6 +199,6 @@ Format: ID, status, date, the question in plain language, options, recommendatio
 - **Open questions:** auto-add straight away or pre-ticked (recommend pre-ticked); starting role suggestions; whether I propose groupings of the 48 imported vendors for Joseph to confirm (recommend yes).
 
 ## D-022 Pending income report and per-account income settings (Trakkt T19)
-- **Status:** PENDING. Proposal: `docs/proposals/007-income-report-settings.md`.
+- **Status:** APPROVED by Joseph 2026-12-16 (typed "Approve D-022", answering "Do you approve D-022 as written?"), with the recommendations: team keeps subtracts every commission line; a listing with no BAC % uses the default buyer %. Migration `0010_income_settings`. Proposal: `docs/proposals/007-income-report-settings.md`.
 - **What it does:** Reporting > Pending income shows closings, volume, GCI and what the team keeps by month. GCI is the deal's own figure, else an estimate (listing: price x (LAC % minus BAC %); buyer: price x BAC % or the account's default buyer %, 2.75% for The Daley Group). One small table holds each account's default buyer % and which custom fields hold the listing and buyer agent %.
 - **Open questions:** team keeps from every commission line or only paid ones (recommend every line); a listing with no BAC % uses the default buyer % (recommend yes).
