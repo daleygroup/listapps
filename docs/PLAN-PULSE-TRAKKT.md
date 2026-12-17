@@ -17,7 +17,7 @@
 | P3 | Contacts private to owner, people above them, and people shared with; share and unshare | Master Spec, export 7.1 | Built (D-018) |
 | P4 | Tasks on a contact, on a deal, or both, with assignee; Mine/Everyone task list | Joseph, export 9.1 | Built |
 | P5 | Notes on a contact | Export 9.1 | Built |
-| P6 | Search contacts by name, phone, email | FUB parity | Not built |
+| P6 | Search contacts by name, phone, email | FUB parity | Built (search box on People: name, email, company, phone) |
 | P7 | Log a call, text, email, meeting or showing that happened (communications log), shown as a timeline | Export 9.3 "Log a call, text or email that happened: Pulse" | Mostly (log a note, call, text, email, meeting or showing with when it happened; timeline filters by type. Call outcome chips wait on P26) |
 | P8 | Contact pipelines with stages, and stage history | Export 9.1 (`contact_pipelines`, `contact_stage_history`) | Partly (one fixed stage field, no history) |
 | P9 | Lead sources and lost reasons | Sisu import | Partly (lead sources only) |
@@ -81,8 +81,8 @@
 | T2 | Tasks on deals, task lists and 419 task templates, apply a task list | Sisu import | Built |
 | T3 | Task due dates calculated from contract dates (template offset + anchor) | Sisu templates (`due_offset_days`, `due_anchor`) | Done (set when a task list is applied; open tasks move when the deal date changes, unless their due date was changed by hand). Open: the 128 open imported Sisu tasks have no due date; filling them needs Joseph's OK |
 | T4 | Stage progression: Under Contract, Hurdle 1, Awaiting Inspection, Hurdle 2, Awaiting Appraisal, Hurdle 3, Closing Scheduled, Clear to Close, Closed, Complete | Doc 02 | Partly (stages imported, moved by hand) |
-| T5 | Status changes automatically from dates | Doc 02 | Not built |
-| T6 | Closed cannot move to Complete until every task is done or not applicable | Doc 02 | Not built |
+| T5 | Status changes automatically from dates | Doc 02 | Built (lib/deal-status.ts: status moves forward from the dates when deal details are saved) |
+| T6 | Closed cannot move to Complete until every task is done or not applicable | Doc 02 | Built (the last stage in the account's own order needs every task done or not needed) |
 | T7 | All contract dates: offer, under contract, inspection, appraisal, other inspections, closing | Doc 02 TC-3 | Partly (some columns; the rest sit in imported custom data) |
 | T8 | Vendors on a deal (escrow, title, lender, warranty, inspector), vendor directory | Doc 02 TC-2 | Built (run 457: Admin > Vendors; Vendors panel on the deal page) |
 | T9 | TC intake forms (TC-1 deal info, TC-2 vendors, TC-3 dates) with validation hints | Doc 02, Sisu import (13 forms, 580 fields) | Not built in UI |
@@ -95,7 +95,7 @@
 | T16 | Watchers (people notified on a deal) | Schema | Built (run 457: deal page panel; notifications wait for email, D-005) |
 | T17 | Email a deal's agent, TC and client from the deal, using the 56 email templates | Doc 02, Sisu import | Not built (needs a decision: Trakkt or Reach) |
 | T18 | Production dashboard: GCI by month, closed by lead source | Export 9.2 | Built |
-| T19 | Pending report: scheduled closings and commission by month; listing income = list price x (listing % minus buyer agent fee); buyer income default 2.75% | Doc 02 Reporting | Not built |
+| T19 | Pending report: scheduled closings and commission by month; listing income = list price x (listing % minus buyer agent fee); buyer income default 2.75% | Doc 02 Reporting | Built (Pending income tab: by month, under contract, all open or closed; GCI or estimate from the account's percents) |
 | T20 | Production goals and scorecards | Export 9.1 | Not built |
 | T21 | Closeout checklist: ALTA, commission check, client address updates, production tracker row with loan type or cash | Doc 02 Closing Out | Not built |
 | T22 | Closed deals lock | Schema | Built |
