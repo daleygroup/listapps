@@ -19,6 +19,7 @@ export function TaskForm({
   members,
   meId,
   placeholder = "New task",
+  personRequired = false,
 }: {
   transactionId?: string;
   contactId?: string;
@@ -27,6 +28,8 @@ export function TaskForm({
   members: { id: string; name: string }[];
   meId?: string;
   placeholder?: string;
+  /** Pulse tasks are always on a person. */
+  personRequired?: boolean;
 }) {
   return (
     <form action={addTask} className="mb-4 flex flex-wrap gap-2">
@@ -54,8 +57,16 @@ export function TaskForm({
         </select>
       ) : null}
       {!contactId && contacts ? (
-        <select name="contact_id" className={field} aria-label="Person">
-          <option value="">No person</option>
+        <select
+          name="contact_id"
+          className={field}
+          aria-label="Person"
+          required={personRequired}
+          defaultValue=""
+        >
+          <option value="" disabled={personRequired}>
+            {personRequired ? "Pick a person" : "No person"}
+          </option>
           {contacts.map((c) => (
             <option key={c.value} value={c.value}>
               {c.label}

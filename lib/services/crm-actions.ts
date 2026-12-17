@@ -386,6 +386,7 @@ export async function addTask(form: FormData) {
   });
   if (error) throw new Error(error.message);
   revalidatePath("/trakkt/tasks");
+  revalidatePath("/pulse/tasks");
   if (transactionId) revalidatePath(`/trakkt/${transactionId}`);
   if (contactId) revalidatePath(`/pulse/${contactId}`);
 }

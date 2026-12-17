@@ -113,4 +113,5 @@ export async function setTaskStatus(formData: FormData) {
   if (data?.transaction_id) revalidatePath(`/trakkt/${data.transaction_id}`);
   if (data?.contact_id) revalidatePath(`/pulse/${data.contact_id}`);
   revalidatePath("/trakkt/tasks");
+  revalidatePath("/pulse/tasks");
 }

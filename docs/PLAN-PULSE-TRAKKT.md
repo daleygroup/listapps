@@ -130,3 +130,5 @@
 - **Phase 3 first integration:** Follow Up Boss (Joseph, 2026-12-16).
 - **D-007:** what happens to org-generated leads when an agent leaves (needed for P16).
 - **Repo visibility:** the export says the GitHub repo is private; it is public today. The export file was not committed for that reason.
+
+- 2026-12-17: Pulse Tasks (/pulse/tasks) built: tasks on people only, person required when adding; shares one list component with Trakkt Tasks. Trakkt Customize now edits stages, task lists (with tasks and due rules), documents and tags.

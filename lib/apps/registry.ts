@@ -199,6 +199,7 @@ export const BUILT_ROUTES = new Set<string>([
   "/pulse",
   "/pulse/calendar",
   "/pulse/dashboard",
+  "/pulse/tasks",
   "/trakkt",
   "/trakkt/dashboard",
   "/trakkt/tasks",
