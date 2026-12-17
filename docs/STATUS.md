@@ -133,4 +133,6 @@ Brought in from the AI Brain doc "ListApps Admin and Staff Design (addendum to v
 - [ ] AD-9 My profile and My preferences on agent_profiles
 - [ ] AD-10 Teams and offices page for brokerage owners and admins
 - [ ] AD-11 App status and early access (after D-023), Platform theme editor
+- [x] LIST-1 Trakkt deals list follows the list rule: column titles sort both ways (client, address, side, status, price, closing date, main status), side filter, column chooser, alternating rows; phones get stacked rows with a Sort by choice. DONE.
+- [ ] LIST-2 Apply the list rule to Trakkt tasks, Pulse contacts, staff accounts and staff people lists.
 - [ ] AD-12 (P, later) Proposal 014 sales database, then the Sales team page

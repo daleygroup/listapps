@@ -220,3 +220,12 @@ Format: ID, status, date, the question in plain language, options, recommendatio
 - **D-AD-3** A team owner can see the brokerage's settings above them, read-only. Recommendation: yes.
 - **D-AD-4** Default staff seats: Owner 1, Superadmin 2, Support 3, Sales admin 1, Sales 4. Recommendation: start there; the Owner can change them.
 - **D-AD-5** Where sales rep commission is tracked. Recommendation: decide when the sales team is hired.
+
+## D-LIST Joseph's design-session decisions (December 16, 2026, 9:45 PM)
+
+- **Status:** DECIDED by Joseph in the design canvas session, as written in the AI Brain doc "00 - ListApps Brain" (read 2026-12-16 night; not heard from Joseph directly in this repo's sessions). Code-only items are being built; anything needing a table still needs a proposal and APPROVED.
+- **List rule:** every list in every app has a header row naming each column, sorts by any column both ways, has filters and a column chooser, and alternates row colors. Trakkt deals sort by closing date, status and main status.
+- **Two task databases:** Pulse follow-ups are always on a person; Trakkt deal tasks are always on a deal; they never mix. (The current `tasks` table holds both; separating them needs a proposal.)
+- **Pulse People:** saved filtered lists called Beats, in folders; Assigned-to filter (everyone, me, ponds, team); mass actions; an owner toggle for who may export. Pulse tabs sit in the header beside the app name.
+- **Sign Desk envelopes:** named after the packet, can be renamed, audit keeps every earlier name; every signature in a finalized PDF links to a public verification page with names and phones masked.
+- **Quiet hours:** no push notifications for this project from midnight to 6 AM Central.
