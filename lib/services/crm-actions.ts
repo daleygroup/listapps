@@ -258,6 +258,11 @@ export async function createDeal(form: FormData) {
   redirect(`/trakkt/${deal.id}`);
 }
 
+function uuidOrNull(form: FormData, key: string): string | null {
+  const v = String(form.get(key) ?? "");
+  return /^[0-9a-f-]{36}$/i.test(v) ? v : null;
+}
+
 export async function updateDealDetails(form: FormData) {
   const id = String(form.get("id"));
   const supabase = await requireSupabase();
@@ -286,6 +291,13 @@ export async function updateDealDetails(form: FormData) {
       list_price: num(form, "list_price"),
       sale_price: num(form, "sale_price"),
       gci: num(form, "gci"),
+      // Only touch the pick lists when the form sent them.
+      ...(form.has("lead_source_id")
+        ? { lead_source_id: uuidOrNull(form, "lead_source_id") }
+        : {}),
+      ...(form.has("lost_reason_id")
+        ? { lost_reason_id: uuidOrNull(form, "lost_reason_id") }
+        : {}),
       ...dates,
       ...(current ? { status: statusFromDates(current.status, dates) } : {}),
     })

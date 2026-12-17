@@ -106,6 +106,8 @@ type Deal = {
   stage: { name: string } | null;
   lead_source: { name: string } | null;
   lost_reason: { name: string } | null;
+  lead_source_id: string | null;
+  lost_reason_id: string | null;
   transaction_contacts: {
     role: string;
     is_primary: boolean;
@@ -145,6 +147,8 @@ export default async function DealPage({
     { data: docs },
     { data: docTypes },
     { data: commission },
+    { data: leadSources },
+    { data: lostReasons },
   ] = await Promise.all([
     supabase
       .from("pipeline_stages")
@@ -227,6 +231,17 @@ export default async function DealPage({
       .select("id, payee_kind, payee_name, percent, amount, paid_on")
       .eq("transaction_id", id)
       .order("created_at"),
+    supabase
+      .from("lead_sources")
+      .select("id, name")
+      .in("account_id", accountIds)
+      .order("name"),
+    supabase
+      .from("lost_reasons")
+      .select("id, name")
+      .in("account_id", accountIds)
+      .order("sort_order")
+      .order("name"),
   ]);
   const commissionTotal = (commission ?? []).reduce(
     (s, l) => s + Number(l.amount ?? 0),
@@ -778,7 +793,21 @@ export default async function DealPage({
                   defaultValue={deal.lost_date}
                 />
               </div>
-              <p className="mt-2 text-xs text-ink-muted">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Pick
+                  label="Lead source"
+                  name="lead_source_id"
+                  value={deal.lead_source_id}
+                  options={leadSources ?? []}
+                />
+                <Pick
+                  label="Lost reason"
+                  name="lost_reason_id"
+                  value={deal.lost_reason_id}
+                  options={lostReasons ?? []}
+                />
+              </div>
+              <p className="mt-2 text-xs text-ink-soft">
                 Entering a date moves the status forward to match (signed, live,
                 pending, closed or lost). It never moves it back.
               </p>
@@ -931,5 +960,38 @@ function RequiredDocs({ groups }: { groups: ReturnType<typeof docChecklist> }) {
         ))}
       </div>
     </details>
+  );
+}
+
+/** A pick list from the account's own list (lead sources, lost reasons). */
+function Pick({
+  label,
+  name,
+  value,
+  options,
+}: {
+  label: string;
+  name: string;
+  value: string | null;
+  options: { id: string; name: string }[];
+}) {
+  return (
+    <label className="block text-sm">
+      <span className="mb-1 block text-xs font-medium text-ink-soft">
+        {label}
+      </span>
+      <select
+        name={name}
+        defaultValue={value ?? ""}
+        className="w-full rounded-control border border-border-strong bg-surface px-3 py-1.5 text-sm outline-none focus:border-link"
+      >
+        <option value="">None</option>
+        {options.map((o) => (
+          <option key={o.id} value={o.id}>
+            {o.name}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }

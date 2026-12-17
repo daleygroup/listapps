@@ -20,7 +20,7 @@
 | P6 | Search contacts by name, phone, email | FUB parity | Built (search box on People: name, email, company, phone) |
 | P7 | Log a call, text, email, meeting or showing that happened (communications log), shown as a timeline | Export 9.3 "Log a call, text or email that happened: Pulse" | Mostly (log a note, call, text, email, meeting or showing with when it happened; timeline filters by type. Call outcome chips wait on P26) |
 | P8 | Contact pipelines with stages, and stage history | Export 9.1 (`contact_pipelines`, `contact_stage_history`) | Partly (one fixed stage field, no history) |
-| P9 | Lead sources and lost reasons | Sisu import | Partly (lead sources only) |
+| P9 | Lead sources and lost reasons | Sisu import | Built (lead source and lost reason pickers in deal Details, from the account's own lists). Open: editing the lists themselves in Customize |
 | P10 | Relationships between contacts (spouse, co-buyer, referred by) | Sisu import (40 rows) | Built (Relationships panel on each person) |
 | P11 | Custom fields | Sisu import (145 fields) | Built (Pulse Customize: your own fields on people; "More details" on each person to view and edit. The 145 Sisu fields are deal fields and stay in Trakkt) |
 | P12 | Tags | FUB parity, closeout rules | Done (add and edit on the person; Tag filter and sortable Tags column on People) |
