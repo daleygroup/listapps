@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireSupabase } from "@/lib/auth/supabase-server";
 import { myAccountIds } from "@/lib/services/my-accounts";
-import { SubTabs } from "@/components/apps/crm-nav";
+import { SubTabs } from "@/components/apps/sub-tabs";
 import { Btn, In } from "@/components/apps/ui";
 import { FIELD_TYPES, FIELD_TYPE_LABEL } from "@/lib/trakkt-fields";
 import {

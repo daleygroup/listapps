@@ -1,8 +1,7 @@
-export default function OpenlyPlaceholder() {
-  return (
-    <main className="px-gutter py-section">
-      <h1 className="text-2xl font-semibold">Openly</h1>
-      <p className="text-ink-muted">Placeholder. Not built yet.</p>
-    </main>
-  );
+import { AppUnavailable } from "@/components/apps/app-unavailable";
+
+export const metadata = { title: "Openly" };
+
+export default function OpenlyComingSoon() {
+  return <AppUnavailable slug="openly" />;
 }

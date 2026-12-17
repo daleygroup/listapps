@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireSupabase } from "@/lib/auth/supabase-server";
 import { myAccountIds } from "@/lib/services/my-accounts";
 import { incomeSettingsFor } from "@/lib/services/income-settings";
-import { SubTabs } from "@/components/apps/crm-nav";
+import { SubTabs } from "@/components/apps/sub-tabs";
 import { byMonth, type IncomeDeal } from "@/lib/income";
 import {
   STATUS_LABELS,

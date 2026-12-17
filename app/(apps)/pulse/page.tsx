@@ -3,7 +3,7 @@ import { requireSupabase } from "@/lib/auth/supabase-server";
 import { myAccountIds } from "@/lib/services/my-accounts";
 import { fullName, phone } from "@/lib/format";
 import { CONTACT_STAGES } from "@/components/apps/ui";
-import { SubTabs } from "@/components/apps/crm-nav";
+import { SubTabs } from "@/components/apps/sub-tabs";
 
 export const metadata = { title: "Pulse" };
 

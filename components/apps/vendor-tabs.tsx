@@ -1,4 +1,4 @@
-import { SubTabs } from "@/components/apps/crm-nav";
+import { SubTabs } from "@/components/apps/sub-tabs";
 
 /** The Admin strip shared by the deal setup and vendor pages. */
 export function AdminTabs({

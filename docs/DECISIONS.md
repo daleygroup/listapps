@@ -207,3 +207,7 @@ Format: ID, status, date, the question in plain language, options, recommendatio
 - **Status:** RECORDED, waiting for Joseph to confirm in chat. The brief (`docs/design/DESIGN-HANDOFF.md`, Brain doc "ListApps Design Handoff v3") says D-UX-0 to D-UX-9 and D-UX-20 to D-UX-35 were approved by Joseph in a voice session on 2026-12-16; this repo has not heard that from him directly, so nothing that needs a migration is built from them yet. Section 11 items (D-UX-4, 10 to 19, 36 to 38) are PENDING.
 - **Built so far without a migration:** UX-1 design system foundation (tokens added, muted text darkened per D-UX-34, Inter, logos, app icons, `[data-app]` scoping, `.app-menu`) and UX-20 due-date chips (D-UX-21). Existing colors (red primary, dark top bar) stay until the header and menu bar plan (UX-4, UX-5) is shown to Joseph.
 - **Numbering:** the brief's proposals 004 to 011 clash with proposals already in this repo (005 setup flows down, 006 vendor offices, 007 income). When written they take the next free numbers from 008 up.
+
+## D-023 Which apps are open: Pulse and Trakkt on, placeholders coming soon (UX-3)
+- **Status:** PENDING. Proposal: `docs/proposals/004-application-statuses.md`.
+- **What it does:** Pulse and Trakkt become available; Openly, ListVault and Curb become coming soon; Stash is added; switcher order follows the build order. The Daley Group gets Pulse and Trakkt turned on, free, until billing exists.
