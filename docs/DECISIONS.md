@@ -187,3 +187,8 @@ Format: ID, status, date, the question in plain language, options, recommendatio
 - **Status:** APPROVED by Joseph, 2026-12-16 (typed in a Claude Code desktop session with the ListApps export attached): "Primary goal is CRM and Transaction Database - each of these should include ALL features we mentioned."
 - **Effect:** Pulse and Trakkt are built to the full checklist in `docs/PLAN-PULSE-TRAKKT.md` before Openly, ListVault and Curb. This settles the build-order conflict in the export's Section 13.
 - **First integration (Phase 3):** Follow Up Boss, chosen by Joseph 2026-12-16 ("Follow Up Boss"). Google Contacts comes after.
+
+## D-020 A brokerage's setup flows down to its teams and agents
+- **Status:** PENDING. Proposal: `docs/proposals/005-setup-flows-down.md`. Asked for by Joseph 2026-12-16 ("Write it up") after the fields and forms builder shipped.
+- **What it does:** fields, forms, stages, lead sources, lost reasons, tags, document types and folders, task lists, task templates and email templates made at a brokerage become visible, read-only, to every team and agent under it. Customer data is unchanged. Other brokerages still see nothing.
+- **Open questions:** commission split plans (recommend not yet), vendors (recommend yes), letting a team hide a brokerage item (recommend not now).
