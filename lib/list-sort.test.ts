@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readColumns, readSort, sortRows } from "./list-sort";
+import { readColumns, readListParams, readSort, sortRows } from "./list-sort";
 
 describe("list sorting", () => {
   const rows = [
@@ -51,5 +51,34 @@ describe("list sorting", () => {
     expect(readColumns("price,nope,client", keys)).toEqual(["client", "price"]);
     expect(readColumns("", keys)).toEqual(["client", "close", "price"]);
     expect(readColumns("nope", keys)).toEqual(["client", "close", "price"]);
+  });
+});
+
+describe("readListParams", () => {
+  const keys = ["name", "type", "status"] as const;
+  it("reads column title sorting, phone sorting and no sorting", () => {
+    expect(
+      readListParams({ sort: "type", dir: "desc" }, keys, "name").sort,
+    ).toEqual({
+      key: "type",
+      dir: "desc",
+    });
+    expect(
+      readListParams({ sortpick: "status.asc" }, keys, "name").sort,
+    ).toEqual({
+      key: "status",
+      dir: "asc",
+    });
+    expect(readListParams({ sort: "nope" }, keys, "name").sort).toBeNull();
+  });
+  it("always keeps the required column and reads the chooser", () => {
+    const r = readListParams({ col: "status", cols: "name" }, keys, "name");
+    expect(r.cols).toEqual(["name", "status"]);
+    expect(r.colsParam).toBe("name,status");
+    expect(readListParams({ cols: "type" }, keys, "name").cols).toEqual([
+      "name",
+      "type",
+    ]);
+    expect(readListParams({}, keys, "name").colsParam).toBe("");
   });
 });

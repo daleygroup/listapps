@@ -5,6 +5,13 @@ import {
   type TreeAccount,
 } from "@/lib/services/platform-admin";
 import { staffConsole } from "@/lib/services/staff-console";
+import {
+  ColumnChooser,
+  PhoneSort,
+  SortTh,
+  type ListColumn,
+} from "@/components/list/list-rule";
+import { readListParams, sortRows, type SortDir } from "@/lib/list-sort";
 
 export const metadata = { title: "Accounts" };
 
@@ -17,7 +24,24 @@ const TYPE_LABEL: Record<string, string> = {
   team: "Team",
 };
 
-/** AD-1: every customer account as a tree; open any row to edit it. */
+const COLUMNS = [
+  { key: "name", label: "Account" },
+  { key: "type", label: "Type" },
+  { key: "people", label: "People", words: ["fewest first", "most first"] },
+  { key: "timezone", label: "Time zone" },
+  { key: "status", label: "Status" },
+] as const satisfies readonly ListColumn<string>[];
+type ColKey = (typeof COLUMNS)[number]["key"];
+const KEYS = COLUMNS.map((c) => c.key);
+
+const zone = (tz: string) => tz.replace(/^America\//, "").replace(/_/g, " ");
+const statusLabel = (s: string) => s[0].toUpperCase() + s.slice(1);
+
+/**
+ * AD-1: every customer account as a tree; open any row to edit it. Follows
+ * the list rule: click a column title to sort (the tree order comes back
+ * when no sort is chosen), Columns chooser, alternating rows.
+ */
 export default function StaffAccountsPage(props: PageProps<"/staff/accounts">) {
   return (
     <main className="flex flex-col gap-4">
@@ -47,6 +71,8 @@ async function Accounts({
   const q = (typeof sp.q === "string" ? sp.q : "").trim().toLowerCase();
   const type = typeof sp.type === "string" ? sp.type : "";
   const status = typeof sp.status === "string" ? sp.status : "";
+  const { sort, cols, colsParam } = readListParams(sp, KEYS, "name");
+  const shown = COLUMNS.filter((c) => cols.includes(c.key));
 
   const all = await listAccountTree(who.sql);
   const filtering = !!(q || type || status);
@@ -54,21 +80,46 @@ async function Accounts({
     (!q || a.name.toLowerCase().includes(q)) &&
     (!type || a.accountType === type) &&
     (!status || a.status === status);
-  const rows = filtering ? all.filter(match) : all;
+  const filtered = filtering ? all.filter(match) : all;
+  const value = (a: TreeAccount, key: ColKey) =>
+    key === "name"
+      ? a.name
+      : key === "type"
+        ? (TYPE_LABEL[a.accountType] ?? a.accountType)
+        : key === "people"
+          ? a.members
+          : key === "timezone"
+            ? zone(a.timezone)
+            : a.status;
+  const rows = sort
+    ? sortRows(filtered, (a) => value(a, sort.key), sort.dir)
+    : filtered;
+  const indent = !filtering && !sort;
   const minDepth = Math.min(...all.map((a) => a.depth), 0);
 
-  const chip = (key: string, value: string, label: string) => {
+  const base = {
+    q,
+    type,
+    status,
+    sort: sort?.key ?? "",
+    dir: sort?.dir ?? "",
+    cols: colsParam,
+  };
+  const href = (over: Partial<typeof base>) => {
     const params = new URLSearchParams();
-    if (q) params.set("q", q);
-    if (type && key !== "type") params.set("type", type);
-    if (status && key !== "status") params.set("status", status);
-    if (value) params.set(key, value);
-    const on = (key === "type" ? type : status) === value;
+    for (const [k, v] of Object.entries({ ...base, ...over }))
+      if (v) params.set(k, v);
     const qs = params.toString();
+    return `/staff/accounts${qs ? `?${qs}` : ""}`;
+  };
+  const sortHref = (key: ColKey, dir: SortDir) => href({ sort: key, dir });
+
+  const chip = (key: "type" | "status", value: string, label: string) => {
+    const on = (key === "type" ? type : status) === value;
     return (
       <Link
         key={`${key}-${value}`}
-        href={`/staff/accounts${qs ? `?${qs}` : ""}`}
+        href={href({ [key]: value })}
         aria-current={on ? "true" : undefined}
         className={`inline-flex min-h-tap items-center rounded-full border px-3 text-sm font-semibold ${
           on
@@ -80,6 +131,23 @@ async function Accounts({
       </Link>
     );
   };
+  const badge = (a: TreeAccount) => (
+    <span
+      className={`rounded-full px-2 py-0.5 text-xs font-bold ${
+        a.status === "active"
+          ? "bg-surface-muted text-ink-soft"
+          : "bg-danger/10 text-danger"
+      }`}
+    >
+      {statusLabel(a.status)}
+    </span>
+  );
+  const pad = (a: TreeAccount) =>
+    indent
+      ? {
+          paddingLeft: `calc(0.75rem + ${Math.min(a.depth - minDepth, 6) * 1.25}rem)`,
+        }
+      : undefined;
 
   return (
     <>
@@ -93,6 +161,9 @@ async function Accounts({
         />
         {type && <input type="hidden" name="type" value={type} />}
         {status && <input type="hidden" name="status" value={status} />}
+        {sort && <input type="hidden" name="sort" value={sort.key} />}
+        {sort && <input type="hidden" name="dir" value={sort.dir} />}
+        {colsParam && <input type="hidden" name="cols" value={colsParam} />}
         <button className="h-tap rounded-control bg-primary px-4 text-sm font-semibold text-primary-ink hover:bg-primary-hover">
           Search
         </button>
@@ -110,41 +181,59 @@ async function Accounts({
         {chip("status", "closed", "Closed")}
       </div>
 
-      <p className="text-sm text-ink-muted">
-        {rows.length} of {all.length} accounts
-      </p>
-      <ul className="divide-y divide-border overflow-hidden rounded-card border border-border bg-surface">
+      <div className="flex flex-wrap items-center gap-2">
+        <p className="text-sm text-ink-muted">
+          {rows.length} of {all.length} accounts
+          {sort ? (
+            <>
+              {" · "}
+              <Link
+                href={href({ sort: "", dir: "" })}
+                className="font-semibold text-link"
+              >
+                Back to tree order
+              </Link>
+            </>
+          ) : null}
+        </p>
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          <PhoneSort
+            columns={COLUMNS}
+            value={sort ? `${sort.key}.${sort.dir}` : ""}
+            hidden={{ q, type, status, cols: colsParam }}
+          />
+          <ColumnChooser
+            optional={COLUMNS.filter((c) => c.key !== "name")}
+            shown={cols}
+            required="name"
+            hidden={{
+              q,
+              type,
+              status,
+              sort: sort?.key ?? "",
+              dir: sort?.dir ?? "",
+            }}
+          />
+        </div>
+      </div>
+
+      <ul className="overflow-hidden rounded-card border border-border bg-surface md:hidden">
         {rows.map((a) => (
-          <li key={a.id}>
+          <li key={a.id} className="odd:bg-surface even:bg-surface-muted">
             <Link
               href={`/staff/accounts/${a.id}`}
-              className="flex flex-wrap items-center gap-x-4 gap-y-1 p-3 hover:bg-surface-muted"
-              style={
-                filtering
-                  ? undefined
-                  : {
-                      paddingLeft: `calc(0.75rem + ${Math.min(a.depth - minDepth, 6) * 1.25}rem)`,
-                    }
-              }
+              className="flex flex-wrap items-center gap-x-4 gap-y-1 p-3"
+              style={pad(a)}
             >
               <span className="min-w-0 flex-1">
                 <span className="block font-bold">{a.name}</span>
-                <span className="block text-sm text-ink-muted">
+                <span className="block text-sm text-ink-soft">
                   {TYPE_LABEL[a.accountType] ?? a.accountType} ·{" "}
                   {a.members === 1 ? "1 person" : `${a.members} people`} ·{" "}
-                  {a.timezone.replace(/^America\//, "").replace(/_/g, " ")}
+                  {zone(a.timezone)}
                 </span>
               </span>
-              <span
-                className={`rounded-full px-2 py-0.5 text-xs font-bold ${
-                  a.status === "active"
-                    ? "bg-surface-muted text-ink-soft"
-                    : "bg-danger/10 text-danger"
-                }`}
-              >
-                {a.status[0].toUpperCase() + a.status.slice(1)}
-              </span>
-              <span className="text-sm font-semibold text-link">Open</span>
+              {badge(a)}
             </Link>
           </li>
         ))}
@@ -154,6 +243,76 @@ async function Accounts({
           </li>
         )}
       </ul>
+
+      <div className="hidden overflow-x-auto rounded-card border border-border bg-surface md:block">
+        <table className="w-full text-sm">
+          <thead className="border-b border-border bg-surface-muted text-left">
+            <tr>
+              {shown.map((c) => {
+                const on = sort?.key === c.key;
+                const next: SortDir =
+                  on && sort?.dir === "asc" ? "desc" : "asc";
+                return (
+                  <SortTh
+                    key={c.key}
+                    label={c.label}
+                    on={on}
+                    dir={sort?.dir ?? "asc"}
+                    href={sortHref(c.key, next)}
+                  />
+                );
+              })}
+              <th scope="col" className="px-3 py-2">
+                <span className="sr-only">Open</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((a) => (
+              <tr
+                key={a.id}
+                className="border-t border-border odd:bg-surface even:bg-surface-muted hover:bg-brand-50"
+              >
+                {shown.map((c) => (
+                  <td
+                    key={c.key}
+                    className="whitespace-nowrap px-3 py-2"
+                    style={c.key === "name" ? pad(a) : undefined}
+                  >
+                    {c.key === "name" ? (
+                      <Link
+                        href={`/staff/accounts/${a.id}`}
+                        className="font-semibold text-ink hover:text-link"
+                      >
+                        {a.name}
+                      </Link>
+                    ) : c.key === "status" ? (
+                      badge(a)
+                    ) : (
+                      value(a, c.key)
+                    )}
+                  </td>
+                ))}
+                <td className="px-3 py-2 text-right">
+                  <Link
+                    href={`/staff/accounts/${a.id}`}
+                    className="font-semibold text-link"
+                  >
+                    Open
+                  </Link>
+                </td>
+              </tr>
+            ))}
+            {rows.length === 0 && (
+              <tr>
+                <td colSpan={shown.length + 1} className="p-3 text-ink-muted">
+                  No account matches. Clear the search or filters.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
       {who.canEdit && (
         <p className="text-sm text-ink-muted">
           To add a brokerage or team, use{" "}

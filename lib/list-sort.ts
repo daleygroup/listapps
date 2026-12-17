@@ -53,3 +53,34 @@ export function readColumns<K extends string>(
   const picked = raw.split(",").filter((c): c is K => keys.includes(c as K));
   return picked.length ? keys.filter((k) => picked.includes(k)) : [...keys];
 }
+
+/**
+ * Reads sorting and shown columns from a page's URL the same way on every
+ * list: column titles send sort and dir, the phone form sends
+ * sortpick=key.dir, and the column chooser sends col (one per ticked box)
+ * plus cols=<required column>. Returns null for sort when none was asked for.
+ */
+export function readListParams<K extends string>(
+  sp: Record<string, string | string[] | undefined>,
+  keys: readonly K[],
+  required: K,
+): { sort: { key: K; dir: SortDir } | null; cols: K[]; colsParam: string } {
+  const [pickKey, pickDir] =
+    typeof sp.sortpick === "string" ? sp.sortpick.split(".") : [];
+  const key = keys.find((k) => k === (pickKey ?? sp.sort));
+  const dirRaw = pickKey ? pickDir : sp.dir;
+  const sort = key
+    ? { key, dir: (dirRaw === "desc" ? "desc" : "asc") as SortDir }
+    : null;
+  const ticked = sp.col === undefined ? [] : [sp.col].flat();
+  const cols = readColumns(
+    sp.col !== undefined || sp.cols === required
+      ? [required, ...ticked].join(",")
+      : sp.cols,
+    keys,
+  );
+  if (!cols.includes(required)) cols.unshift(required);
+  const ordered = keys.filter((k) => cols.includes(k));
+  const colsParam = ordered.length === keys.length ? "" : ordered.join(",");
+  return { sort, cols: ordered, colsParam };
+}
