@@ -159,6 +159,34 @@ You can answer "Approve 013" for all of it, or name the parts, for example "Appr
 
 ---
 
+---
+
+## Added 2026-12-17 from Joseph's notes in the Brain copy
+
+### Part I: Archive transactions
+
+- Contacts already have Archive and Restore (built). Transactions do not.
+- Change: an Archive button on every transaction. Archived ones leave every list, board, calendar and report, stay findable under an "Archived" filter, and can be restored. Nothing is deleted.
+- New columns: `transactions.archived_at`, `transactions.archived_by`.
+
+### Part J: Collaborators with roles, from any account
+
+- Today: `contact_shares` (share a person with a teammate) and `transaction_watchers` (follow a transaction) work only inside the team.
+- Change: add anyone in ListApps (lender, title rep, an agent on another team) as a collaborator on a person, a transaction, or both, with a role (Lender, Co-agent, TC). They see only that record. Removable any time; every add and remove is logged.
+- New table: `collaborators` (user, contact or transaction, role, added_by, removed_at). RLS: a collaborator reads only the rows named for them; never export, never the rest of the database.
+
+### Naming: Deals or Transactions
+
+- Joseph's note: maybe call them transactions so ListApps is not as close to Follow Up Boss. Screen wording only, no schema. Recommendation: yes, "Transactions" everywhere on screen. Waiting for Joseph's yes.
+
+### Questions added
+
+9. Part I, archive transactions? Recommendation: yes.
+10. Part J, collaborators from any account? Recommendation: yes.
+11. Rename Deals to Transactions on screen? Recommendation: yes.
+
+---
+
 ## Technical detail (summary; full SQL is written only after approval)
 
 - One migration per approved part, numbered from `0012` up (after 012 if that is approved first). Each has a down migration.
