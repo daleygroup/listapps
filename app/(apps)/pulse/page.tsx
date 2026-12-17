@@ -125,7 +125,7 @@ export default async function PulsePage({ searchParams }: PageProps<"/pulse">) {
             <tr>
               <th className="px-4 py-3">Name</th>
               <th className="px-4 py-3">Phone</th>
-              <th className="px-4 py-3">Email</th>
+              <th className="hidden px-4 py-3 sm:table-cell">Email</th>
               <th className="hidden px-4 py-3 md:table-cell">Stage</th>
               <th className="hidden px-4 py-3 lg:table-cell">Source</th>
             </tr>
@@ -144,6 +144,11 @@ export default async function PulsePage({ searchParams }: PageProps<"/pulse">) {
                     >
                       {fullName(c) || "Unnamed"}
                     </Link>
+                    {c.email ? (
+                      <div className="truncate text-xs text-ink-muted sm:hidden">
+                        {c.email}
+                      </div>
+                    ) : null}
                   </td>
                   <td className="whitespace-nowrap px-4 py-3 text-ink-body">
                     {p ? (
@@ -157,7 +162,7 @@ export default async function PulsePage({ searchParams }: PageProps<"/pulse">) {
                       <span className="text-ink-faint">None</span>
                     )}
                   </td>
-                  <td className="max-w-56 truncate px-4 py-3">
+                  <td className="hidden max-w-56 truncate px-4 py-3 sm:table-cell">
                     {c.email ? (
                       <a
                         href={`mailto:${c.email}`}

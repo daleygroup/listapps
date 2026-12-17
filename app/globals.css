@@ -45,3 +45,12 @@ body {
   color: var(--la-color-ink);
   font-family: var(--la-font-sans);
 }
+
+/* A grid with no column count yet (phone widths, before sm:/lg: kick in)
+   must never grow wider than the screen because of long content. Tailwind's
+   grid-cols-* utilities still override this. */
+@layer base {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
