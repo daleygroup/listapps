@@ -68,6 +68,6 @@ describe("signInRedirectPath", () => {
     );
   });
   it("omits next when it would be the default anyway", () => {
-    expect(signInRedirectPath("/trakkt")).toBe("/sign-in");
+    expect(signInRedirectPath("/home")).toBe("/sign-in");
   });
 });

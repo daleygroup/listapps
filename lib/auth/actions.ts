@@ -11,7 +11,7 @@ import {
   SIGN_IN_FAILED,
   type FormResult,
 } from "./forms";
-import { safeNextPath, SIGN_IN_PATH } from "./routes";
+import { DEFAULT_AFTER_SIGN_IN, safeNextPath, SIGN_IN_PATH } from "./routes";
 
 const EMAIL_LIMIT =
   "Too many emails were sent in the last hour. Wait an hour and try once, or sign in with your password.";
@@ -120,7 +120,9 @@ export async function requestSignInLink(
   if (!supabase) return NOT_CONFIGURED;
   const email = parseEmail(form);
   if (!email) return { error: "Enter your email." };
-  const next = safeNextPath(form.get("next")?.toString() || "/trakkt");
+  const next = safeNextPath(
+    form.get("next")?.toString() || DEFAULT_AFTER_SIGN_IN,
+  );
   const origin = await siteOrigin();
   // Same answer whether or not the address is known, so the form cannot be
   // used to find accounts. A new address gets a sign-in but sees nothing
@@ -160,5 +162,5 @@ export async function verifySignInCode(
   if (error) {
     return { error: "That code is wrong or expired. Request a new one." };
   }
-  redirect(safeNextPath(form.get("next")?.toString() || "/trakkt"));
+  redirect(safeNextPath(form.get("next")?.toString() || DEFAULT_AFTER_SIGN_IN));
 }

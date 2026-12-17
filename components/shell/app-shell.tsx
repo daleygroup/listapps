@@ -38,7 +38,7 @@ export function ShellHeader({
   return (
     <header className="flex h-header items-center justify-between gap-3 border-b border-border bg-surface px-gutter text-ink lg:px-8">
       <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-        <Link href="/pulse" aria-label="ListApps home" className="shrink-0">
+        <Link href="/home" aria-label="ListApps home" className="shrink-0">
           <Logo className="!text-lg max-sm:[&>span:last-child]:hidden" />
         </Link>
         <span aria-hidden className="h-6 w-px shrink-0 bg-border" />

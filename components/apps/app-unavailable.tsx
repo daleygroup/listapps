@@ -24,10 +24,10 @@ export function AppUnavailable({ slug }: { slug: AppSlug }) {
       </h1>
       <p className="mt-3 text-base text-ink-muted">{app.job}</p>
       <Link
-        href="/pulse"
+        href="/home"
         className="mt-8 inline-flex min-h-tap items-center rounded-control border border-border-strong bg-surface px-5 text-sm font-semibold text-ink hover:bg-surface-muted"
       >
-        Back to Pulse
+        Back to home
       </Link>
     </div>
   );
