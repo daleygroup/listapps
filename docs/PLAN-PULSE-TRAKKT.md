@@ -1,0 +1,88 @@
+# Pulse (CRM) and Trakkt (Transactions): full feature plan
+
+**Written:** 2026-12-16, after Joseph supplied the ListApps export ("ListApps-Claude-Code-Export.md") and said: "Primary goal is CRM and Transaction Database. Each of these should include ALL features we mentioned."
+
+**Sources checked, line by line:** the export (Sections 1, 5.1, 6.5, 7, 9, 12.4, 13), the ListApps Master Spec, AI Brain doc "02 - Contract to Close and Transaction Rules", the Sisu export already loaded into development, and the live app and database.
+
+**Status key:** Built = works live today. Partly = some of it works. Not built = nothing yet.
+
+---
+
+## Pulse (replaces Follow Up Boss)
+
+| # | Feature | Source | Status |
+|---|---|---|---|
+| P1 | Contact list, new contact, contact page, edit details | Export 9.1 | Built |
+| P2 | Every contact has an owner and an acquisition class | Export 7.1 | Built (D-015) |
+| P3 | Contacts private to owner, people above them, and people shared with; share and unshare | Master Spec, export 7.1 | Built (D-018) |
+| P4 | Tasks on a contact, on a deal, or both, with assignee; Mine/Everyone task list | Joseph, export 9.1 | Built |
+| P5 | Notes on a contact | Export 9.1 | Built |
+| P6 | Search contacts by name, phone, email | FUB parity | Not built |
+| P7 | Log a call, text, email, meeting or showing that happened (communications log), shown as a timeline | Export 9.3 "Log a call, text or email that happened: Pulse" | Partly (table exists, only notes in the UI) |
+| P8 | Contact pipelines with stages, and stage history | Export 9.1 (`contact_pipelines`, `contact_stage_history`) | Partly (one fixed stage field, no history) |
+| P9 | Lead sources and lost reasons | Sisu import | Partly (lead sources only) |
+| P10 | Relationships between contacts (spouse, co-buyer, referred by) | Sisu import (40 rows) | Not built in UI |
+| P11 | Custom fields | Sisu import (145 fields) | Not built in UI |
+| P12 | Tags | FUB parity, closeout rules | Partly (column exists, no UI) |
+| P13 | Lead routing rules (open house: hosting agent gets the lead; office can override) | Export 9.1, 10.4 | Not built |
+| P14 | Consent records on every captured lead: verbatim text, version, time, IP, source URL; separate unchecked SMS consent; opt-out suppression | Export 12.4 | Not built |
+| P15 | Departure export: the agent downloads every contact they own, standard format, no approval | Export 7.1 | Not built |
+| P16 | Offboarding inventory lists the agent's contacts as not transferable; retention policy shown at invite | Export 6.5, 7.1 | Not built (needs D-007 values) |
+| P17 | Free-tier contact cap (about 2,500) | Export 5.1 | Not built |
+| P18 | Closeout updates on the contact: new address (buyer), forwarding address (seller), tags "Closed [year]", "Buyer [year]", "Seller [year]" | Doc 02 Closing Out | Not built |
+| P19 | Follow Up Boss sync (pluggable adapter; one-way lead push first, two-way per Master Spec) | Export 9.1, Master Spec | Not built |
+| P20 | Google Contacts two-way sync | Master Spec Contact Sync | Not built |
+| P21 | Contact Sync rules: never merge same-name people; review queue for conflicts | Master Spec | Not built |
+| P22 | Reach add-on (drips, bulk email, texting, Gmail sync) | Export 9.1 | Separate paid app, after Pulse |
+
+## Trakkt (replaces Sisu)
+
+| # | Feature | Source | Status |
+|---|---|---|---|
+| T1 | Deal list, new deal, deal page, edit details, people on the deal | Export 9.1 | Built |
+| T2 | Tasks on deals, task lists and 419 task templates, apply a task list | Sisu import | Built |
+| T3 | Task due dates calculated from contract dates (template offset + anchor) | Sisu templates (`due_offset_days`, `due_anchor`) | Check, likely partly |
+| T4 | Stage progression: Under Contract, Hurdle 1, Awaiting Inspection, Hurdle 2, Awaiting Appraisal, Hurdle 3, Closing Scheduled, Clear to Close, Closed, Complete | Doc 02 | Partly (stages imported, moved by hand) |
+| T5 | Status changes automatically from dates | Doc 02 | Not built |
+| T6 | Closed cannot move to Complete until every task is done or not applicable | Doc 02 | Not built |
+| T7 | All contract dates: offer, under contract, inspection, appraisal, other inspections, closing | Doc 02 TC-3 | Partly (some columns; the rest sit in imported custom data) |
+| T8 | Vendors on a deal (escrow, title, lender, warranty, inspector), vendor directory | Doc 02 TC-2 | Not built in UI (48 vendors imported) |
+| T9 | TC intake forms (TC-1 deal info, TC-2 vendors, TC-3 dates) with validation hints | Doc 02, Sisu import (13 forms, 580 fields) | Not built in UI |
+| T10 | Documents: upload, review, delete rules | Export 9.1 | Built (D-015 delete rule) |
+| T11 | Document folders and types, "Finalized" naming, required-document checklist | Doc 02 Dotloop rules | Partly (types imported, not used) |
+| T12 | Commission lines, paid status | Export 9.1 | Built |
+| T13 | Commission templates; GCI vs what the team keeps after splits and referrals | Doc 02 Reporting | Partly |
+| T14 | Earnest money: amount, holder, due date, Needed/Received, receipt | Doc 02 | Not built |
+| T15 | Tags on deals | Sisu import | Partly |
+| T16 | Watchers (people notified on a deal) | Schema | Not built in UI |
+| T17 | Email a deal's agent, TC and client from the deal, using the 56 email templates | Doc 02, Sisu import | Not built (needs a decision: Trakkt or Reach) |
+| T18 | Production dashboard: GCI by month, closed by lead source | Export 9.2 | Built |
+| T19 | Pending report: scheduled closings and commission by month; listing income = list price x (listing % minus buyer agent fee); buyer income default 2.75% | Doc 02 Reporting | Not built |
+| T20 | Production goals and scorecards | Export 9.1 | Not built |
+| T21 | Closeout checklist: ALTA, commission check, client address updates, production tracker row with loan type or cash | Doc 02 Closing Out | Not built |
+| T22 | Closed deals lock | Schema | Built |
+| T23 | Business rules per account (for example AFBA required when a specific title company is used; flood zone check) stored as data, never hardcoded | Doc 02, CLAUDE.md | Not built |
+| T24 | Integrations: Dotloop, KW Command, Earnnest, Sisu import refresh | Doc 02 | Not built, later |
+| T25 | Trakkt writes listing status to the Core listing | Export 2.2 | Blocked until listings exist (Milestone 2) |
+
+---
+
+## Proposed order
+
+**Phase 1: no database change needed (can start now)**
+- P6 search, P7 communications log and timeline, P9 lost reasons, P10 relationships, P11 custom fields, P12 tags
+- T3 due dates from contract dates, T4 to T6 stage rules, T7 all dates on the deal page, T8 vendors, T15 tags, T16 watchers, T19 pending report
+
+**Phase 2: needs Joseph's approval of a schema proposal**
+- P8 pipelines and stage history, P13 lead routing, P14 consent records, P15 departure export, P17 contact cap, P18 closeout fields
+- T9 TC forms, T11 required-document checklist, T13 commission templates, T14 earnest money, T20 goals and scorecards, T21 closeout checklist, T23 business rules
+
+**Phase 3: integrations (each needs accounts and keys Joseph enters himself)**
+- P19 Follow Up Boss, P20 and P21 Google Contacts and Contact Sync, T24 Dotloop, Command, Earnnest
+
+## Decisions needed from Joseph
+- **D-019 Build order:** Pulse and Trakkt first, to the full list above, ahead of Openly and ListVault (the export's Section 13 lists this conflict).
+- **T17:** Should sending a single email from a deal live in Trakkt, or wait for Reach?
+- **Phase 3 first integration:** Follow Up Boss or Google Contacts?
+- **D-007:** what happens to org-generated leads when an agent leaves (needed for P16).
+- **Repo visibility:** the export says the GitHub repo is private; it is public today. The export file was not committed for that reason.
