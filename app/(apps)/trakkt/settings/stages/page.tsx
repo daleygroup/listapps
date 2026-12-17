@@ -150,7 +150,7 @@ export default async function StagesSettings({
                   <span className="block text-ink-soft">
                     {SIDE_LABEL[s.applies_to] ?? s.applies_to}
                     {s.is_terminal ? " · Final stage" : ""}
-                    {` · ${deals.get(s.id) ?? 0} deals`}
+                    {` · ${deals.get(s.id) ?? 0} ${deals.get(s.id) === 1 ? "deal" : "deals"}`}
                     {starts.get(s.name)
                       ? ` · starts ${starts.get(s.name)} task ${starts.get(s.name) === 1 ? "list" : "lists"}`
                       : ""}

@@ -17,6 +17,7 @@ export function AdminTabs({
         { href: "/trakkt/settings/stages", label: "Stages" },
         { href: "/trakkt/settings/lists", label: "Lists" },
         { href: "/trakkt/settings/documents", label: "Documents" },
+        { href: "/trakkt/settings/tags", label: "Tags" },
         { href: "/trakkt/settings/commissions", label: "Commissions" },
         {
           href: "/trakkt/settings/vendors/offices",
